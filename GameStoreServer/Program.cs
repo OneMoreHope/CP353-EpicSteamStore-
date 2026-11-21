@@ -33,7 +33,6 @@ public class Program
             app.MapOpenApi();
         }
 
-        app.UseHttpsRedirection();
         app.UseDefaultFiles();
         app.UseStaticFiles();
         app.UseCors();

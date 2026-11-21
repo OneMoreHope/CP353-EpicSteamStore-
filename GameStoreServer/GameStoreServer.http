@@ -1,4 +1,4 @@
-@HostAddress = https://localhost:7150
+@HostAddress = http://localhost:5150
 
 ### 1. Get all games
 GET {{HostAddress}}/gamestore/v1/games

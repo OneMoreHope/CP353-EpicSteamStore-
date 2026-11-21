@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+
+namespace GameStoreServer.Models;
+
+public partial class GamestoreContext : DbContext
+{
+    public GamestoreContext()
+    {
+    }
+
+    public GamestoreContext(DbContextOptions<GamestoreContext> options)
+        : base(options)
+    {
+    }
+
+    public virtual DbSet<Game> Games { get; set; }
+
+    public virtual DbSet<Order> Orders { get; set; }
+
+    public virtual DbSet<User> Users { get; set; }
+
+    public virtual DbSet<UserGame> UserGames { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        optionsBuilder.UseNpgsql(MyConfig.ConnStr);
+        optionsBuilder.UseSnakeCaseNamingConvention();
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Game>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("games_pkey");
+
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
+
+            entity.HasOne(d => d.Publisher).WithMany(p => p.Games)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("games_publisher_id_fkey");
+        });
+
+        modelBuilder.Entity<Order>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("orders_pkey");
+
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
+            entity.Property(e => e.Status).HasDefaultValue(1);
+
+            entity.HasOne(d => d.Game).WithMany(p => p.Orders)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("orders_game_id_fkey");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Orders)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("orders_user_id_fkey");
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("users_pkey");
+
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
+            entity.Property(e => e.Role).HasDefaultValueSql("'customer'::character varying");
+
+            entity.Property(e => e.WalletBalance).HasDefaultValueSql("0");
+        });
+
+        modelBuilder.Entity<UserGame>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("user_games_pkey");
+
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
+
+            entity.HasOne(d => d.Game).WithMany(p => p.UserGames)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("user_games_game_id_fkey");
+
+            entity.HasOne(d => d.User).WithMany(p => p.UserGames)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("user_games_user_id_fkey");
+        });
+
+        OnModelCreatingPartial(modelBuilder);
+    }
+
+    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+}
+

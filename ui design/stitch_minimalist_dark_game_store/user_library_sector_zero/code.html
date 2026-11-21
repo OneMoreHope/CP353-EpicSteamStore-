@@ -1,0 +1,720 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>VAULT Engine - Library // Sector Zero</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-bright": "#3a3939",
+            "surface-canvas": "#0a0a0a",
+            "primary-fixed": "#e5ea57",
+            "secondary": "#c8c6c5",
+            "accent-discount": "#faff69",
+            "surface-container-high": "#2a2a2a",
+            "surface-container-low": "#1c1b1b",
+            "error-container": "#93000a",
+            "surface": "#131313",
+            "error": "#ffb4ab",
+            "on-error": "#690005",
+            "hairline-strong": "#3a3a3a",
+            "on-tertiary-fixed-variant": "#2d4a61",
+            "primary": "#ffffff",
+            "on-secondary": "#303030",
+            "inverse-surface": "#e5e2e1",
+            "on-surface": "#e5e2e1",
+            "on-surface-variant": "#c9c8af",
+            "primary-container": "#e5ea57",
+            "tertiary": "#ffffff",
+            "accent-positive": "#22c55e",
+            "surface-container-highest": "#353534",
+            "primary-disabled": "#3a3a1f",
+            "ink-strong": "#e6e6e6",
+            "hairline": "#2a2a2a",
+            "surface-variant": "#353534",
+            "on-primary-container": "#666900",
+            "surface-dim": "#131313",
+            "ink-muted": "#888888",
+            "secondary-container": "#474746",
+            "on-primary-fixed": "#1c1d00",
+            "on-tertiary": "#143349",
+            "surface-tint": "#c9ce3c",
+            "on-tertiary-container": "#4b6780",
+            "tertiary-fixed": "#cce5ff",
+            "primary-fixed-dim": "#c9ce3c",
+            "surface-container": "#201f1f",
+            "ink": "#ffffff",
+            "secondary-fixed-dim": "#c8c6c5",
+            "tertiary-fixed-dim": "#accae6",
+            "tertiary-container": "#cce5ff",
+            "primary-active": "#e6eb52",
+            "inverse-primary": "#5f6200",
+            "on-secondary-fixed-variant": "#474746",
+            "surface-highlight": "#242424",
+            "surface-container-lowest": "#0e0e0e",
+            "ink-body": "#cccccc",
+            "on-primary": "#313300",
+            "on-secondary-fixed": "#1b1b1c",
+            "on-background": "#e5e2e1",
+            "secondary-fixed": "#e5e2e1",
+            "inverse-on-surface": "#313030",
+            "ink-subtle": "#5a5a5a",
+            "accent-danger": "#ef4444",
+            "accent-blue": "#3b82f6",
+            "background": "#131313",
+            "surface-elevated": "#1f1f1f",
+            "on-secondary-container": "#b7b5b4",
+            "outline": "#93927c",
+            "on-error-container": "#ffdad6",
+            "on-primary-fixed-variant": "#484a00",
+            "on-tertiary-fixed": "#001e31",
+            "surface-card": "#161616",
+            "accent-warning": "#f59e0b",
+            "outline-variant": "#484835"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-sm": "0.75rem",
+            "space-2xl": "3rem",
+            "margin-desktop": "2rem",
+            "gutter-desktop": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-3xl": "4rem",
+            "space-xxs": "0.25rem",
+            "gutter": "1rem",
+            "margin": "1rem",
+            "space-md": "1rem",
+            "space-xs": "0.5rem"
+          },
+          "fontFamily": {
+            "title-lg": ["Inter"],
+            "display-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "caption-uppercase": ["Inter"],
+            "title-sm": ["Inter"],
+            "display-xl": ["Inter"],
+            "title-md": ["Inter"],
+            "caption": ["Inter"],
+            "button": ["Inter"],
+            "display-md": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "display-xl-mobile": ["Inter"],
+            "display-lg": ["Inter"],
+            "code": ["JetBrains Mono"],
+            "badge-discount": ["Inter"]
+          },
+          "fontSize": {
+            "title-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.3px", "fontWeight": "700" }],
+            "display-sm": ["32px", { "lineHeight": "38px", "letterSpacing": "-1px", "fontWeight": "700" }],
+            "body-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0px", "fontWeight": "400" }],
+            "body-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0px", "fontWeight": "400" }],
+            "caption-uppercase": ["11px", { "lineHeight": "16px", "letterSpacing": "1.5px", "fontWeight": "700" }],
+            "title-sm": ["16px", { "lineHeight": "22px", "letterSpacing": "0px", "fontWeight": "600" }],
+            "display-xl": ["72px", { "lineHeight": "76px", "letterSpacing": "-2.5px", "fontWeight": "700" }],
+            "title-md": ["18px", { "lineHeight": "24px", "letterSpacing": "0px", "fontWeight": "600" }],
+            "caption": ["13px", { "lineHeight": "18px", "letterSpacing": "0px", "fontWeight": "500" }],
+            "button": ["14px", { "lineHeight": "14px", "letterSpacing": "0px", "fontWeight": "600" }],
+            "display-md": ["40px", { "lineHeight": "46px", "letterSpacing": "-1.5px", "fontWeight": "700" }],
+            "display-lg-mobile": ["32px", { "lineHeight": "38px", "letterSpacing": "-1px", "fontWeight": "700" }],
+            "display-xl-mobile": ["36px", { "lineHeight": "40px", "letterSpacing": "-1px", "fontWeight": "700" }],
+            "display-lg": ["56px", { "lineHeight": "62px", "letterSpacing": "-2px", "fontWeight": "700" }],
+            "code": ["13px", { "lineHeight": "20px", "letterSpacing": "0px", "fontWeight": "400" }],
+            "badge-discount": ["14px", { "lineHeight": "14px", "letterSpacing": "-0.2px", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    /* Custom thin scrollbar matching raw terminal aesthetic */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2a2a2a;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a3a3a;
+    }
+  </style>
+</head>
+<body class="bg-surface-canvas text-ink antialiased min-h-screen flex flex-col font-body-sm selection:bg-accent-discount selection:text-surface-canvas">
+<!-- Top Navigation Shell (Shared Component Anchor) -->
+<header class="w-full bg-surface-canvas dark:bg-surface-canvas border-b border-hairline dark:border-hairline sticky top-0 z-50">
+<div class="flex justify-between items-center w-full px-6 max-w-7xl mx-auto h-14">
+<!-- Brand & Primary Tabs -->
+<div class="flex items-center space-x-8">
+<a class="font-display-sm text-display-sm tracking-tighter text-ink dark:text-ink uppercase font-bold flex items-center space-x-2" href="#">
+<span>VAULT</span>
+<span class="w-1.5 h-1.5 bg-accent-discount inline-block"></span>
+</a>
+<!-- Semantic Active Navigation Mapping: Intent is 'Library' -->
+<nav class="hidden md:flex items-center space-x-6">
+<a class="text-ink-muted dark:text-ink-muted hover:text-ink dark:hover:text-ink font-button text-button transition-colors duration-150" href="#">Store</a>
+<a class="text-ink-muted dark:text-ink-muted hover:text-ink dark:hover:text-ink font-button text-button transition-colors duration-150" href="#">Community</a>
+<a class="text-accent-discount dark:text-accent-discount border-b-2 border-accent-discount dark:border-accent-discount pb-1 font-button text-button" href="#">Library</a>
+</nav>
+</div>
+<!-- Trailing Controls & Search & Status -->
+<div class="flex items-center space-x-4">
+<!-- Quick Search Bar -->
+<div class="relative hidden sm:flex items-center">
+<input class="h-8 w-48 lg:w-64 bg-surface-card border border-hairline rounded px-3 pl-8 text-ink font-body-sm text-body-sm placeholder:text-ink-subtle focus:border-accent-discount focus:outline-none transition-colors" placeholder="Search catalog &amp; library..." type="text">
+<span class="material-symbols-outlined absolute left-2 text-ink-subtle pointer-events-none" data-icon="search">search</span>
+</div>
+<!-- Trailing Primary Action (Cart) -->
+<button class="flex items-center space-x-1.5 bg-surface-elevated hover:bg-surface-highlight border border-hairline hover:border-hairline-strong text-ink px-3 py-1.5 rounded transition-colors text-button font-button">
+<span class="material-symbols-outlined text-accent-discount" data-icon="shopping_bag">shopping_bag</span>
+<span>Cart (2)</span>
+</button>
+<!-- Notification & Account Icons -->
+<div class="flex items-center space-x-1 border-l border-hairline pl-3">
+<button class="w-8 h-8 flex items-center justify-center text-ink-muted hover:text-ink transition-colors hover:border-hairline-strong" title="Notifications">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="relative flex items-center justify-center p-0.5 rounded focus:outline-none" title="User avatar with online status indicator">
+<span class="material-symbols-outlined text-ink" data-icon="account_circle" style="font-size: 26px;">account_circle</span>
+<span class="absolute bottom-0 right-0 w-2 h-2 bg-accent-positive rounded-full border border-surface-canvas"></span>
+</button>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Workstation Layout (Sidebar + Hero Dashboard) -->
+<main class="flex-1 w-full max-w-7xl mx-auto flex flex-col md:flex-row border-x border-hairline">
+<!-- LEFT SIDEBAR: Game Library Management Tree -->
+<aside class="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-hairline bg-surface flex flex-col shrink-0">
+<!-- Search & Quick Sort Toolbar -->
+<div class="p-3 border-b border-hairline flex flex-col gap-2">
+<div class="relative flex items-center">
+<input class="h-9 w-full bg-surface-card border border-hairline rounded px-3 pl-8 text-ink font-body-sm text-body-sm placeholder:text-ink-subtle focus:border-accent-discount focus:outline-none transition-colors" placeholder="Filter by name or tag" type="text" value="Sector">
+<span class="material-symbols-outlined absolute left-2.5 text-accent-discount pointer-events-none" data-icon="search">search</span>
+<button class="absolute right-2 text-ink-subtle hover:text-ink" title="Clear">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+<!-- Filter / Sort Meta Bar -->
+<div class="flex items-center justify-between text-caption font-caption text-ink-muted px-1">
+<div class="flex items-center space-x-1 cursor-pointer hover:text-ink">
+<span class="material-symbols-outlined text-ink-subtle" data-icon="sort">sort</span>
+<span class="text-caption font-caption">Sort: Recent</span>
+</div>
+<div class="flex items-center space-x-2">
+<button class="hover:text-accent-discount" title="Group by collection">
+<span class="material-symbols-outlined" data-icon="folder_open">folder_open</span>
+</button>
+<button class="text-accent-discount" title="Filter ready to play">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Library Collections Tree View -->
+<div class="flex-1 overflow-y-auto divide-y divide-hairline">
+<!-- Collection: FAVORITES (4) -->
+<div class="py-1">
+<button class="w-full px-3 py-1.5 flex items-center justify-between text-ink-subtle hover:text-ink text-left">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-xs" data-icon="expand_more">expand_more</span>
+<span class="font-caption-uppercase text-caption-uppercase text-accent-discount tracking-wider">Favorites (4)</span>
+</div>
+<span class="font-code text-code text-ink-muted">4</span>
+</button>
+<!-- Active Selected Game Item -->
+<div class="bg-surface-elevated border-l-2 border-accent-discount px-3 py-2 flex items-center justify-between group cursor-pointer">
+<div class="flex items-center space-x-2 min-w-0">
+<div class="w-6 h-6 bg-surface-bright flex items-center justify-center shrink-0 border border-hairline">
+<span class="material-symbols-outlined text-accent-discount" data-icon="terminal">terminal</span>
+</div>
+<div class="truncate">
+<p class="font-title-sm text-title-sm text-ink truncate leading-tight">Sector Zero</p>
+<div class="flex items-center space-x-1 text-ink-muted text-caption font-caption">
+<span class="w-1.5 h-1.5 rounded-full bg-accent-positive"></span>
+<span class="font-code text-code">Ready</span>
+</div>
+</div>
+</div>
+<span class="material-symbols-outlined text-accent-positive text-sm shrink-0" data-icon="cloud_done" title="Cloud Sync OK">cloud_done</span>
+</div>
+<!-- Secondary Items in Favorites -->
+<div class="px-3 py-2 flex items-center justify-between hover:bg-surface-highlight transition-colors cursor-pointer group">
+<div class="flex items-center space-x-2 min-w-0">
+<div class="w-6 h-6 bg-surface-card flex items-center justify-center shrink-0 border border-hairline text-ink-muted">
+<span class="material-symbols-outlined" data-icon="sports_esports">sports_esports</span>
+</div>
+<div class="truncate">
+<p class="font-body-sm text-body-sm text-ink-strong truncate leading-tight group-hover:text-ink">Null Protocol</p>
+<p class="font-code text-code text-ink-subtle">182.4 hrs</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-accent-positive text-sm opacity-60 group-hover:opacity-100" data-icon="cloud_done" title="Cloud Sync OK">cloud_done</span>
+</div>
+<div class="px-3 py-2 flex items-center justify-between hover:bg-surface-highlight transition-colors cursor-pointer group">
+<div class="flex items-center space-x-2 min-w-0">
+<div class="w-6 h-6 bg-surface-card flex items-center justify-center shrink-0 border border-hairline text-ink-muted">
+<span class="material-symbols-outlined" data-icon="sports_esports">sports_esports</span>
+</div>
+<div class="truncate">
+<p class="font-body-sm text-body-sm text-ink-strong truncate leading-tight group-hover:text-ink">Iron Veil: Overhaul</p>
+<p class="font-code text-code text-ink-subtle">76.0 hrs</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-accent-positive text-sm opacity-60" data-icon="cloud_done">cloud_done</span>
+</div>
+<div class="px-3 py-2 flex items-center justify-between hover:bg-surface-highlight transition-colors cursor-pointer group">
+<div class="flex items-center space-x-2 min-w-0">
+<div class="w-6 h-6 bg-surface-card flex items-center justify-center shrink-0 border border-hairline text-ink-muted">
+<span class="material-symbols-outlined" data-icon="sports_esports">sports_esports</span>
+</div>
+<div class="truncate">
+<p class="font-body-sm text-body-sm text-ink-strong truncate leading-tight group-hover:text-ink">Hyper-Drift 2088</p>
+<p class="font-code text-code text-ink-subtle">12.2 hrs</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-accent-positive text-sm opacity-60" data-icon="cloud_done">cloud_done</span>
+</div>
+</div>
+<!-- Collection: INSTALLED (8) -->
+<div class="py-1">
+<button class="w-full px-3 py-1.5 flex items-center justify-between text-ink-subtle hover:text-ink text-left">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-xs" data-icon="expand_more">expand_more</span>
+<span class="font-caption-uppercase text-caption-uppercase text-ink-muted tracking-wider">Installed (8)</span>
+</div>
+<span class="font-code text-code text-ink-muted">8</span>
+</button>
+<div class="px-3 py-1.5 flex items-center justify-between hover:bg-surface-highlight transition-colors cursor-pointer group">
+<span class="font-body-sm text-body-sm text-ink-body group-hover:text-ink truncate">Apex Void: Extraction</span>
+<span class="font-caption text-caption text-ink-subtle">64 GB</span>
+</div>
+<div class="px-3 py-1.5 flex items-center justify-between hover:bg-surface-highlight transition-colors cursor-pointer group">
+<span class="font-body-sm text-body-sm text-ink-body group-hover:text-ink truncate">Sub-Orbital Logistics</span>
+<span class="font-caption text-caption text-ink-subtle">14 GB</span>
+</div>
+<div class="px-3 py-1.5 flex items-center justify-between hover:bg-surface-highlight transition-colors cursor-pointer group">
+<span class="font-body-sm text-body-sm text-ink-body group-hover:text-ink truncate">Dark Grid Command</span>
+<span class="font-caption text-caption text-ink-subtle">28 GB</span>
+</div>
+</div>
+<!-- Collection: BACKLOG (15) -->
+<div class="py-1">
+<button class="w-full px-3 py-1.5 flex items-center justify-between text-ink-subtle hover:text-ink text-left">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-xs" data-icon="chevron_right">chevron_right</span>
+<span class="font-caption-uppercase text-caption-uppercase text-ink-muted tracking-wider">Backlog (15)</span>
+</div>
+<span class="font-code text-code text-ink-muted">15</span>
+</button>
+</div>
+<!-- Collection: ALL GAMES (42) -->
+<div class="py-1">
+<button class="w-full px-3 py-1.5 flex items-center justify-between text-ink-subtle hover:text-ink text-left">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-xs" data-icon="chevron_right">chevron_right</span>
+<span class="font-caption-uppercase text-caption-uppercase text-ink-muted tracking-wider">All Games (42)</span>
+</div>
+<span class="font-code text-code text-ink-muted">42</span>
+</button>
+</div>
+</div>
+<!-- Quick Add / System Library Footer -->
+<div class="p-2 border-t border-hairline bg-surface-canvas flex items-center justify-between text-ink-muted font-caption text-caption">
+<button class="flex items-center space-x-1 text-ink-subtle hover:text-ink transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+<span>Add Game</span>
+</button>
+<span class="font-code text-code text-xs text-ink-subtle">SSD 412GB FREE</span>
+</div>
+</aside>
+<!-- RIGHT DASHBOARD: Selected Game ("Sector Zero") -->
+<section class="flex-1 flex flex-col min-w-0 bg-surface-canvas overflow-y-auto">
+<!-- Hero Banner Overlay Area -->
+<div class="relative w-full h-80 lg:h-96 border-b border-hairline overflow-hidden flex flex-col justify-end">
+<!-- Game Hero Art Background with High Contrast Dark Gradient Scrim -->
+<div class="absolute inset-0 bg-cover bg-center w-full h-full" data-alt="A gritty dystopian cyberpunk hangar bay enveloped in deep shadows and cold industrial floodlights. Massive armored mechanical mech chassis stands docked under overhead gantry cranes. Atmosphere filled with high contrast electric yellow warning signage, particulate steam, and near-pure black industrial geometry in ultra-crisp focus." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuClYRhG1aHr_fN3Mdk86meYC1eBuCwk6WkiBJ2Ogv07smEdgC-0pdcJ3rB8MwFGwsehc9mpafchfwFk2XfC73vdy5Mcb6zBUgo-w3f4t6a2wuEbEZLxCKvEgNKwabFInq5M0YuaxmUs-dckaSOuC7GOjcFoogZTIG9WiBC5tncy_gcpp3XZ706GpepupgPTMihi1Nj6Mi0000VKQTuy1avZYk-q0mszUl2ng--f1X6g')"></div>
+<!-- Cinematic Dark Gradient Floor Scrim to ensure crisp typography -->
+<div class="absolute inset-0 bg-gradient-to-t from-surface-canvas via-surface-canvas/75 to-transparent"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-surface-canvas/90 via-surface-canvas/40 to-transparent"></div>
+<!-- Banner Content Area -->
+<div class="relative z-10 p-6 md:p-8 flex flex-col gap-4">
+<div class="flex flex-wrap items-center gap-2">
+<span class="bg-surface-elevated border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase px-2 py-0.5 rounded">SCI-FI / IMMERSIVE SIM</span>
+<span class="bg-surface-elevated border border-hairline text-accent-positive font-caption-uppercase text-caption-uppercase px-2 py-0.5 rounded flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-accent-positive"></span>
+              VERIFIED DECK COMPATIBLE
+            </span>
+</div>
+<div>
+<h1 class="font-display-md text-display-md text-ink uppercase tracking-tight">Sector Zero</h1>
+<p class="font-body-sm text-body-sm text-ink-muted max-w-xl line-clamp-1 mt-1">Infiltrate the orbital quarantine facility. Neutralize rogue synth protocols before descent burn initiates.</p>
+</div>
+<!-- PRIMARY ACTION BAR -->
+<div class="pt-2 flex flex-wrap items-center gap-4">
+<!-- Large Electric Yellow PLAY Button -->
+<button class="h-12 px-8 bg-accent-discount hover:bg-primary-active active:translate-y-px text-surface-canvas font-button text-button rounded flex items-center space-x-2 transition-all font-bold tracking-wide">
+<span class="material-symbols-outlined font-variation-settings-'FILL'-1 text-surface-canvas" data-icon="play_arrow" style="font-variation-settings: 'FILL' 1; font-size: 22px;">play_arrow</span>
+<span class="text-base tracking-wider uppercase">PLAY</span>
+</button>
+<!-- Gameplay Metrics Cluster -->
+<div class="flex items-center gap-6 bg-surface-card/90 backdrop-blur-sm border border-hairline px-4 py-2 rounded">
+<!-- Playtime Data -->
+<div class="border-r border-hairline pr-5">
+<span class="font-caption-uppercase text-caption-uppercase text-ink-subtle block">Last Played</span>
+<span class="font-code text-code text-ink font-semibold">Yesterday</span>
+<span class="text-ink-muted font-code text-xs block">42.5 hrs on record</span>
+</div>
+<!-- Achievements Progress -->
+<div class="border-r border-hairline pr-5 min-w-[140px]">
+<div class="flex justify-between items-center text-xs mb-1">
+<span class="font-caption-uppercase text-caption-uppercase text-ink-subtle">Achievements</span>
+<span class="font-code text-code text-accent-discount">34/48 (71%)</span>
+</div>
+<div class="w-full bg-surface-elevated h-1.5 rounded-full overflow-hidden border border-hairline">
+<div class="bg-accent-discount h-full" style="width: 71%;"></div>
+</div>
+</div>
+<!-- Cloud Status -->
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-accent-positive" data-icon="cloud_done">cloud_done</span>
+<div>
+<span class="font-caption-uppercase text-caption-uppercase text-ink-subtle block">Cloud Status</span>
+<span class="font-code text-code text-ink font-medium">Up to date</span>
+</div>
+</div>
+</div>
+<!-- Utility Settings / Game Manage Icon Button -->
+<div class="flex items-center space-x-2">
+<button class="w-10 h-10 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong rounded flex items-center justify-center text-ink transition-colors" title="Settings / Properties">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button class="w-10 h-10 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong rounded flex items-center justify-center text-ink transition-colors" title="Manage favorites">
+<span class="material-symbols-outlined text-accent-discount" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Navigation Tabs Strip -->
+<div class="border-b border-hairline bg-surface px-6 md:px-8">
+<nav class="flex space-x-8">
+<a class="py-3 text-accent-discount border-b-2 border-accent-discount font-button text-button" href="#">Activity &amp; News</a>
+<a class="py-3 text-ink-muted hover:text-ink border-b-2 border-transparent font-button text-button transition-colors" href="#">Community Hub</a>
+<a class="py-3 text-ink-muted hover:text-ink border-b-2 border-transparent font-button text-button transition-colors" href="#">Screenshots</a>
+<a class="py-3 text-ink-muted hover:text-ink border-b-2 border-transparent font-button text-button transition-colors flex items-center gap-1.5" href="#">
+<span>DLC &amp; Add-ons</span>
+<span class="font-code text-xs px-1.5 py-0.2 bg-surface-elevated rounded border border-hairline text-ink-subtle">3</span>
+</a>
+</nav>
+</div>
+<!-- Main Dashboard Grid -->
+<div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Left 8-Column Zone: Activity Feed & Recent Unlock Shelf -->
+<div class="lg:col-span-8 space-y-6">
+<!-- SHELF: Recent Achievements (Minimalist Dark Cards with Electric Yellow Badges) -->
+<div class="bg-surface-card border border-hairline rounded p-4">
+<div class="flex items-center justify-between mb-3 border-b border-hairline pb-2">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-accent-discount" data-icon="military_tech">military_tech</span>
+<h3 class="font-title-sm text-title-sm text-ink uppercase tracking-wide">Recent Achievements</h3>
+</div>
+<a class="font-caption-uppercase text-caption-uppercase text-accent-discount hover:underline" href="#">View All (48)</a>
+</div>
+<!-- Achievement Horizontal Shelf -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<!-- Achievement Card 1 -->
+<div class="bg-surface-canvas border border-hairline hover:border-hairline-strong p-3 rounded flex flex-col justify-between transition-colors">
+<div class="flex items-start space-x-3">
+<div class="w-10 h-10 bg-surface-elevated border border-hairline rounded flex items-center justify-center text-accent-discount shrink-0">
+<span class="material-symbols-outlined" data-icon="code">code</span>
+</div>
+<div>
+<h4 class="font-title-sm text-title-sm text-ink leading-tight">Root Override</h4>
+<p class="font-caption text-caption text-ink-muted line-clamp-2 mt-0.5">Decrypt the main sub-node within 45 seconds.</p>
+</div>
+</div>
+<div class="mt-3 pt-2 border-t border-hairline flex items-center justify-between">
+<span class="font-code text-xs text-ink-subtle">Unlocked Yesterday</span>
+<span class="bg-accent-discount text-surface-canvas font-badge-discount text-badge-discount px-1.5 py-0.5 rounded">RARE 8.2%</span>
+</div>
+</div>
+<!-- Achievement Card 2 -->
+<div class="bg-surface-canvas border border-hairline hover:border-hairline-strong p-3 rounded flex flex-col justify-between transition-colors">
+<div class="flex items-start space-x-3">
+<div class="w-10 h-10 bg-surface-elevated border border-hairline rounded flex items-center justify-center text-accent-discount shrink-0">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span>
+</div>
+<div>
+<h4 class="font-title-sm text-title-sm text-ink leading-tight">Kinetic Shift</h4>
+<p class="font-caption text-caption text-ink-muted line-clamp-2 mt-0.5">Defeat 3 Enforcers while rail-grinding in Sector B.</p>
+</div>
+</div>
+<div class="mt-3 pt-2 border-t border-hairline flex items-center justify-between">
+<span class="font-code text-xs text-ink-subtle">Oct 24, 2024</span>
+<span class="bg-accent-discount text-surface-canvas font-badge-discount text-badge-discount px-1.5 py-0.5 rounded">19.4%</span>
+</div>
+</div>
+<!-- Achievement Card 3 -->
+<div class="bg-surface-canvas border border-hairline hover:border-hairline-strong p-3 rounded flex flex-col justify-between transition-colors">
+<div class="flex items-start space-x-3">
+<div class="w-10 h-10 bg-surface-elevated border border-hairline rounded flex items-center justify-center text-accent-discount shrink-0">
+<span class="material-symbols-outlined" data-icon="memory">memory</span>
+</div>
+<div>
+<h4 class="font-title-sm text-title-sm text-ink leading-tight">Ghost in Deck</h4>
+<p class="font-caption text-caption text-ink-muted line-clamp-2 mt-0.5">Complete mission 04 without triggering local alarms.</p>
+</div>
+</div>
+<div class="mt-3 pt-2 border-t border-hairline flex items-center justify-between">
+<span class="font-code text-xs text-ink-subtle">Oct 19, 2024</span>
+<span class="bg-accent-discount text-surface-canvas font-badge-discount text-badge-discount px-1.5 py-0.5 rounded">31.0%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- LATEST UPDATE / PATCH NOTES BANNER -->
+<div class="bg-surface-card border border-hairline rounded p-5">
+<div class="flex items-center justify-between border-b border-hairline pb-3 mb-4">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 bg-accent-discount"></span>
+<span class="font-caption-uppercase text-caption-uppercase text-ink-muted tracking-wider">PATCH v1.4.2 — CRITICAL HOTFIX</span>
+</div>
+<span class="font-code text-code text-ink-subtle">3 DAYS AGO</span>
+</div>
+<div class="flex flex-col sm:flex-row gap-4 items-start">
+<div class="w-full sm:w-44 h-28 bg-surface-elevated border border-hairline shrink-0 overflow-hidden rounded">
+<img class="w-full h-full object-cover" data-alt="A gritty tactical sci-fi HUD showing telemetry data, weapon calibration lines, and thermal energy diagrams in high contrast stark white and electric neon yellow over a pitch-black cockpit view." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCavzB9lRC0VWlXMX4sLJONMuX0C3nf50RfOHh6ekKgT4_afWiSAYxRMk6EQCd3GkJnjhUW8-uix2bblRJBl-qXKWeD5oxnJqRKxICayuYGlWXDkClKF0lf_pATZPXMrPpGHhglefz04702DkWagJDPdJFZWDMO51XdHCIQ2GKOmRBx-OCRsKRq0J59yeqzYPYj4eH3saqQdoPMdr9iBBFkshkrwrP7zIkDwXws1tRM">
+</div>
+<div class="space-y-2">
+<h4 class="font-title-md text-title-md text-ink">Renderer Overhaul: Vulkan 1.3 Memory Optimization</h4>
+<p class="font-body-sm text-body-sm text-ink-body">
+                  Addressing memory leakage during extended quarantine zone defense sequences. Shader pre-compilation has been shifted to startup to resolve micro-stuttering on high-refresh panels.
+                </p>
+<div class="pt-1 flex items-center space-x-4">
+<a class="text-accent-discount hover:underline font-button text-button flex items-center space-x-1" href="#">
+<span>Read Changelog</span>
+<span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</a>
+<span class="text-ink-subtle font-code text-xs">• 142 Comments</span>
+</div>
+</div>
+</div>
+</div>
+<!-- COMMUNITY SPOTLIGHT SCREENSHOTS -->
+<div class="bg-surface-card border border-hairline rounded p-5">
+<div class="flex items-center justify-between mb-4 border-b border-hairline pb-2">
+<h3 class="font-title-sm text-title-sm text-ink uppercase tracking-wide">Community Broadcasts &amp; Media</h3>
+<a class="font-caption-uppercase text-caption-uppercase text-ink-muted hover:text-ink" href="#">Browse Workshop</a>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+<div class="aspect-video bg-surface-elevated border border-hairline overflow-hidden group relative cursor-pointer">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" data-alt="In-game screenshot of a high speed rail vehicle racing along a neon-lit cyberpunk metropolis transit line at night with intense neon yellow highlights and dark architectural silhouettes." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbTs5rFks0c74eauGWCYA67uQLng39ENXsXHV50kHsxi540aaoDnn_xf_78ORDn89A44xBjPaegCknRrvJyQJuwH6oCGuAbDCTRJWkk94qmiNGnQWmqXrdtiBnVPHsi295DiwzOVTZNO2oToxFdkCBn9wb4H1exmcGS2gptXiFbTIFrrimZpVsg4UoHCLp59aehnmzNusd3x8P3JwWVtmxRtmRH4BRzkLMtVWK-T4l">
+<div class="absolute inset-0 bg-surface-canvas/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+<span class="font-caption text-caption text-ink font-semibold">Transit Deck B</span>
+</div>
+</div>
+<div class="aspect-video bg-surface-elevated border border-hairline overflow-hidden group relative cursor-pointer">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" data-alt="In-game combat capture of a soldier firing an electric arc energy cannon down a narrow darkened steel bunker corridor with bright yellow lightning sparks reflecting off wet surfaces." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmFwl5gjaI-PmJDW3jo9GR3-LX5ugpQUBt4RJeFEd3eM8n5TXPY9OLiUorTHCfzuOwRibTNtaJmBDoN9peoYc9oMgsxD5DpkNjfwjxS666cJtoTpah-fl3T0-gzuavBq51TVzCiPRxUA4C82QoqqO7JCN0cJECiPrxTvoaJ1op0bOtP9a_zBh43os-J2aE23da8yINQKfXZQu-NBpVBmkuC1h0cX_1iNlu8B4gm47j">
+<div class="absolute inset-0 bg-surface-canvas/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+<span class="font-caption text-caption text-ink font-semibold">Overcharge</span>
+</div>
+</div>
+<div class="aspect-video bg-surface-elevated border border-hairline overflow-hidden group relative cursor-pointer">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" data-alt="Panoramic space station exterior showing a massive orbital ring against deep space void with starfields and razor-sharp titanium solar arrays rendered in monochrome and pale yellow." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBgp4F_F62Fp_xcEr2gNC4IvbeuBcHGpwhTxleyAbcFQ8c4bD4_fpAGPeC_-vF2s9c4xf7riB40XQmyAJe0TYaui57I9G5awMc7W5L1qfRgP8E1Rsf9oUcFhT4v6B7hckBBjVW4tlaOvt8ngYWncHYth66xt7Z2MrLcjFxC9_OhD50LLgI2XKemIQi54NAbzV7RpCMzmRQWv7QHQVKLl007yVFYYbvOjjtVsMrJ8Q0c">
+<div class="absolute inset-0 bg-surface-canvas/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+<span class="font-caption text-caption text-ink font-semibold">Station Zenith</span>
+</div>
+</div>
+<div class="aspect-video bg-surface-elevated border border-hairline overflow-hidden group relative cursor-pointer">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" data-alt="Weapon modification workbench interface displaying disassembled high-tech futuristic sniper rifle components with schematic blueprints and technical specs in high contrast minimalist styling." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsAZB5Ba-jUxC-Pk4RsyVjgLKWPPjZaH5ICNkVpP0x4rplLcsrPX9NpspkLBUxfJlKrbUtsy0UYX0EyXIn67SC_BPFLocgYCwoBoFyqZUueChFvXxP2H7BkJbekbTL3KQrryn7b_U8sMqUk_ZHfkbMz0U12ZqcvR8osp7bE7W0RS_Y7rfBku1c1wBY6a-mwyEGO5RDaZ-jAP5ru1gdWguhvsfGpwhwhj8zEGazNy3c">
+<div class="absolute inset-0 bg-surface-canvas/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2">
+<span class="font-caption text-caption text-ink font-semibold">Mod Workbench</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right 4-Column Zone: Friends Widget, DLC & System Details -->
+<div class="lg:col-span-4 space-y-6">
+<!-- FRIENDS ACTIVITY WIDGET: '3 friends also play this' -->
+<div class="bg-surface-card border border-hairline rounded p-4">
+<div class="flex items-center justify-between border-b border-hairline pb-2 mb-3">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-ink-muted" data-icon="group">group</span>
+<h3 class="font-title-sm text-title-sm text-ink uppercase tracking-wide">Friends Who Play</h3>
+</div>
+<span class="font-code text-code text-accent-discount">3 Active</span>
+</div>
+<p class="font-caption text-caption text-ink-muted mb-3">3 friends also play this title</p>
+<div class="space-y-3">
+<!-- Friend 1: In Game Now -->
+<div class="flex items-center justify-between p-2 bg-surface-canvas border border-hairline rounded">
+<div class="flex items-center space-x-2.5">
+<div class="relative">
+<div class="w-8 h-8 rounded bg-surface-bright flex items-center justify-center font-bold text-xs text-ink">
+                      VK
+                    </div>
+<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-accent-positive rounded-full border-2 border-surface-canvas"></span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm text-ink leading-tight">Valkyr_09</p>
+<p class="font-code text-xs text-accent-positive">In-Game: Sector B Raid</p>
+</div>
+</div>
+<button class="text-ink-subtle hover:text-accent-discount" title="Message">
+<span class="material-symbols-outlined text-sm" data-icon="chat">chat</span>
+</button>
+</div>
+<!-- Friend 2: Online -->
+<div class="flex items-center justify-between p-2 bg-surface-canvas border border-hairline rounded">
+<div class="flex items-center space-x-2.5">
+<div class="relative">
+<div class="w-8 h-8 rounded bg-surface-bright flex items-center justify-center font-bold text-xs text-ink">
+                      CR
+                    </div>
+<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-accent-blue rounded-full border-2 border-surface-canvas"></span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm text-ink leading-tight">Cipher_Null</p>
+<p class="font-code text-xs text-ink-muted">Played 4 hrs ago</p>
+</div>
+</div>
+<button class="text-ink-subtle hover:text-accent-discount" title="Message">
+<span class="material-symbols-outlined text-sm" data-icon="chat">chat</span>
+</button>
+</div>
+<!-- Friend 3: Offline -->
+<div class="flex items-center justify-between p-2 bg-surface-canvas border border-hairline rounded">
+<div class="flex items-center space-x-2.5">
+<div class="relative">
+<div class="w-8 h-8 rounded bg-surface-bright flex items-center justify-center font-bold text-xs text-ink-muted">
+                      EX
+                    </div>
+<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-hairline-strong rounded-full border-2 border-surface-canvas"></span>
+</div>
+<div>
+<p class="font-title-sm text-title-sm text-ink-muted leading-tight">Exo_Drifter</p>
+<p class="font-code text-xs text-ink-subtle">Last online 2d ago</p>
+</div>
+</div>
+<button class="text-ink-subtle hover:text-accent-discount" title="Message">
+<span class="material-symbols-outlined text-sm" data-icon="chat">chat</span>
+</button>
+</div>
+</div>
+</div>
+<!-- DLC & EXPANSIONS TRAY -->
+<div class="bg-surface-card border border-hairline rounded p-4">
+<div class="flex items-center justify-between border-b border-hairline pb-2 mb-3">
+<h3 class="font-title-sm text-title-sm text-ink uppercase tracking-wide">DLC &amp; Content (3)</h3>
+<a class="font-caption-uppercase text-caption-uppercase text-accent-discount hover:underline" href="#">Manage</a>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between p-2 bg-surface-canvas border border-hairline rounded text-caption font-caption">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-accent-positive text-sm" data-icon="check_box">check_box</span>
+<span class="text-ink">Quarantine Protocol: Mission Pack</span>
+</div>
+<span class="font-code text-xs text-ink-subtle">Installed</span>
+</div>
+<div class="flex items-center justify-between p-2 bg-surface-canvas border border-hairline rounded text-caption font-caption">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-accent-positive text-sm" data-icon="check_box">check_box</span>
+<span class="text-ink">Heavy Railgun Weapon Cache</span>
+</div>
+<span class="font-code text-xs text-ink-subtle">Installed</span>
+</div>
+<div class="flex items-center justify-between p-2 bg-surface-canvas border border-hairline rounded text-caption font-caption opacity-75">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-ink-subtle text-sm" data-icon="check_box_outline_blank">check_box_outline_blank</span>
+<span class="text-ink-muted">OST &amp; Digital Design Grimoire</span>
+</div>
+<span class="font-code text-xs text-accent-discount">$4.99</span>
+</div>
+</div>
+</div>
+<!-- SYSTEM SPECS & LOCAL STORAGE TELEMETRY -->
+<div class="bg-surface-card border border-hairline rounded p-4 space-y-3">
+<h3 class="font-title-sm text-title-sm text-ink uppercase tracking-wide border-b border-hairline pb-2">Disk &amp; Architecture</h3>
+<div class="grid grid-cols-2 gap-2 text-caption font-caption">
+<div>
+<span class="text-ink-subtle block font-caption-uppercase text-caption-uppercase">INSTALL DRIVE</span>
+<span class="font-code text-code text-ink">NVMe0n1 / C:</span>
+</div>
+<div>
+<span class="text-ink-subtle block font-caption-uppercase text-caption-uppercase">BUILD ID</span>
+<span class="font-code text-code text-ink">1492048-DX12</span>
+</div>
+<div>
+<span class="text-ink-subtle block font-caption-uppercase text-caption-uppercase">DISK FOOTPRINT</span>
+<span class="font-code text-code text-ink">48.2 GB on disk</span>
+</div>
+<div>
+<span class="text-ink-subtle block font-caption-uppercase text-caption-uppercase">CLOUD QUOTA</span>
+<span class="font-code text-code text-ink">12.4 MB / 100 MB</span>
+</div>
+</div>
+<div class="pt-2 border-t border-hairline">
+<button class="w-full py-1.5 bg-surface-elevated hover:bg-surface-highlight border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded text-center transition-colors">
+                Browse Local Files
+              </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Global Footer (Shared Component Anchor) -->
+<footer class="w-full bg-surface-canvas dark:bg-surface-canvas border-t border-hairline dark:border-hairline mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto gap-4">
+<!-- Brand & Copyright -->
+<div class="flex flex-col sm:flex-row items-center gap-3">
+<span class="font-title-sm text-title-sm text-ink dark:text-ink tracking-widest uppercase">VAULT</span>
+<span class="hidden sm:inline text-hairline-strong">|</span>
+<p class="font-code text-code text-ink-subtle dark:text-ink-subtle text-center sm:text-left">
+          © 2025 VAULT ENGINE CORP. ALL RIGHTS RESERVED. OPERATIONAL SYSTEMS NOMINAL.
+        </p>
+</div>
+<!-- Footer Metadata Links -->
+<div class="flex flex-wrap items-center justify-center gap-4">
+<span class="font-code text-code text-accent-discount dark:text-accent-discount flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-accent-positive"></span>
+          Network: 99.98% Operational
+        </span>
+<a class="text-ink-subtle dark:text-ink-subtle hover:text-ink dark:hover:text-ink font-code text-code transition-colors duration-150" href="#">USD ($)</a>
+<a class="text-ink-subtle dark:text-ink-subtle hover:text-ink dark:hover:text-ink font-code text-code transition-colors duration-150" href="#">Terms of Service</a>
+<a class="text-ink-subtle dark:text-ink-subtle hover:text-ink dark:hover:text-ink font-code text-code transition-colors duration-150" href="#">Privacy Directive</a>
+<a class="text-ink-subtle dark:text-ink-subtle hover:text-ink dark:hover:text-ink font-code text-code transition-colors duration-150" href="#">Support Desk</a>
+</div>
+</div>
+</footer>
+
+
+
+
+</body></html>

@@ -1,0 +1,55 @@
+@HostAddress = https://localhost:7150
+
+### 1. Get all games
+GET {{HostAddress}}/gamestore/v1/games
+Accept: application/json
+
+### 1b. Filter games by genre
+GET {{HostAddress}}/gamestore/v1/games?genre=RPG
+Accept: application/json
+
+### 1c. Search games by title
+GET {{HostAddress}}/gamestore/v1/games?search=Witcher
+Accept: application/json
+
+### 2. Get game by ID
+GET {{HostAddress}}/gamestore/v1/games/1
+Accept: application/json
+
+### 3. Add a new game (Publisher)
+POST {{HostAddress}}/gamestore/v1/games
+Content-Type: application/json
+
+{
+  "title": "Elden Ring",
+  "genre": "RPG",
+  "price": 1590.00,
+  "publisherId": 3
+}
+
+### 4. Get user info and wallet balance
+GET {{HostAddress}}/gamestore/v1/users/1
+Accept: application/json
+
+### 5. Get user's game library
+GET {{HostAddress}}/gamestore/v1/users/1/games
+Accept: application/json
+
+### 6. Top-up user wallet
+POST {{HostAddress}}/gamestore/v1/users/2:topup
+Content-Type: application/json
+
+1000.00
+
+### 7. Buy a game
+POST {{HostAddress}}/gamestore/v1/users/2:buy
+Content-Type: application/json
+
+{
+  "gameId": 1
+}
+
+### 8. Refund an order
+POST {{HostAddress}}/gamestore/v1/orders/1:refund
+Accept: application/json
+

@@ -20,6 +20,13 @@ public class GameCreateDto
     public int PublisherId { get; set; }
 }
 
+public class GameUpdateDto
+{
+    public string Title { get; set; } = "";
+    public string Genre { get; set; } = "";
+    public decimal Price { get; set; }
+}
+
 public class BuyGameDto
 {
     public int GameId { get; set; }

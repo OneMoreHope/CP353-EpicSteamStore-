@@ -82,6 +82,54 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
         return Ok(game);
     }
 
+    // 3b. PUT /gamestore/v1/games/{id}
+    [HttpPut("games/{id}")]
+    public async Task<IActionResult> UpdateGame(int id, [FromBody] GameUpdateDto dto, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Title) || string.IsNullOrWhiteSpace(dto.Genre))
+        {
+            return BadRequest("Game title and genre are required.");
+        }
+        if (dto.Price <= 0)
+        {
+            return BadRequest("Game price must be greater than zero.");
+        }
+
+        var game = await context.Games.FindAsync([id], ct);
+        if (game == null)
+        {
+            return NotFound("Game not found.");
+        }
+
+        game.Title = dto.Title.Trim();
+        game.Genre = dto.Genre.Trim();
+        game.Price = dto.Price;
+        await context.SaveChangesAsync(ct);
+        return Ok(game);
+    }
+
+    // 3c. DELETE /gamestore/v1/games/{id}
+    [HttpDelete("games/{id}")]
+    public async Task<IActionResult> DeleteGame(int id, CancellationToken ct = default)
+    {
+        var game = await context.Games.FindAsync([id], ct);
+        if (game == null)
+        {
+            return NotFound("Game not found.");
+        }
+
+        var hasRefs = await context.Orders.AsNoTracking().AnyAsync(o => o.GameId == id, ct)
+            || await context.UserGames.AsNoTracking().AnyAsync(ug => ug.GameId == id, ct);
+        if (hasRefs)
+        {
+            return Conflict("Cannot delete a title that already has customer purchases or orders. You can edit its details instead.");
+        }
+
+        context.Games.Remove(game);
+        await context.SaveChangesAsync(ct);
+        return Ok(new { deletedId = id });
+    }
+
     // 4. GET /gamestore/v1/users/{id}
     [HttpGet("users/{id}")]
     public async Task<IActionResult> GetUserById(int id, CancellationToken ct = default)

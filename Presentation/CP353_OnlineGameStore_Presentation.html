@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CP353 SASD Project — VAULT Online Game Store (โจทย์ B)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #e2e8f0;
+      --slide-bg: #ffffff;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --navy: #0f294a;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --cyan: #0284c7;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sarabun', 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg-page);
+      color: var(--ink);
+      line-height: 1.45;
+      padding: 24px 0 60px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Print toolbar (hidden in PDF) */
+    .toolbar {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      align-items: center;
+      font-size: 13px;
+    }
+    .toolbar button {
+      background: #facc15;
+      color: #0f172a;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .toolbar button:hover { background: #eab308; }
+
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: var(--slide-bg);
+      margin: 0 auto 28px;
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      padding: 36px 48px 28px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .slide-cover {
+      background: linear-gradient(135deg, #0b192c 0%, #0f294a 58%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 56px 64px;
+      justify-content: space-between;
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid var(--border-soft);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .slide-kicker {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--blue);
+      margin-bottom: 2px;
+    }
+    .slide-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+    .slide-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .slide-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-asymmetric { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .card-white {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      vertical-align: middle;
+    }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
+    .badge-green { background: var(--green-soft); color: var(--green); border: 1px solid #86efac; }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .badge-red { background: var(--red-soft); color: var(--red); border: 1px solid #fca5a5; }
+    .badge-get { background: #dbeafe; color: #1d4ed8; }
+    .badge-post { background: #dcfce7; color: #15803d; }
+
+    ul, ol { padding-left: 20px; }
+    li { margin-bottom: 4px; font-size: 14px; }
+    .err-list li { margin-bottom: 1px; font-size: inherit; }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 11px 14px;
+      border-radius: 8px;
+      overflow: hidden;
+      line-height: 1.45;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    .uc-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .uc-card.bonus { border-top-color: #0284c7; }
+    .uc-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: #f1f5f9;
+      padding: 4px 8px;
+      border-radius: 5px;
+    }
+    .uc-card h4 { font-size: 15px; font-weight: 800; color: var(--navy); }
+    .uc-card p, .uc-card li { font-size: 12.8px; line-height: 1.38; }
+    .uc-sub { font-size: 12px; font-weight: 700; color: var(--blue); margin-top: 2px; }
+
+    .svg-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      min-height: 0;
+    }
+
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar { display: none !important; }
+      .slide {
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+        width: 1280px;
+        height: 720px;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <span>CP353 Presentation Deck (10 Slides)</span>
+    <button type="button" onclick="window.print()">Export / Print to PDF</button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE 1: COVER                                            -->
+  <!-- ========================================================= -->
+  <section class="slide slide-cover">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="background:rgba(250,204,21,0.16); color:#facc15; border:1px solid rgba(250,204,21,0.45); padding:6px 14px; border-radius:6px; font-weight:700; font-size:14px; letter-spacing:1px;">
+        CP353 SYSTEMS ANALYSIS &amp; DESIGN (SASD)
+      </span>
+      <span style="font-family:'JetBrains Mono',monospace; font-size:14px; color:#cbd5e1;">
+        Presentation Date: Friday, 4 December 2026 | 13:00
+      </span>
+    </div>
+
+    <div style="max-width:960px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+        <span style="width:16px; height:16px; background:#facc15; display:inline-block;"></span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:20px; letter-spacing:3px; color:#facc15; font-weight:700;">VAULT // DIGITAL GAME STORE</span>
+      </div>
+      <h1 style="font-size:52px; font-weight:800; line-height:1.15; margin-bottom:16px;">
+        โจทย์ B : Online Game Store
+      </h1>
+      <p style="font-size:21px; color:#cbd5e1; max-width:820px; line-height:1.5;">
+        ระบบร้านค้าเกมออนไลน์แบบ 3-Tier Architecture พัฒนาด้วย <strong style="color:#ffffff;">ASP.NET Core Web API (.NET 10.0)</strong>,
+        <strong style="color:#ffffff;">Entity Framework Core</strong>, <strong style="color:#ffffff;">PostgreSQL</strong>
+        และ <strong style="color:#ffffff;">VAULT Web UI</strong>
+      </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:24px; align-items:end;">
+      <div style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:18px 22px;">
+        <div style="font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color:#93c5fd; font-weight:700; margin-bottom:8px;">
+          สมาชิกผู้จัดทำ (Team Members — แก้ไขก่อน Export PDF)
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 20px; font-size:15px; color:#f8fafc;">
+          <div>1. [ชื่อ–นามสกุล สมาชิกคนที่ 1] (รหัสนิสิต)</div>
+          <div>2. [ชื่อ–นามสกุล สมาชิกคนที่ 2] (รหัสนิสิต)</div>
+          <div>3. [ชื่อ–นามสกุล สมาชิกคนที่ 3] (รหัสนิสิต)</div>
+          <div>4. [ชื่อ–นามสกุล สมาชิกคนที่ 4] (รหัสนิสิต)</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(15,23,42,0.55); border:1px solid rgba(255,255,255,0.18); border-radius:10px; padding:18px 22px; font-size:14px;">
+        <div style="color:#facc15; font-weight:700; margin-bottom:6px;">หัวข้อการนำเสนอ (Required Sections)</div>
+        <div style="color:#e2e8f0; display:grid; grid-template-columns:1fr 1fr; gap:4px 12px;">
+          <div>1. Use Case Diagram &amp; Text</div>
+          <div>2. C4 Container Diagram</div>
+          <div>3. ER Diagram (Table Design)</div>
+          <div>4. REST API &amp; Live Demo</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE 2: SYSTEM OVERVIEW & SCOPE                          -->
+  <!-- ========================================================= -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Project Scope &amp; Technology Stack</div>
+        <h2 class="slide-title">ภาพรวมระบบและขอบเขตการพัฒนา (Online Game Store)</h2>
+      </div>
+      <span class="slide-num">02 / 10</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="badge badge-green">REQUIREMENTS</span> ความสอดคล้องกับโจทย์ B</h3>
+          <p style="font-size:13.5px; color:var(--ink-muted); margin-bottom:8px;">พัฒนาครบทั้ง Requirement ขั้นต่ำและฟีเจอร์เพิ่มเติมทุกข้อ:</p>
+          <ul>
+            <li><strong>Requirement ขั้นต่ำ (Mandatory):</strong>
+              <ul>
+                <li>ลูกค้าเลือกซื้อเกมได้ พร้อม<strong>จำลองการตัดเงินจาก Wallet</strong> (ไม่ต้องต่อธนาคารจริง) และป้องกันการซื้อเกมซ้ำ</li>
+                <li>ลูกค้าดูรายการเกมที่ตนเป็นเจ้าของได้ (<strong>Game List / Library</strong>)</li>
+              </ul>
+            </li>
+            <li style="margin-top:6px;"><strong>ฟีเจอร์เพิ่มเติม (Bonus Features):</strong>
+              <ul>
+                <li><strong>Publisher Portal:</strong> ผู้ขาย/ผู้จัดจำหน่ายเพิ่มเกมใหม่เข้าสู่ร้านค้าได้</li>
+                <li><strong>Search &amp; Filter:</strong> ค้นหาเกมตามชื่อ (<code>search</code>) และหมวดหมู่ (<code>genre</code>)</li>
+                <li><strong>Refund System:</strong> ขอคืนเงินจากคำสั่งซื้อ คืนยอดเข้า Wallet และลบเกมออกจากคลัง</li>
+                <li><strong>Wallet Top-up:</strong> จำลองการเติมเงินเข้ากระเป๋าเพื่อทดสอบการซื้อขาย</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3><span class="badge badge-blue">3-TIER ARCHITECTURE</span> เทคโนโลยีที่ใช้พัฒนา</h3>
+          <table>
+            <thead>
+              <tr><th style="width:28%;">Layer</th><th>เทคโนโลยีและรายละเอียด</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Presentation Layer</strong><br><span class="badge badge-amber">Optional</span></td>
+                <td>
+                  <strong>VAULT Web UI</strong> (HTML5, Tailwind CSS, Vanilla JS) โฮสต์ผ่าน <code>wwwroot</code>
+                  + ไฟล์ทดสอบ <code>GameStoreServer.http</code> ใน Visual Studio
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Domain Layer</strong><br><span class="badge badge-green">Mandatory</span></td>
+                <td>
+                  <strong>ASP.NET Core Web API (.NET 10.0)</strong><br>
+                  Single Controller (<code>GameStoreController.cs</code>) รองรับ 8 REST Endpoints ภายใต้ <code>/gamestore/v1/</code>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Data Access Layer</strong><br><span class="badge badge-green">Mandatory</span></td>
+                <td>
+                  <strong>Entity Framework Core 10</strong> (Database-First Scaffolding)<br>
+                  <code>Npgsql.EntityFrameworkCore.PostgreSQL</code> + <code>UseSnakeCaseNamingConvention()</code>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Database</strong><br><span class="badge badge-green">Mandatory</span></td>
+                <td>
+                  <strong>PostgreSQL</strong> (ฐานข้อมูล <code>gamestore</code> 4 ตาราง: <code>users</code>, <code>games</code>, <code>user_games</code>, <code>orders</code>)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card-white" style="display:flex; justify-content:space-between; align-items:center; padding:12px 18px; background:#eff6ff; border-color:#bfdbfe;">
+        <div style="font-size:14.5px;">
+          <strong>Key Engineering Highlights:</strong> ใช้ <code>ReferenceHandler.IgnoreCycles</code> แก้ปัญหา JSON Circular Reference ตอน <code>.Include()</code>, ตรวจสอบเงื่อนไขทางธุรกิจฝั่ง Server ครบ (HTTP <code>200 / 400 / 404</code>), และบังคับ <code>UNIQUE(user_id, game_id)</code> ระดับฐานข้อมูล
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>CP353 Systems Analysis &amp; Design — VAULT Online Game Store</span>
+      <span>Scope &amp; Architecture</span>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE 3: 1. USE CASE DIAGRAM                              -->
+  <!-- ========================================================= -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Section 1 — Systems Analysis</div>
+        <h2 class="slide-title">1. Use Case Diagram — Online Game Store System (OGS)</h2>
+      </div>
+      <span class="slide-num">03 / 10</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1160 510" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.08" />
+            </filter>
+          </defs>
+
+          <!-- System Boundary -->
+          <rect x="275" y="18" width="610" height="474" rx="14" fill="#f8fafc" stroke="#1e3a8a" stroke-width="2.5" />
+          <rect x="275" y="18" width="610" height="42" rx="14" fill="#0f294a" />
+          <rect x="275" y="42" width="610" height="18" fill="#0f294a" />
+          <text x="580" y="46" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700" font-family="Inter, Sarabun, sans-serif">
+            Online Game Store System (OGS)
+          </text>
+
+          <!-- Left Actor: Customer -->
+          <g transform="translate(115, 195)">
+            <circle cx="0" cy="-36" r="20" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3" />
+            <line x1="0" y1="-16" x2="0" y2="42" stroke="#1d4ed8" stroke-width="3" />
+            <line x1="-30" y1="6" x2="30" y2="6" stroke="#1d4ed8" stroke-width="3" />
+            <line x1="0" y1="42" x2="-24" y2="82" stroke="#1d4ed8" stroke-width="3" />
+            <line x1="0" y1="42" x2="24" y2="82" stroke="#1d4ed8" stroke-width="3" />
+            <text x="0" y="108" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="800">Customer</text>
+            <text x="0" y="128" text-anchor="middle" fill="#475569" font-size="13">(ลูกค้า / ผู้ซื้อเกม)</text>
+          </g>
+
+          <!-- Right Actor: Publisher -->
+          <g transform="translate(1045, 225)">
+            <circle cx="0" cy="-36" r="20" fill="#fef3c7" stroke="#b45309" stroke-width="3" />
+            <line x1="0" y1="-16" x2="0" y2="42" stroke="#b45309" stroke-width="3" />
+            <line x1="-30" y1="6" x2="30" y2="6" stroke="#b45309" stroke-width="3" />
+            <line x1="0" y1="42" x2="-24" y2="82" stroke="#b45309" stroke-width="3" />
+            <line x1="0" y1="42" x2="24" y2="82" stroke="#b45309" stroke-width="3" />
+            <text x="0" y="108" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="800">Publisher</text>
+            <text x="0" y="128" text-anchor="middle" fill="#475569" font-size="13">(ผู้ขาย / ผู้จัดจำหน่าย)</text>
+          </g>
+
+          <!-- Association Lines: Customer -->
+          <line x1="150" y1="205" x2="370" y2="112" stroke="#334155" stroke-width="2" />
+          <line x1="150" y1="215" x2="370" y2="188" stroke="#334155" stroke-width="2" />
+          <line x1="150" y1="225" x2="370" y2="265" stroke="#334155" stroke-width="2.5" />
+          <line x1="150" y1="235" x2="370" y2="345" stroke="#334155" stroke-width="2.5" />
+          <line x1="150" y1="245" x2="370" y2="425" stroke="#334155" stroke-width="2" />
+
+          <!-- Association Lines: Publisher -->
+          <line x1="1010" y1="230" x2="835" y2="230" stroke="#b45309" stroke-width="2.5" />
+          <line x1="1010" y1="215" x2="645" y2="112" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="5 4" />
+
+          <!-- Use Case 5: Browse & Search Games -->
+          <g filter="url(#shadow)">
+            <ellipse cx="505" cy="112" rx="145" ry="30" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" />
+            <text x="505" y="108" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="700">Browse &amp; Search Games</text>
+            <text x="505" y="126" text-anchor="middle" fill="#0284c7" font-size="11.5" font-weight="600">ค้นหาตามชื่อ / กรองหมวดหมู่</text>
+          </g>
+
+          <!-- Use Case 6: Top-up Wallet -->
+          <g filter="url(#shadow)">
+            <ellipse cx="505" cy="188" rx="145" ry="30" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" />
+            <text x="505" y="184" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="700">Top-up Wallet</text>
+            <text x="505" y="202" text-anchor="middle" fill="#0284c7" font-size="11.5" font-weight="600">จำลองเติมเงินเข้ากระเป๋า</text>
+          </g>
+
+          <!-- Use Case 1: Buy Game (Mandatory) -->
+          <g filter="url(#shadow)">
+            <ellipse cx="505" cy="265" rx="145" ry="32" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3" />
+            <text x="505" y="261" text-anchor="middle" fill="#0f294a" font-size="16" font-weight="800">Buy Game ★</text>
+            <text x="505" y="280" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="700">ซื้อเกมและตัดเงินจาก Wallet (ขั้นต่ำ)</text>
+          </g>
+
+          <!-- Use Case 2: View Game Library (Mandatory) -->
+          <g filter="url(#shadow)">
+            <ellipse cx="505" cy="345" rx="145" ry="32" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3" />
+            <text x="505" y="341" text-anchor="middle" fill="#0f294a" font-size="16" font-weight="800">View Game Library ★</text>
+            <text x="505" y="360" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="700">ดูรายการเกมที่เป็นเจ้าของ (ขั้นต่ำ)</text>
+          </g>
+
+          <!-- Use Case 3: Refund Game -->
+          <g filter="url(#shadow)">
+            <ellipse cx="505" cy="425" rx="145" ry="30" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" />
+            <text x="505" y="421" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="700">Refund Game</text>
+            <text x="505" y="439" text-anchor="middle" fill="#0284c7" font-size="11.5" font-weight="600">ขอคืนเงินและถอดเกมออกจากคลัง</text>
+          </g>
+
+          <!-- Use Case 4: Add New Game (Publisher) -->
+          <g filter="url(#shadow)">
+            <ellipse cx="765" cy="230" rx="102" ry="34" fill="#fffbeb" stroke="#b45309" stroke-width="2.5" />
+            <text x="765" y="226" text-anchor="middle" fill="#78350f" font-size="15" font-weight="800">Add New Game</text>
+            <text x="765" y="245" text-anchor="middle" fill="#b45309" font-size="11.5" font-weight="600">เพิ่มเกมวางขาย</text>
+          </g>
+
+          <!-- Legend -->
+          <g transform="translate(675, 412)">
+            <rect x="0" y="0" width="195" height="66" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+            <circle cx="18" cy="22" r="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.5" />
+            <text x="32" y="26" font-size="12" fill="#0f172a" font-weight="700">★ Requirement ขั้นต่ำ</text>
+            <circle cx="18" cy="46" r="6" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+            <text x="32" y="50" font-size="12" fill="#475569" font-weight="600">ฟีเจอร์เพิ่มเติม (Bonus)</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>1. Use Case Diagram — Actors: Customer, Publisher | 6 Use Cases</span>
+      <span>Systems Analysis</span>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE 4: 1. USE CASE TEXT (PART 1)                        -->
+  <!-- ========================================================= -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Section 1 — Systems Analysis (Goal Level: Sea Level)</div>
+        <h2 class="slide-title">1. Use Case Texts — Core Customer Flows (1/2)</h2>
+      </div>
+      <span class="slide-num">04 / 10</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-3" style="flex:1;">
+        <!-- UC 1 -->
+        <div class="uc-card">
+          <h4>UC-1: Buy Game (ซื้อเกม) <span class="badge badge-blue">ขั้นต่ำ</span></h4>
+          <div class="uc-meta"><strong>Actor:</strong> Customer &nbsp;|&nbsp; <strong>Goal Level:</strong> Sea Level<br><strong>API:</strong> <code>POST /users/{id}:buy</code></div>
+          <div class="uc-sub">Main Success Scenario:</div>
+          <ol>
+            <li>Customer เลือกเกมที่ต้องการซื้อและกดสั่งซื้อ (ส่ง <code>gameId</code>)</li>
+            <li>ระบบตรวจสอบว่าบัญชีลูกค้าและเกมมีอยู่จริง และผู้ซื้อเป็น <code>customer</code></li>
+            <li>ระบบตรวจว่าลูกค้า<strong>ยังไม่มีเกมนี้ในคลัง</strong> และ<strong>ยอดเงินใน Wallet เพียงพอ</strong></li>
+            <li>ระบบหักยอดเงินใน <code>wallet_balance</code> ตามราคาเกม</li>
+            <li>ระบบเพิ่มเกมลง <code>user_games</code> และสร้างใบเสร็จใน <code>orders</code> (<code>status = 1</code>)</li>
+            <li>ระบบส่งข้อมูล <code>Order</code> ยืนยันการซื้อสำเร็จ</li>
+          </ol>
+          <div class="uc-sub">Extensions (Alternate Flows):</div>
+          <ul>
+            <li><strong>3a. ยอดเงินไม่พอ:</strong> คืน <code>400 Bad Request</code> ("Insufficient wallet balance.") และยกเลิกรายการ</li>
+            <li><strong>3b. มีเกมนี้อยู่แล้ว:</strong> คืน <code>400 Bad Request</code> ("User already owns this game.")</li>
+            <li><strong>2a. ไม่พบ User หรือ Game:</strong> คืน <code>404 Not Found</code></li>
+            <li><strong>2b. ผู้ซื้อไม่ใช่ลูกค้า (เช่น Publisher):</strong> คืน <code>400 Bad Request</code> ("Only customers can buy games.")</li>
+          </ul>
+        </div>
+
+        <!-- UC 2 -->
+        <div class="uc-card">
+          <h4>UC-2: View Game Library <span class="badge badge-blue">ขั้นต่ำ</span></h4>
+          <div class="uc-meta"><strong>Actor:</strong> Customer &nbsp;|&nbsp; <strong>Goal Level:</strong> Sea Level<br><strong>API:</strong> <code>GET /users/{id}/games</code></div>
+          <div class="uc-sub">Main Success Scenario:</div>
+          <ol>
+            <li>Customer เปิดหน้า Library เพื่อดูรายการเกมทั้งหมดที่ตนเองเป็นเจ้าของ</li>
+            <li>ระบบตรวจสอบว่าบัญชีลูกค้ามีอยู่ในระบบ</li>
+            <li>ระบบดึงข้อมูลจากตาราง <code>user_games</code> โดย Join ข้อมูลเกมจากตาราง <code>games</code> (เฉพาะเกมที่ยังไม่ถูก Refund)</li>
+            <li>ระบบแสดงรายการเกมพร้อมวันที่ครอบครอง (<code>acquired_at</code>) และรายละเอียดเกมให้ลูกค้าเห็น</li>
+          </ol>
+          <div class="uc-sub">Extensions (Alternate Flows):</div>
+          <ul>
+            <li><strong>2a. ไม่พบบัญชีผู้ใช้:</strong> คืน <code>404 Not Found</code> ("User not found.")</li>
+            <li><strong>3a. ยังไม่เคยซื้อเกม:</strong> คืนรายการว่าง <code>[]</code> และหน้าเว็บแสดง Empty State พร้อมปุ่มกลับไปหน้าร้านค้า</li>
+          </ul>
+        </div>
+
+        <!-- UC 3 -->
+        <div class="uc-card bonus">
+          <h4>UC-3: Refund Game <span class="badge badge-green">เพิ่มเติม</span></h4>
+          <div class="uc-meta"><strong>Actor:</strong> Customer &nbsp;|&nbsp; <strong>Goal Level:</strong> Sea Level<br><strong>API:</strong> <code>POST /orders/{orderId}:refund</code></div>
+          <div class="uc-sub">Main Success Scenario:</div>
+          <ol>
+            <li>Customer เลือกคำสั่งซื้อจากคลังเกมและกดขอคืนเงิน (<code>orderId</code>)</li>
+            <li>ระบบตรวจสอบว่าพบ <code>Order</code> ที่มีสถานะ <code>status = 1</code> (Completed) และซื้อมาไม่เกิน 14 วัน</li>
+            <li>ระบบเปลี่ยนสถานะคำสั่งซื้อเป็น <code>status = 2</code> (Refunded)</li>
+            <li>ระบบคืนเงินตามยอดที่ซื้อจริง (<code>purchased_price</code>) กลับเข้า <code>wallet_balance</code></li>
+            <li>ระบบลบรายการเกมนั้นออกจากตาราง <code>user_games</code> ของลูกค้า</li>
+            <li>ระบบส่งข้อมูล <code>Order</code> ที่อัปเดตแล้วกลับให้ลูกค้า</li>
+          </ol>
+          <div class="uc-sub">Extensions (Alternate Flows):</div>
+          <ul>
+            <li><strong>2a. ไม่พบ Order หรือเคย Refund ไปแล้ว:</strong> คืน <code>400 Bad Request</code> ("Active order not found or already refunded.")</li>
+            <li><strong>2b. ซื้อมาเกิน 14 วัน:</strong> คืน <code>400 Bad Request</code> ("Refund period (14 days) has expired.")</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>1. Use Case Texts — UC-1 Buy Game, UC-2 View Game Library, UC-3 Refund Game</span>
+      <span>Systems Analysis</span>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE 5: 1. USE CASE TEXT (PART 2)                        -->
+  <!-- ========================================================= -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Section 1 — Systems Analysis (Goal Level: Sea Level)</div>
+        <h2 class="slide-title">1. Use Case Texts — Store, Wallet &amp; Publisher Flows (2/2)</h2>
+      </div>
+      <span class="slide-num">05 / 10</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-3" style="flex:1;">
+        <!-- UC 4 -->
+        <div class="uc-card" style="border-top-color:#b45309;">
+          <h4>UC-4: Add New Game <span class="badge badge-amber">Publisher</span></h4>
+          <div class="uc-meta"><strong>Actor:</strong> Publisher &nbsp;|&nbsp; <strong>Goal Level:</strong> Sea Level<br><strong>API:</strong> <code>POST /games</code></div>
+          <div class="uc-sub">Main Success Scenario:</div>
+          <ol>
+            <li>Publisher กรอกข้อมูลเกมใหม่ (<code>title</code>, <code>genre</code>, <code>price</code>, <code>publisherId</code>)</li>
+            <li>ระบบตรวจสอบว่าชื่อเกมและหมวดหมู่ไม่ว่าง ราคา <code>&ge; 0</code> และ <code>publisherId</code> เป็นบัญชีที่มีบทบาท <code>publisher</code></li>
+            <li>ระบบบันทึกข้อมูลเกมใหม่ลงในตาราง <code>games</code></li>
+            <li>ระบบส่งข้อมูลเกมพร้อมรหัส <code>id</code> ที่สร้างขึ้นกลับให้ Publisher</li>
+          </ol>
+          <div class="uc-sub">Extensions (Alternate Flows):</div>
+          <ul>
+            <li><strong>2a. ข้อมูลไม่ครบหรือราคาติดลบ:</strong> คืน <code>400 Bad Request</code></li>
+            <li><strong>2b. ไม่ใช่บัญชี Publisher:</strong> คืน <code>400 Bad Request</code> ("Valid publisher account not found.")</li>
+          </ul>
+        </div>
+
+        <!-- UC 5 -->
+        <div class="uc-card bonus">
+          <h4>UC-5: Browse &amp; Search Games <span class="badge badge-green">เพิ่มเติม</span></h4>
+          <div class="uc-meta"><strong>Actor:</strong> Customer &nbsp;|&nbsp; <strong>Goal Level:</strong> Sea Level<br><strong>API:</strong> <code>GET /games</code>, <code>GET /games/{id}</code></div>
+          <div class="uc-sub">Main Success Scenario:</div>
+          <ol>
+            <li>Customer เปิดหน้าร้านค้าและเลือกกรองหมวดหมู่ (<code>?genre=RPG</code>) หรือพิมพ์คำค้นหาชื่อเกม (<code>?search=Witcher</code>)</li>
+            <li>ระบบสร้างคิวรี <code>IQueryable&lt;Game&gt;</code> กรองข้อมูลแบบ Case-Insensitive และส่งรายการเกมที่ตรงเงื่อนไขกลับ</li>
+            <li>Customer คลิกเลือกเกมเพื่อดูรายละเอียดเชิงลึกผ่าน <code>GET /games/{id}</code></li>
+            <li>ระบบแสดงข้อมูลเกม ราคา หมวดหมู่ และผู้จัดจำหน่าย</li>
+          </ol>
+          <div class="uc-sub">Extensions (Alternate Flows):</div>
+          <ul>
+            <li><strong>3a. ไม่พบรหัสเกมที่ระบุ:</strong> คืน <code>404 Not Found</code> ("Game not found.")</li>
+          </ul>
+        </div>
+
+        <!-- UC 6 -->
+        <div class="uc-card bonus">
+          <h4>UC-6: Top-up Wallet <span class="badge badge-green">เพิ่มเติม</span></h4>
+          <div class="uc-meta"><strong>Actor:</strong> Customer &nbsp;|&nbsp; <strong>Goal Level:</strong> Sea Level<br><strong>API:</strong> <code>POST /users/{id}:topup</code></div>
+          <div class="uc-sub">Main Success Scenario:</div>
+          <ol>
+            <li>Customer กดปุ่มเติมเงินและระบุจำนวนเงินที่ต้องการเติมเข้า Wallet (จำลองการโอนจากธนาคาร)</li>
+            <li>ระบบตรวจสอบว่าบัญชีลูกค้ามีอยู่จริงและจำนวนเงิน <code>amount &gt; 0</code></li>
+            <li>ระบบบวกยอดเงินเพิ่มใน <code>users.wallet_balance</code> และบันทึกลงฐานข้อมูล</li>
+            <li>ระบบส่งข้อมูลบัญชีพร้อมยอดเงินล่าสุดกลับให้ลูกค้า</li>
+          </ol>
+          <div class="uc-sub">Extensions (Alternate Flows):</div>
+          <ul>
+            <li><strong>2a. ไม่พบบัญชีผู้ใช้:</strong> คืน <code>404 Not Found</code></li>
+            <li><strong>2b. จำนวนเงิน &le; 0:</strong> คืน <code>400 Bad Request</code> ("Top-up amount must be greater than zero.")</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>1. Use Case Texts — UC-4 Add New Game, UC-5 Browse &amp; Search Games, UC-6 Top-up Wallet</span>
+      <span>Systems Analysis</span>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE 6: 2. C4 CONTAINER DIAGRAM                          -->
+  <!-- ========================================================= -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Section 2 — Architectural Design (C4 Model)</div>
+        <h2 class="slide-title">2. C4 Container Diagram — Online Game Store System (VAULT)</h2>
+      </div>
+      <span class="slide-num">06 / 10</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1160 470" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+            </marker>
+          </defs>
+
+          <!-- Persons Row (Left) -->
+          <g transform="translate(36, 65)">
+            <rect x="0" y="28" width="210" height="122" rx="14" fill="#08427b" />
+            <circle cx="105" cy="22" r="24" fill="#08427b" stroke="#ffffff" stroke-width="3" />
+            <text x="105" y="72" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">Customer</text>
+            <text x="105" y="92" text-anchor="middle" fill="#bfdbfe" font-size="12">[Person]</text>
+            <text x="105" y="114" text-anchor="middle" fill="#e2e8f0" font-size="12.5">A gamer who browses, tops up,</text>
+            <text x="105" y="132" text-anchor="middle" fill="#e2e8f0" font-size="12.5">buys, views library &amp; refunds.</text>
+          </g>
+
+          <g transform="translate(36, 260)">
+            <rect x="0" y="28" width="210" height="122" rx="14" fill="#08427b" />
+            <circle cx="105" cy="22" r="24" fill="#08427b" stroke="#ffffff" stroke-width="3" />
+            <text x="105" y="72" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">Publisher</text>
+            <text x="105" y="92" text-anchor="middle" fill="#bfdbfe" font-size="12">[Person]</text>
+            <text x="105" y="114" text-anchor="middle" fill="#e2e8f0" font-size="12.5">A game developer / seller who</text>
+            <text x="105" y="132" text-anchor="middle" fill="#e2e8f0" font-size="12.5">lists new games to the store.</text>
+          </g>
+
+          <!-- System Boundary -->
+          <rect x="315" y="18" width="815" height="434" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2" stroke-dasharray="8 5" />
+          <text x="335" y="438" fill="#334155" font-size="14" font-weight="800">Online Game Store System (VAULT)  [Software System]</text>
+
+          <!-- Container 1: Presentation Layer -->
+          <g transform="translate(345, 155)">
+            <rect x="0" y="0" width="240" height="155" rx="10" fill="#438dd5" stroke="#1e40af" stroke-width="1.5" />
+            <text x="120" y="34" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="800">VAULT Web UI</text>
+            <text x="120" y="54" text-anchor="middle" fill="#dbeafe" font-size="12" font-weight="600">[Container: HTML5, Tailwind, JS]</text>
+            <text x="120" y="84" text-anchor="middle" fill="#ffffff" font-size="12.5">Hosted via ASP.NET Core wwwroot</text>
+            <text x="120" y="102" text-anchor="middle" fill="#ffffff" font-size="12.5">Storefront, Detail, Cart, Library,</text>
+            <text x="120" y="120" text-anchor="middle" fill="#ffffff" font-size="12.5">Top-up, Refund &amp; Publisher Portal.</text>
+          </g>
+
+
+          <!-- Container 2: Domain Layer (REST API) -->
+          <g transform="translate(680, 130)">
+            <rect x="0" y="0" width="220" height="205" rx="10" fill="#1168bd" stroke="#0f294a" stroke-width="2" />
+            <text x="110" y="36" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="800">Game Store REST API</text>
+            <text x="110" y="57" text-anchor="middle" fill="#bfdbfe" font-size="12" font-weight="600">[Container: ASP.NET Core .NET 10]</text>
+            <text x="110" y="88" text-anchor="middle" fill="#ffffff" font-size="12.5">Single Controller (/gamestore/v1/)</text>
+            <text x="110" y="108" text-anchor="middle" fill="#ffffff" font-size="12.5">Handles catalog search, wallet</text>
+            <text x="110" y="126" text-anchor="middle" fill="#ffffff" font-size="12.5">deduction, ownership checks,</text>
+            <text x="110" y="144" text-anchor="middle" fill="#ffffff" font-size="12.5">order creation &amp; refund rules.</text>
+            <rect x="24" y="164" width="172" height="26" rx="5" fill="rgba(255,255,255,0.16)" />
+            <text x="110" y="181" text-anchor="middle" fill="#facc15" font-size="11.5" font-family="JetBrains Mono, monospace">EF Core 10 + Npgsql</text>
+          </g>
+
+          <!-- Container 3: Database (Cylinder) -->
+          <g transform="translate(950, 145)">
+            <path d="M 0 24 L 0 156 A 80 20 0 0 0 160 156 L 160 24 Z" fill="#1e3a8a" stroke="#0f294a" stroke-width="2" />
+            <ellipse cx="80" cy="24" rx="80" ry="20" fill="#2563eb" stroke="#0f294a" stroke-width="2" />
+            <text x="80" y="76" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">Game Store DB</text>
+            <text x="80" y="96" text-anchor="middle" fill="#bfdbfe" font-size="12" font-weight="600">[PostgreSQL]</text>
+            <text x="80" y="122" text-anchor="middle" fill="#e2e8f0" font-size="12">users, games,</text>
+            <text x="80" y="140" text-anchor="middle" fill="#e2e8f0" font-size="12">user_games, orders</text>
+          </g>
+
+          <!-- Arrows: Persons -> Clients -->
+          <line x1="246" y1="145" x2="342" y2="200" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="246" y1="348" x2="342" y2="270" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="268" y="150" fill="#334155" font-size="11.5" font-weight="700">Uses [Browser]</text>
+          <text x="268" y="345" fill="#334155" font-size="11.5" font-weight="700">Uses [Browser]</text>
+
+          <!-- Arrows: Clients -> API -->
+          <line x1="585" y1="232" x2="677" y2="232" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <rect x="591" y="190" width="84" height="32" rx="4" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="633" y="205" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">API calls</text>
+          <text x="633" y="217" text-anchor="middle" fill="#475569" font-size="10">JSON / HTTP</text>
+          <line x1="680" y1="300" x2="588" y2="290" stroke="#334155" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+          <text x="634" y="320" text-anchor="middle" fill="#475569" font-size="10">delivers wwwroot</text>
+
+          <!-- Arrow: API -> DB -->
+          <line x1="900" y1="232" x2="947" y2="232" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)" />
+          <text x="924" y="218" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">EF Core</text>
+          <text x="924" y="252" text-anchor="middle" fill="#475569" font-size="10">TCP:5432</text>
+        </svg>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; gap:14px; font-size:13px; color:var(--ink-muted);">
+        <span><strong>Tier 1 (Presentation):</strong> VAULT Web UI (ไฟล์ <code>.http</code> เป็นเครื่องมือทดสอบ อยู่นอกระบบ)</span>
+        <span><strong>Tier 2 (Domain):</strong> ASP.NET Core 10 REST API (<code>GameStoreController</code>)</span>
+        <span><strong>Tier 3 (Data):</strong> EF Core 10 + PostgreSQL (<code>gamestore</code>)</span>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>2. C4 Container Diagram — Aligned with Structurizr DSL in dev_plan.md</span>
+      <span>Architectural Design</span>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE 7: 3. ER DIAGRAM (TABLE DESIGN)                     -->
+  <!-- ========================================================= -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Section 3 — Data Access Layer &amp; Database Design</div>
+        <h2 class="slide-title">3. ER Diagram (Table Design) — PostgreSQL Schema</h2>
+      </div>
+      <span class="slide-num">07 / 10</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="svg-wrap" style="padding:10px;">
+        <svg viewBox="0 0 1160 400" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <!-- Table: users (Left) -->
+          <g transform="translate(26, 95)">
+            <rect x="0" y="0" width="290" height="190" rx="8" fill="#ffffff" stroke="#0f294a" stroke-width="2" />
+            <rect x="0" y="0" width="290" height="36" rx="8" fill="#0f294a" />
+            <rect x="0" y="20" width="290" height="16" fill="#0f294a" />
+            <text x="145" y="24" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">users</text>
+            <text x="14" y="64" fill="#1d4ed8" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">PK  id</text>
+            <text x="276" y="64" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">integer (IDENTITY)</text>
+            <line x1="0" y1="78" x2="290" y2="78" stroke="#e2e8f0" />
+            <text x="14" y="102" fill="#0f172a" font-size="13" font-family="JetBrains Mono, monospace">    username</text>
+            <text x="276" y="102" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">varchar(100) NOT NULL</text>
+            <text x="14" y="132" fill="#0f172a" font-size="13" font-family="JetBrains Mono, monospace">    role</text>
+            <text x="276" y="132" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">varchar(20) 'customer'</text>
+            <text x="14" y="162" fill="#0f172a" font-size="13" font-family="JetBrains Mono, monospace">    wallet_balance</text>
+            <text x="276" y="162" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">money DEFAULT 0</text>
+          </g>
+
+          <!-- Table: user_games (Top Middle) -->
+          <g transform="translate(425, 16)">
+            <rect x="0" y="0" width="315" height="162" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+            <rect x="0" y="0" width="315" height="34" rx="8" fill="#0284c7" />
+            <rect x="0" y="18" width="315" height="16" fill="#0284c7" />
+            <text x="157" y="23" text-anchor="middle" fill="#ffffff" font-size="15.5" font-weight="800" font-family="JetBrains Mono, monospace">user_games (Library)</text>
+            <text x="14" y="60" fill="#1d4ed8" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">PK  id</text>
+            <text x="301" y="60" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">integer (IDENTITY)</text>
+            <line x1="0" y1="72" x2="315" y2="72" stroke="#e2e8f0" />
+            <text x="14" y="96" fill="#b45309" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">FK,UQ user_id</text>
+            <text x="301" y="96" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">integer -&gt; users.id</text>
+            <text x="14" y="122" fill="#b45309" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">FK,UQ game_id</text>
+            <text x="301" y="122" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">integer -&gt; games.id</text>
+            <text x="14" y="148" fill="#0f172a" font-size="13" font-family="JetBrains Mono, monospace">      acquired_at</text>
+            <text x="301" y="148" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">timestamp NOT NULL</text>
+          </g>
+
+          <!-- Table: orders (Bottom Middle) -->
+          <g transform="translate(425, 198)">
+            <rect x="0" y="0" width="315" height="190" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="2" />
+            <rect x="0" y="0" width="315" height="34" rx="8" fill="#15803d" />
+            <rect x="0" y="18" width="315" height="16" fill="#15803d" />
+            <text x="157" y="23" text-anchor="middle" fill="#ffffff" font-size="15.5" font-weight="800" font-family="JetBrains Mono, monospace">orders (Transactions)</text>
+            <text x="14" y="60" fill="#1d4ed8" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">PK  id</text>
+            <text x="301" y="60" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">integer (IDENTITY)</text>
+            <line x1="0" y1="72" x2="315" y2="72" stroke="#e2e8f0" />
+            <text x="14" y="96" fill="#b45309" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">FK  user_id</text>
+            <text x="301" y="96" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">integer -&gt; users.id</text>
+            <text x="14" y="120" fill="#b45309" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">FK  game_id</text>
+            <text x="301" y="120" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">integer -&gt; games.id</text>
+            <text x="14" y="144" fill="#0f172a" font-size="13" font-family="JetBrains Mono, monospace">    purchased_price</text>
+            <text x="301" y="144" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">money NOT NULL</text>
+            <text x="14" y="166" fill="#0f172a" font-size="13" font-family="JetBrains Mono, monospace">    purchased_at</text>
+            <text x="301" y="166" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">timestamp NOT NULL</text>
+            <text x="14" y="184" fill="#0f172a" font-size="12.5" font-family="JetBrains Mono, monospace">    status (1=OK, 2=Refund)</text>
+            <text x="301" y="184" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">integer DEFAULT 1</text>
+          </g>
+
+          <!-- Table: games (Right) -->
+          <g transform="translate(845, 95)">
+            <rect x="0" y="0" width="290" height="196" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2" />
+            <rect x="0" y="0" width="290" height="36" rx="8" fill="#1d4ed8" />
+            <rect x="0" y="20" width="290" height="16" fill="#1d4ed8" />
+            <text x="145" y="24" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" font-family="JetBrains Mono, monospace">games</text>
+            <text x="14" y="64" fill="#1d4ed8" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">PK  id</text>
+            <text x="276" y="64" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">integer (IDENTITY)</text>
+            <line x1="0" y1="78" x2="290" y2="78" stroke="#e2e8f0" />
+            <text x="14" y="102" fill="#0f172a" font-size="13" font-family="JetBrains Mono, monospace">    title</text>
+            <text x="276" y="102" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">varchar(150) NOT NULL</text>
+            <text x="14" y="128" fill="#0f172a" font-size="13" font-family="JetBrains Mono, monospace">    genre</text>
+            <text x="276" y="128" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">varchar(50) NOT NULL</text>
+            <text x="14" y="154" fill="#0f172a" font-size="13" font-family="JetBrains Mono, monospace">    price</text>
+            <text x="276" y="154" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">money NOT NULL</text>
+            <text x="14" y="180" fill="#b45309" font-size="13" font-weight="700" font-family="JetBrains Mono, monospace">FK  publisher_id</text>
+            <text x="276" y="180" text-anchor="end" fill="#475569" font-size="12.5" font-family="JetBrains Mono, monospace">integer -&gt; users.id</text>
+          </g>
+
+          <!-- Relationship: users (1) -> user_games (N) -->
+          <path d="M 316 145 L 370 145 L 370 112 L 425 112" fill="none" stroke="#0284c7" stroke-width="2.2" />
+          <text x="326" y="138" font-size="12" font-weight="800" fill="#0f172a">1</text>
+          <text x="405" y="105" font-size="12" font-weight="800" fill="#0284c7">0..*</text>
+
+          <!-- Relationship: users (1) -> orders (N) -->
+          <path d="M 316 235 L 370 235 L 370 294 L 425 294" fill="none" stroke="#15803d" stroke-width="2.2" />
+          <text x="326" y="228" font-size="12" font-weight="800" fill="#0f172a">1</text>
+          <text x="405" y="287" font-size="12" font-weight="800" fill="#15803d">0..*</text>
+
+          <!-- Relationship: games (1) -> user_games (N) -->
+          <path d="M 845 145 L 792 145 L 792 138 L 740 138" fill="none" stroke="#0284c7" stroke-width="2.2" />
+          <text x="828" y="138" font-size="12" font-weight="800" fill="#0f172a">1</text>
+          <text x="748" y="131" font-size="12" font-weight="800" fill="#0284c7">0..*</text>
+
+          <!-- Relationship: games (1) -> orders (N) -->
+          <path d="M 845 235 L 792 235 L 792 318 L 740 318" fill="none" stroke="#15803d" stroke-width="2.2" />
+          <text x="828" y="228" font-size="12" font-weight="800" fill="#0f172a">1</text>
+          <text x="748" y="311" font-size="12" font-weight="800" fill="#15803d">0..*</text>
+
+          <!-- Relationship: users (publisher 1) -> games (N) -->
+          <path d="M 171 95 L 171 6 L 990 6 L 990 95" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" />
+          <text x="580" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309" style="background:#fff;">publishes (users.id 1 : 0..* games.publisher_id)</text>
+        </svg>
+      </div>
+
+      <div class="grid-3" style="gap:12px;">
+        <div class="card" style="padding:10px 14px;">
+          <div style="font-size:13px;"><strong>Surrogate Keys &amp; Naming:</strong> ทุกตารางใช้ <code>id INTEGER GENERATED ALWAYS AS IDENTITY</code> และใช้ <code>snake_case</code> เชื่อมกับ C# <code>PascalCase</code> ผ่าน <code>EFCore.NamingConventions</code></div>
+        </div>
+        <div class="card" style="padding:10px 14px;">
+          <div style="font-size:13px;"><strong>Money &amp; Integrity:</strong> ใช้ชนิดข้อมูล <code>money</code> สำหรับยอดเงิน/ราคา และกำหนด <code>UNIQUE(user_id, game_id)</code> บน <code>user_games</code> ป้องกันการซื้อซ้ำ</div>
+        </div>
+        <div class="card" style="padding:10px 14px;">
+          <div style="font-size:13px;"><strong>Order Audit Trail:</strong> แยก <code>orders</code> ออกจาก <code>user_games</code> เพื่อเก็บราคาที่ซื้อจริง (<code>purchased_price</code>) และสถานะคืนเงิน (<code>1=Completed, 2=Refunded</code>)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>3. ER Diagram — 4 Tables (users, games, user_games, orders) in PostgreSQL</span>
+      <span>Data Access Layer</span>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE 8: 4. REST API SPECIFICATION (PART 1)               -->
+  <!-- ========================================================= -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Section 4 — Domain Layer (REST API Design)</div>
+        <h2 class="slide-title">4. REST API Specification — Catalog &amp; User Endpoints (1/2)</h2>
+      </div>
+      <span class="slide-num">08 / 10</span>
+    </div>
+
+    <div class="slide-body">
+      <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:13.5px;">
+        <span class="badge badge-blue">Base Route: /gamestore/v1/</span>
+        <span class="badge badge-green">Plural Nouns: /games, /users, /orders</span>
+        <span class="badge badge-amber">Custom Actions: :topup, :buy, :refund</span>
+        <span class="badge badge-blue">JSON: ReferenceHandler.IgnoreCycles</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:5%;">#</th>
+            <th style="width:9%;">Method</th>
+            <th style="width:27%;">Resource URI</th>
+            <th style="width:31%;">ความหมายและการทำงาน (Description)</th>
+            <th style="width:14%;">Request Body</th>
+            <th style="width:14%;">Response / Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td><span class="badge badge-get">GET</span></td>
+            <td><code>/gamestore/v1/games</code><br><span style="font-size:12px; color:var(--ink-muted);">Optional: <code>?genre=RPG&amp;search=Witcher</code></span></td>
+            <td>ดึงรายการเกมทั้งหมดในร้านค้า รองรับการกรองตามหมวดหมู่และค้นหาตามชื่อเกม (Case-Insensitive)</td>
+            <td><em>None</em></td>
+            <td><code>200 OK</code><br><code>List&lt;Game&gt;</code></td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td><span class="badge badge-get">GET</span></td>
+            <td><code>/gamestore/v1/games/{id}</code></td>
+            <td>ดูรายละเอียดของเกมตามรหัส <code>id</code> ที่ระบุ</td>
+            <td><em>None</em></td>
+            <td><code>200 OK</code>: <code>Game</code><br><code>404 Not Found</code></td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td><span class="badge badge-post">POST</span></td>
+            <td><code>/gamestore/v1/games</code></td>
+            <td><strong>(สำหรับผู้ขาย/Publisher)</strong> เพิ่มเกมใหม่เข้าสู่ร้านค้า พร้อมตรวจสอบ Title, Genre, Price &ge; 0 และสิทธิ์ Publisher</td>
+            <td><code>GameCreateDto</code><br><span style="font-size:11.5px;">(title, genre, price, publisherId)</span></td>
+            <td><code>200 OK</code>: <code>Game</code><br><code>400 Bad Request</code></td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><span class="badge badge-get">GET</span></td>
+            <td><code>/gamestore/v1/users/{id}</code></td>
+            <td>ดูข้อมูลบัญชีผู้ใช้ ยอดเงินคงเหลือใน Wallet (<code>walletBalance</code>) และประวัติคำสั่งซื้อ (<code>orders</code>)</td>
+            <td><em>None</em></td>
+            <td><code>200 OK</code>: <code>User</code><br><code>404 Not Found</code></td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td><span class="badge badge-get">GET</span></td>
+            <td><code>/gamestore/v1/users/{id}/games</code></td>
+            <td><strong>(Requirement ขั้นต่ำ: Game List)</strong> ดึงรายการเกมทั้งหมดที่ลูกค้าเป็นเจ้าของพร้อมรายละเอียดเกม (<code>.Include(ug =&gt; ug.Game)</code>)</td>
+            <td><em>None</em></td>
+            <td><code>200 OK</code>:<br><code>List&lt;UserGame&gt;</code><br><code>404 Not Found</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="slide-footer">
+      <span>4. REST API Specification — Endpoints 1–5 (Catalog, Publisher &amp; User Library)</span>
+      <span>Domain Layer</span>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE 9: 4. REST API SPECIFICATION (PART 2)               -->
+  <!-- ========================================================= -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Section 4 — Domain Layer (Custom Action Endpoints)</div>
+        <h2 class="slide-title">4. REST API Specification — Wallet, Purchase &amp; Refund (2/2)</h2>
+      </div>
+      <span class="slide-num">09 / 10</span>
+    </div>
+
+    <div class="slide-body">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:5%;">#</th>
+            <th style="width:9%;">Method</th>
+            <th style="width:28%;">Resource URI</th>
+            <th style="width:32%;">ความหมายและการทำงาน (Description)</th>
+            <th style="width:12%;">Request Body</th>
+            <th style="width:14%;">Response / Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>6</strong></td>
+            <td><span class="badge badge-post">POST</span></td>
+            <td><code>/gamestore/v1/users/{id}:topup</code></td>
+            <td>จำลองการเติมเงินเข้ากระเป๋า Wallet ของลูกค้า (ตรวจสอบ <code>amount &gt; 0</code> แล้วบวกเข้า <code>wallet_balance</code>)</td>
+            <td><code>decimal</code><br><span style="font-size:11.5px;">เช่น <code>1000.00</code></span></td>
+            <td><code>200 OK</code>: <code>User</code><br><code>400</code> / <code>404</code></td>
+          </tr>
+          <tr>
+            <td><strong>7</strong></td>
+            <td><span class="badge badge-post">POST</span></td>
+            <td><code>/gamestore/v1/users/{id}:buy</code></td>
+            <td><strong>(Requirement ขั้นต่ำ: ซื้อเกม)</strong> ต้องเป็น <code>customer</code> + ตรวจว่ายังไม่มีเกมนี้ + เงินพอ → หัก Wallet → เพิ่มเข้า <code>user_games</code> → สร้างใบเสร็จใน <code>orders</code> (<code>status = 1</code>)</td>
+            <td><code>BuyGameDto</code><br><code>{"gameId": 1}</code></td>
+            <td><code>200 OK</code>: <code>Order</code><br><code>400</code> / <code>404</code></td>
+          </tr>
+          <tr>
+            <td><strong>8</strong></td>
+            <td><span class="badge badge-post">POST</span></td>
+            <td><code>/gamestore/v1/orders/{orderId}:refund</code></td>
+            <td><strong>(ส่วนเพิ่มเติม: ขอคืนเงิน)</strong> ตรวจว่า Order มี <code>status == 1</code> และซื้อมาไม่เกิน 14 วัน → เปลี่ยนเป็น <code>status = 2</code> → คืนเงินเข้า Wallet → ลบเกมออกจาก <code>user_games</code></td>
+            <td><em>None</em></td>
+            <td><code>200 OK</code>: <code>Order</code><br><code>400 Bad Request</code></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2" style="margin-top:4px;">
+        <div class="card">
+          <h3>ตัวอย่าง Request &amp; Response: ซื้อเกม (<code>:buy</code>)</h3>
+          <pre>POST /gamestore/v1/users/2:buy
+Content-Type: application/json
+
+{ "gameId": 1 }
+
+// HTTP 200 OK
+{ "id": 3, "userId": 2, "gameId": 1,
+  "purchasedPrice": 1200.00, "status": 1,
+  "purchasedAt": "2026-12-04T13:15:00" }</pre>
+        </div>
+
+        <div class="card">
+          <h3>ตัวอย่าง Validation &amp; Error Responses</h3>
+          <ul class="err-list" style="font-size:12.5px; margin-top:4px;">
+            <li><strong>เงินใน Wallet ไม่พอ:</strong> <code>400 Bad Request</code> → <code>"Insufficient wallet balance."</code></li>
+            <li><strong>ซื้อเกมที่มีอยู่แล้วในคลัง:</strong> <code>400 Bad Request</code> → <code>"User already owns this game."</code></li>
+            <li><strong>ขอคืนเงินซ้ำ / Order ไม่ใช่สถานะ 1:</strong> <code>400 Bad Request</code> → <code>"Active order not found or already refunded."</code></li>
+            <li><strong>ขอคืนเงินหลังซื้อเกิน 14 วัน:</strong> <code>400 Bad Request</code> → <code>"Refund period (14 days) has expired."</code></li>
+            <li><strong>Publisher พยายามซื้อเกม:</strong> <code>400 Bad Request</code> → <code>"Only customers can buy games."</code></li>
+            <li><strong>สร้างเกมด้วยรหัส Publisher ไม่ถูกต้อง:</strong> <code>400 Bad Request</code> → <code>"Valid publisher account not found."</code></li>
+            <li><strong>หา Game ID หรือ User ID ไม่พบ:</strong> <code>404 Not Found</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>4. REST API Specification — Endpoints 6–8 (Colon Syntax Custom Actions)</span>
+      <span>Domain Layer</span>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE 10: LIVE DEMO PLAN                                  -->
+  <!-- ========================================================= -->
+  <section class="slide">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Demonstration &amp; Verification</div>
+        <h2 class="slide-title">แผนการสาธิตระบบ (Live Demo Flow)</h2>
+      </div>
+      <span class="slide-num">10 / 10</span>
+    </div>
+
+    <div class="slide-body">
+      <div class="grid-2" style="flex:1;">
+        <div class="card" style="border-top:4px solid #1d4ed8;">
+          <h3><span class="badge badge-blue">OPTION A</span> สาธิตผ่าน VAULT Web UI (<code>http://localhost:5150</code>)</h3>
+          <ol style="font-size:14px; line-height:1.6;">
+            <li><strong>Browse &amp; Search:</strong> แสดงหน้าร้านค้า กรองหมวดหมู่ <code>RPG</code> และค้นหา <code>Witcher</code></li>
+            <li><strong>Account Switcher &amp; Top-up:</strong> สลับเป็น <code>2: gamer_mary</code> (ยอดตั้งต้น <code>$500</code>) → กด <strong>+ Top Up</strong> เติม <code>$1,000</code> (ยอดเพิ่มเป็น <code>$1,500</code>)</li>
+            <li><strong>Buy Game (ขั้นต่ำ):</strong> เลือกซื้อ <code>Cyberpunk 2077</code> (<code>$1,200</code>) ผ่านตะกร้า → ยอดเหลือ <code>$300</code></li>
+            <li><strong>View Game Library (ขั้นต่ำ):</strong> เปิดหน้า <strong>Library</strong> ตรวจสอบว่าเกมปรากฏในคลังพร้อม Order ID</li>
+            <li><strong>Request Refund (เพิ่มเติม):</strong> กด <strong>Request Refund</strong> → ยอดเงินคืนกลับเป็น <code>$1,500</code> และเกมถูกลบจากคลัง</li>
+            <li><strong>Publisher Portal (เพิ่มเติม):</strong> เพิ่มเกมใหม่ เช่น <code>Elden Ring</code> ด้วยบัญชี <code>cd_projekt (#3)</code> → ปรากฏบนหน้าร้านทันที</li>
+          </ol>
+        </div>
+
+        <div class="card" style="border-top:4px solid #15803d;">
+          <h3><span class="badge badge-green">OPTION B</span> สาธิต Domain Layer ผ่าน <code>GameStoreServer.http</code></h3>
+          <p style="font-size:13.5px; color:var(--ink-muted); margin-bottom:8px;">
+            เปิดไฟล์ <code>GameStoreServer/GameStoreServer.http</code> ใน Visual Studio แล้วกด <strong>Send Request</strong> ไล่ตามลำดับ:
+          </p>
+          <ul style="font-size:13.5px; line-height:1.55;">
+            <li><strong>Part A — Happy Path (1a–8b):</strong> ยิงครบทั้ง 8 Endpoints ตั้งแต่ค้นหาเกม, เพิ่มเกม, ดูคลังเกม, เติมเงิน, ซื้อเกม และขอคืนเงิน</li>
+            <li><strong>Part B — Error Handling (E1–E9):</strong>
+              <ul>
+                <li><code>E1:</code> ค้นหา Game ID <code>999</code> → <code>404 Not Found</code></li>
+                <li><code>E2:</code> เพิ่มเกมด้วยบัญชี Customer (<code>publisherId: 1</code>) → <code>400 Bad Request</code></li>
+                <li><code>E4:</code> ซื้อเกมราคาเกินยอด Wallet → <code>400 Insufficient wallet balance</code></li>
+                <li><code>E5:</code> ซื้อเกมเดิมซ้ำ → <code>400 User already owns this game</code></li>
+                <li><code>E6:</code> Refund ออเดอร์เดิมซ้ำ → <code>400 Already refunded</code></li>
+                <li><code>E7–E9:</code> Refund เกิน 14 วัน → <code>400</code>, Publisher ซื้อเกม → <code>400</code>, ซื้อเกม ID 999 → <code>404</code></li>
+              </ul>
+            </li>
+          </ul>
+          <div style="margin-top:12px; padding:10px 12px; background:#0f294a; color:#f8fafc; border-radius:8px; font-size:13px;">
+            <strong>Command รันเซิร์ฟเวอร์:</strong><br>
+            <code style="background:rgba(255,255,255,0.14); color:#facc15;">dotnet run --project GameStoreServer/GameStoreServer.csproj --launch-profile http</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer">
+      <span>CP353 Systems Analysis &amp; Design — Thank You &amp; Q&amp;A</span>
+      <span>Live Demo Ready</span>
+    </div>
+  </section>
+
+</body>
+</html>

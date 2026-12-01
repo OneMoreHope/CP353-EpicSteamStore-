@@ -34,7 +34,12 @@ public class Program
         }
 
         app.UseDefaultFiles();
-        app.UseStaticFiles();
+        // "no-cache" = browser may keep the file but must re-check with the server on every load
+        // (cheap 304 when unchanged), so UI changes in wwwroot show up without a hard refresh.
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
+        });
         app.UseCors();
         app.UseAuthorization();
         app.MapControllers();

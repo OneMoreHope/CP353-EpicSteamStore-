@@ -160,6 +160,14 @@
     ::-webkit-scrollbar-track { background: #0a0a0a; }
     ::-webkit-scrollbar-thumb { background: #2a2a2a; }
     ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+    /* §7 Level 4 / §8: every interactive element shows a visible neon focus state (no glow) */
+    a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 1px solid #faff69; outline-offset: 1px; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: #faff69; }
+    /* §8: respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      .group:hover img { transform: none !important; }
+    }
   </style>
 </head>
 <body class="bg-surface-canvas text-ink antialiased min-h-screen flex flex-col font-body-sm text-body-sm selection:bg-accent-discount selection:text-surface-canvas">
@@ -168,9 +176,9 @@
   <!-- TOP NAVIGATION BAR (VAULT SHARED COMPONENT ANCHOR)        -->
   <!-- ========================================================= -->
   <header class="w-full bg-surface-canvas border-b border-hairline sticky top-0 z-50">
-    <div class="flex justify-between items-center w-full px-6 max-w-7xl mx-auto h-14 gap-3">
+    <div class="flex flex-wrap sm:flex-nowrap justify-between items-center w-full px-4 sm:px-6 max-w-7xl mx-auto min-h-14 py-2 sm:py-0 gap-x-3 gap-y-2">
       <!-- Left: Brand & Global Tabs -->
-      <div class="flex items-center space-x-6 lg:space-x-8 shrink-0">
+      <div class="flex items-center space-x-4 sm:space-x-6 lg:space-x-8 shrink-0">
         <a class="font-display-sm text-display-sm tracking-tighter text-ink uppercase font-bold flex items-center gap-2 cursor-pointer" href="#store" onclick="VaultApp.switchView('store'); return false;">
           <span class="w-2.5 h-2.5 bg-accent-discount inline-block"></span>
           <span>VAULT</span>
@@ -183,27 +191,27 @@
       </div>
 
       <!-- Right: Search, Wallet, Cart & User Switcher -->
-      <div class="flex items-center space-x-2.5 sm:space-x-3">
+      <div class="flex items-center space-x-2.5 sm:space-x-3 ml-auto">
         <!-- Search Input -->
         <div class="relative hidden lg:flex items-center">
-          <input class="h-9 w-56 xl:w-64 bg-surface-card border border-hairline rounded-lg px-3 pl-8 pr-10 text-ink placeholder-ink-subtle font-body-sm text-body-sm focus:outline-none focus:border-accent-discount focus:ring-0 transition-colors" id="nav-search-input" placeholder="Search catalog, genre..." type="text" />
-          <span class="material-symbols-outlined absolute left-2.5 text-ink-subtle text-[16px]">search</span>
+          <input aria-label="Search catalog" class="h-9 w-44 xl:w-64 bg-surface-card border border-hairline rounded-lg px-3 pl-8 pr-10 text-ink placeholder-ink-subtle font-body-sm text-body-sm focus:outline-none focus:border-accent-discount focus:ring-0 transition-colors" id="nav-search-input" placeholder="Search catalog, genre..." type="text" />
+          <span class="material-symbols-outlined absolute left-2.5 text-ink-muted text-[16px]">search</span>
           <button class="absolute right-2 px-1.5 py-0.5 bg-surface-elevated border border-hairline rounded text-[10px] text-ink-muted uppercase tracking-wider font-code hover:text-ink" id="nav-search-kbd" title="Focus Search" type="button">⌘K</button>
         </div>
 
         <!-- Wallet Balance + Top Up Trigger -->
         <div class="flex items-center h-9 bg-surface-card border border-hairline rounded-lg overflow-hidden">
-          <div class="flex items-center gap-1.5 px-2.5 text-accent-discount font-code text-code font-bold" title="Simulated Bank Wallet Balance">
+          <div class="flex items-center gap-1.5 px-2.5 text-accent-discount font-code text-code font-bold whitespace-nowrap" title="Simulated Bank Wallet Balance">
             <span class="material-symbols-outlined text-[16px]">account_balance_wallet</span>
             <span id="nav-wallet-balance">$0.00</span>
           </div>
-          <button class="h-full px-2.5 bg-accent-discount hover:bg-primary-active text-surface-canvas font-button text-[12px] font-bold transition-colors flex items-center" id="nav-topup-btn" type="button">+ Top Up</button>
+          <button class="hidden sm:flex h-full px-2.5 bg-accent-discount hover:bg-primary-active active:translate-y-px disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-[12px] font-bold whitespace-nowrap transition-colors items-center" data-mutation id="nav-topup-btn" type="button">+ Top Up</button>
         </div>
 
         <!-- Cart Button -->
-        <button class="flex items-center space-x-2 h-9 px-3 bg-surface-card border border-hairline rounded-lg hover:border-hairline-strong transition-all duration-75 active:translate-y-px" id="nav-cart-btn" type="button">
+        <button aria-label="Open cart" class="flex items-center space-x-2 h-9 px-3 bg-surface-card border border-hairline rounded-lg hover:border-hairline-strong transition-all duration-75 active:translate-y-px" id="nav-cart-btn" type="button">
           <span class="material-symbols-outlined text-[18px] text-accent-discount">shopping_bag</span>
-          <span class="font-button text-button text-ink">Cart (<span id="nav-cart-count">0</span>)</span>
+          <span class="font-button text-button text-ink whitespace-nowrap"><span class="hidden sm:inline">Cart </span>(<span id="nav-cart-count">0</span>)</span>
         </button>
 
         <!-- User Switcher (User 1 / User 2) -->
@@ -213,8 +221,8 @@
             <option value="2">2: gamer_mary</option>
           </select>
           <div class="relative hidden sm:flex items-center justify-center w-8 h-8 rounded-lg bg-surface-card border border-hairline">
-            <span class="material-symbols-outlined text-[20px] text-ink-muted">account_circle</span>
-            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-accent-positive border-2 border-surface-canvas rounded-full" title="Online"></span>
+            <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-ink-muted">account_circle</span>
+            <span aria-label="Online" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-accent-positive border-2 border-surface-canvas rounded-full" title="Online"></span>
           </div>
         </div>
       </div>
@@ -227,19 +235,19 @@
   <div class="flex-1 flex flex-col" id="view-store">
     <!-- Sub-navigation Category Header -->
     <section class="w-full bg-surface border-b border-hairline">
-      <div class="max-w-7xl mx-auto px-6 h-11 flex items-center justify-between overflow-x-auto no-scrollbar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between overflow-x-auto no-scrollbar">
         <div class="flex items-center space-x-6 shrink-0">
           <button class="sub-filter-btn font-button text-button text-accent-discount flex items-center gap-1.5" data-mode="all" type="button">
             <span class="material-symbols-outlined text-[16px]">local_fire_department</span>
             All Releases
           </button>
           <button class="sub-filter-btn font-button text-button text-ink-muted hover:text-ink transition-colors flex items-center gap-1.5" data-mode="under1000" type="button">
-            <span class="w-1.5 h-1.5 bg-accent-discount rounded-full"></span>
+            <span class="w-1.5 h-1.5 bg-current rounded-full"></span>
             Under $1,000
           </button>
           <button class="font-button text-button text-ink-muted hover:text-ink transition-colors" onclick="VaultApp.switchView('publisher')" type="button">+ Publish Title</button>
         </div>
-        <div class="hidden lg:flex items-center space-x-4 shrink-0 font-code text-code text-ink-subtle">
+        <div class="hidden lg:flex items-center space-x-4 shrink-0 font-code text-code text-ink-muted">
           <span class="flex items-center gap-1.5 text-accent-positive" data-api-status>
             <span class="w-2 h-2 bg-accent-positive rounded-full animate-pulse"></span>
             API: CONNECTING...
@@ -250,7 +258,7 @@
       </div>
     </section>
 
-    <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-6 space-y-8">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
       <!-- Genre Filter Pills & Search/Sort Row -->
       <section aria-label="Genre Filters" class="flex flex-col md:flex-row md:items-center justify-between border-b border-hairline pb-4 gap-4">
         <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar shrink-0" id="filter-container">
@@ -258,27 +266,27 @@
             <span class="material-symbols-outlined text-sm">tune</span>
             All Categories
           </button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-body-sm text-body-sm transition-colors shrink-0" data-category="RPG" type="button">RPG</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-body-sm text-body-sm transition-colors shrink-0" data-category="Action" type="button">Action</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-body-sm text-body-sm transition-colors shrink-0" data-category="Horror" type="button">Horror</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-body-sm text-body-sm transition-colors shrink-0" data-category="Sci-Fi" type="button">Sci-Fi</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-body-sm text-body-sm transition-colors shrink-0" data-category="Strategy" type="button">Strategy</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-body-sm text-body-sm transition-colors shrink-0" data-category="Sports" type="button">Sports</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-body-sm text-body-sm transition-colors shrink-0" data-category="Indie" type="button">Indie</button>
+          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="RPG" type="button">RPG</button>
+          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Action" type="button">Action</button>
+          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Horror" type="button">Horror</button>
+          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Sci-Fi" type="button">Sci-Fi</button>
+          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Strategy" type="button">Strategy</button>
+          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Sports" type="button">Sports</button>
+          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Indie" type="button">Indie</button>
         </div>
 
         <div class="flex items-center space-x-3 shrink-0">
           <div class="relative flex items-center flex-1 sm:w-52">
-            <input class="h-8 w-full bg-surface-card border border-hairline rounded px-2.5 pl-8 text-ink placeholder-ink-subtle font-body-sm text-body-sm focus:outline-none focus:border-accent-discount" id="game-search-input" placeholder="Filter by title..." type="text" />
-            <span class="material-symbols-outlined absolute left-2 text-ink-subtle text-[16px]">search</span>
+            <input aria-label="Filter games by title" class="h-10 w-full bg-surface-card border border-hairline rounded-lg px-2.5 pl-8 text-ink placeholder-ink-subtle font-body-sm text-body-sm focus:outline-none focus:border-accent-discount" id="game-search-input" placeholder="Filter by title..." type="text" />
+            <span class="material-symbols-outlined absolute left-2 text-ink-muted text-[16px]">search</span>
           </div>
           <div class="flex items-center space-x-1.5 font-code text-code text-ink-muted">
             <span class="hidden sm:inline">SORT:</span>
-            <select class="h-8 bg-surface-card border border-hairline rounded px-2 text-ink font-code text-[12px] focus:outline-none focus:border-accent-discount cursor-pointer" id="store-sort-select">
-              <option value="featured">FEATURED</option>
-              <option value="price-asc">PRICE: LOW-HIGH</option>
-              <option value="price-desc">PRICE: HIGH-LOW</option>
-              <option value="title">TITLE: A-Z</option>
+            <select aria-label="Sort catalog" class="h-10 bg-surface-card border border-hairline rounded-lg px-2 pr-8 text-ink font-code text-[12px] focus:outline-none focus:border-accent-discount cursor-pointer" id="store-sort-select">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price ↑</option>
+              <option value="price-desc">Price ↓</option>
+              <option value="title">A–Z</option>
             </select>
           </div>
         </div>
@@ -288,8 +296,8 @@
       <section class="space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <span class="w-1.5 h-4 bg-accent-discount"></span>
-            <h2 class="font-title-md text-title-md tracking-tight uppercase text-ink">FEATURED &amp; RECOMMENDED</h2>
+            <span class="w-1.5 h-4 bg-hairline-strong"></span>
+            <h2 class="font-title-md text-title-md uppercase text-ink">FEATURED &amp; RECOMMENDED</h2>
           </div>
           <div class="flex items-center space-x-1.5">
             <button aria-label="Previous Showcase" class="w-8 h-8 flex items-center justify-center bg-surface-card border border-hairline rounded hover:border-hairline-strong text-ink-muted hover:text-ink transition-colors" id="hero-prev-btn" type="button">
@@ -304,16 +312,16 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 bg-surface-card border border-hairline rounded-lg overflow-hidden">
           <!-- Left 8 Cols: Large Spotlight Banner -->
-          <div class="lg:col-span-8 relative flex flex-col justify-end min-h-[360px] lg:min-h-[430px] p-6 lg:p-8 bg-surface-container-low group">
+          <div class="lg:col-span-8 relative flex flex-col justify-end min-h-[360px] lg:min-h-[430px] p-6 lg:p-8 bg-surface group">
             <img alt="Spotlight Artwork" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-[1.01] transition-transform duration-300" id="hero-spotlight-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAH2Vjgozvn9shbirPxFoceup_40y32azgzZTl_zkFkQQmsfLr7AOMwIKXtxjC2wDKn8MRSzNwbfmAhnccBnzQCFu21CYgKwitCPUkOczErWsEHVfKYxi1GcESvVGwlGLL3IluvIXjD68fKVJlTJMRUEYXbYMke_II3fAQRLMG5x1X1yxjqKA6TBgv6l99AgHVILSBFgThdPdkunzwixHyNc3vw-iOm_qQF7s_18lJI" />
-            <div class="absolute inset-0 bg-gradient-to-t from-surface-canvas via-surface-canvas/65 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-surface-canvas via-surface-canvas/75 to-transparent"></div>
             <div class="relative z-10 space-y-4 max-w-2xl">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2 py-0.5 bg-accent-discount text-surface-canvas font-caption-uppercase text-caption-uppercase font-bold rounded">FEATURED SPOTLIGHT</span>
-                <span class="px-2 py-0.5 bg-surface-elevated/90 border border-hairline text-ink-strong font-caption text-caption rounded uppercase" id="hero-spotlight-genre">RPG</span>
+                <span class="px-1.5 py-0.5 border border-hairline-strong text-ink-strong font-caption-uppercase text-caption-uppercase rounded">FEATURED</span>
+                <span class="px-1.5 py-0.5 border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase rounded" id="hero-spotlight-genre">RPG</span>
               </div>
               <div>
-                <h3 class="font-display-md text-display-md text-ink tracking-tight uppercase" id="hero-spotlight-title">CYBERPUNK 2077</h3>
+                <h3 class="font-display-xl-mobile text-display-xl-mobile lg:font-display-xl lg:text-display-xl text-ink break-words" id="hero-spotlight-title">Cyberpunk 2077</h3>
                 <p class="font-body-sm text-body-sm text-ink-body mt-1 line-clamp-2" id="hero-spotlight-desc">
                   Direct digital entitlement from VAULT Distribution Engine. Instant wallet settlement and full refund protection.
                 </p>
@@ -321,11 +329,11 @@
               <div class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-hairline">
                 <div class="flex items-center space-x-3">
                   <span class="font-code text-code text-ink-muted" id="hero-spotlight-sku">SKU #1</span>
-                  <button class="text-accent-discount hover:underline font-code text-code" id="hero-spotlight-detail-btn" type="button">Inspect Specs →</button>
+                  <button class="h-9 px-3 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded-lg transition-colors active:translate-y-px" id="hero-spotlight-detail-btn" type="button">View Details</button>
                 </div>
                 <div class="flex items-center bg-surface-elevated border border-hairline rounded p-1 space-x-2">
-                  <span class="font-title-sm text-title-sm text-ink font-bold px-2" id="hero-spotlight-price">$1,200.00</span>
-                  <button class="h-9 px-4 bg-accent-discount hover:bg-primary-active text-surface-canvas font-button text-button font-bold rounded flex items-center gap-1.5 transition-all active:translate-y-px" id="hero-spotlight-buy-btn" type="button">
+                  <span class="font-code text-title-sm text-ink font-bold px-2" id="hero-spotlight-price">$1,200.00</span>
+                  <button data-mutation class="h-9 px-4 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-button font-bold rounded-lg flex items-center gap-1.5 transition-all active:translate-y-px" id="hero-spotlight-buy-btn" type="button">
                     <span class="material-symbols-outlined text-[18px]">shopping_cart</span>
                     <span>Buy Now</span>
                   </button>
@@ -339,13 +347,13 @@
             <div>
               <div class="font-caption-uppercase text-caption-uppercase text-ink-muted mb-2 tracking-wider flex items-center justify-between">
                 <span id="hero-cycle-count">EXPLORE CYCLE</span>
-                <span class="text-accent-discount font-code">LIVE DB</span>
+                <span class="text-ink-muted font-code">LIVE DB</span>
               </div>
-              <div class="space-y-2" id="hero-cycle-list"></div>
+              <div class="relative space-y-2 max-h-[292px] overflow-y-auto pr-1" id="hero-cycle-list"></div>
             </div>
             <div class="pt-3 border-t border-hairline flex items-center justify-between text-ink-muted font-caption text-caption">
               <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">auto_awesome</span> Select to preview</span>
-              <a class="text-accent-discount hover:underline font-code" href="#library" onclick="VaultApp.switchView('library'); return false;">MY LIBRARY →</a>
+              <a class="text-ink-muted hover:text-ink transition-colors font-code" href="#library" onclick="VaultApp.switchView('library'); return false;">MY LIBRARY →</a>
             </div>
           </div>
         </div>
@@ -357,11 +365,11 @@
         <section class="lg:col-span-8 space-y-6">
           <div class="flex items-center justify-between border-b border-hairline pb-2">
             <div class="flex items-center gap-2">
-              <span class="w-1.5 h-4 bg-accent-discount"></span>
-              <h3 class="font-title-md text-title-md uppercase tracking-tight text-ink">FEATURED CATALOG OFFERS</h3>
-              <span class="ml-2 font-code text-code text-accent-discount bg-surface-card border border-hairline px-2 py-0.5 rounded" id="store-games-count">0 TITLES</span>
+              <span class="w-1.5 h-4 bg-hairline-strong"></span>
+              <h3 class="font-title-md text-title-md uppercase text-ink">FEATURED CATALOG OFFERS</h3>
+              <span class="ml-2 font-code text-code text-ink-muted bg-surface-card border border-hairline px-2 py-0.5 rounded" id="store-games-count">0 TITLES</span>
             </div>
-            <button class="px-2.5 py-1 text-ink bg-surface-card border border-hairline rounded font-button text-button hover:border-hairline-strong" onclick="VaultApp.clearStoreFilters()" type="button">Reset Filters</button>
+            <button class="px-2.5 py-1.5 text-ink-muted hover:text-ink font-button text-button transition-colors" onclick="VaultApp.clearStoreFilters()" type="button">Clear filters</button>
           </div>
 
           <!-- 4-Column Game Grid -->
@@ -370,8 +378,8 @@
           <!-- Compact Catalog Strip -->
           <div class="space-y-3 pt-4">
             <div class="flex items-center justify-between">
-              <h4 class="font-title-sm text-title-sm text-ink uppercase tracking-tight flex items-center gap-2">
-                <span class="material-symbols-outlined text-accent-discount text-base">trending_up</span>
+              <h4 class="font-title-sm text-title-sm text-ink uppercase flex items-center gap-2">
+                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-base">trending_up</span>
                 RAPID GLANCE // FULL CATALOG STREAM
               </h4>
               <span class="font-code text-code text-ink-muted">Click row to inspect</span>
@@ -385,25 +393,25 @@
           <!-- Browsing Deals -->
           <div class="bg-surface-card border border-hairline rounded-lg p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-hairline pb-3">
-              <h4 class="font-title-sm text-title-sm text-ink uppercase tracking-tight flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-accent-discount text-lg">percent</span>
+              <h4 class="font-title-sm text-title-sm text-ink uppercase flex items-center gap-1.5">
+                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-lg">percent</span>
                 SPOTLIGHT VALUE
               </h4>
-              <span class="font-code text-code text-accent-discount">DIRECT SKU</span>
+              <span class="font-code text-code text-ink-muted">DIRECT SKU</span>
             </div>
             <div class="p-3 bg-surface-elevated border border-hairline rounded space-y-2" id="sidebar-deal-card"></div>
             <div class="space-y-1.5 font-body-sm text-body-sm">
               <button class="sidebar-quick-filter w-full flex items-center justify-between p-2 rounded hover:bg-surface-elevated text-ink-muted hover:text-ink transition-colors group" data-genre="RPG" type="button">
-                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-accent-discount rounded-full"></span>Role-Playing (RPG)</span>
-                <span class="font-code text-code text-ink-subtle group-hover:text-accent-discount">Filter →</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-hairline-strong rounded-full"></span>Role-Playing (RPG)</span>
+                <span class="font-code text-code text-ink-muted group-hover:text-accent-discount">Filter →</span>
               </button>
               <button class="sidebar-quick-filter w-full flex items-center justify-between p-2 rounded hover:bg-surface-elevated text-ink-muted hover:text-ink transition-colors group" data-genre="Action" type="button">
-                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-accent-discount rounded-full"></span>High-Speed Action</span>
-                <span class="font-code text-code text-ink-subtle group-hover:text-accent-discount">Filter →</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-hairline-strong rounded-full"></span>High-Speed Action</span>
+                <span class="font-code text-code text-ink-muted group-hover:text-accent-discount">Filter →</span>
               </button>
               <button class="sidebar-quick-filter w-full flex items-center justify-between p-2 rounded hover:bg-surface-elevated text-ink-muted hover:text-ink transition-colors group" data-genre="Horror" type="button">
-                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-accent-discount rounded-full"></span>Survival Horror</span>
-                <span class="font-code text-code text-ink-subtle group-hover:text-accent-discount">Filter →</span>
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-hairline-strong rounded-full"></span>Survival Horror</span>
+                <span class="font-code text-code text-ink-muted group-hover:text-accent-discount">Filter →</span>
               </button>
             </div>
           </div>
@@ -411,28 +419,28 @@
           <!-- Recommended By Tags -->
           <div class="bg-surface-card border border-hairline rounded-lg p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-hairline pb-3">
-              <h4 class="font-title-sm text-title-sm text-ink uppercase tracking-tight flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-accent-discount text-lg">label</span>
+              <h4 class="font-title-sm text-title-sm text-ink uppercase flex items-center gap-1.5">
+                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-lg">label</span>
                 FILTER BY GENRE TAGS
               </h4>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button class="tag-filter-btn px-2.5 py-1 bg-surface-elevated border border-accent-discount text-accent-discount font-code text-xs rounded" data-genre="RPG" type="button">#RPG</button>
-              <button class="tag-filter-btn px-2.5 py-1 bg-surface-elevated border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="Action" type="button">#Action</button>
-              <button class="tag-filter-btn px-2.5 py-1 bg-surface-elevated border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="Horror" type="button">#Horror</button>
-              <button class="tag-filter-btn px-2.5 py-1 bg-surface-elevated border border-accent-discount text-accent-discount font-code text-xs rounded" data-genre="Sci-Fi" type="button">#Sci-Fi</button>
-              <button class="tag-filter-btn px-2.5 py-1 bg-surface-elevated border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="Strategy" type="button">#Strategy</button>
+              <button class="tag-filter-btn px-2.5 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="RPG" type="button">#RPG</button>
+              <button class="tag-filter-btn px-2.5 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="Action" type="button">#Action</button>
+              <button class="tag-filter-btn px-2.5 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="Horror" type="button">#Horror</button>
+              <button class="tag-filter-btn px-2.5 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="Sci-Fi" type="button">#Sci-Fi</button>
+              <button class="tag-filter-btn px-2.5 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="Strategy" type="button">#Strategy</button>
             </div>
           </div>
 
           <!-- Recent Transactions -->
           <div class="bg-surface-card border border-hairline rounded-lg p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-hairline pb-3">
-              <h4 class="font-title-sm text-title-sm text-ink uppercase tracking-tight flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-accent-discount text-lg">receipt_long</span>
+              <h4 class="font-title-sm text-title-sm text-ink uppercase flex items-center gap-1.5">
+                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-lg">receipt_long</span>
                 RECENT ORDERS
               </h4>
-              <button class="font-code text-code text-accent-discount hover:underline" onclick="VaultApp.switchView('library')" type="button">LIBRARY →</button>
+              <button class="font-code text-code text-ink-muted hover:text-ink transition-colors" onclick="VaultApp.switchView('library')" type="button">LIBRARY →</button>
             </div>
             <div class="space-y-3" id="sidebar-recent-orders"></div>
           </div>
@@ -447,12 +455,12 @@
   <div class="flex-1 flex flex-col hidden" id="view-detail">
     <!-- Sub-Header Breadcrumb Bar -->
     <div class="w-full bg-surface-canvas border-b border-hairline">
-      <div class="max-w-7xl mx-auto px-6 py-2.5 flex items-center justify-between">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between">
         <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-caption text-caption text-ink-muted">
           <a class="hover:text-ink transition-colors" href="#store" onclick="VaultApp.switchView('store'); return false;">Store</a>
-          <span class="text-ink-subtle">/</span>
+          <span class="text-ink-muted">/</span>
           <span class="hover:text-ink transition-colors uppercase" id="detail-bc-genre">RPG</span>
-          <span class="text-ink-subtle">/</span>
+          <span class="text-ink-muted">/</span>
           <span class="text-ink font-code text-code" id="detail-bc-title">Game Title</span>
         </nav>
         <div class="hidden sm:flex items-center gap-4 text-ink-muted font-caption text-caption">
@@ -464,31 +472,37 @@
     </div>
 
     <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-8 space-y-10">
+      <!-- Title block (display-lg per §3.2) -->
+      <div class="space-y-1">
+        <div class="font-caption-uppercase text-caption-uppercase text-ink-muted" id="detail-overline">RPG • cd_projekt</div>
+        <h1 class="font-display-lg-mobile text-display-lg-mobile lg:font-display-lg lg:text-display-lg text-ink break-words" id="detail-title">Game Title</h1>
+      </div>
+
       <!-- Top Section: Media Theater + Summary Cockpit -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-8 flex flex-col gap-3">
-          <div class="relative w-full aspect-video bg-surface-card border border-hairline rounded overflow-hidden group">
+          <div class="relative w-full aspect-video bg-surface-card border border-hairline rounded-lg overflow-hidden group">
             <img alt="Main Game Preview" class="w-full h-full object-cover transition-opacity duration-200" id="detail-main-img" src="" />
             <div class="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
-              <span class="px-2 py-0.5 bg-surface-canvas/90 border border-hairline font-code text-code text-[11px] text-accent-discount tracking-wider uppercase">FEED: CAM_01 // 4K 120FPS</span>
-              <span class="px-1.5 py-0.5 bg-accent-positive/20 border border-accent-positive text-accent-positive font-code text-code text-[10px]">HDR10+</span>
+              <span class="px-2 py-0.5 bg-surface-canvas border border-hairline font-code text-code text-[11px] text-ink-muted tracking-wider uppercase">FEED: CAM_01 // 4K 120FPS</span>
+              <span class="px-1.5 py-0.5 bg-surface-canvas border border-hairline text-ink-muted font-code text-code text-[10px]">HDR10+</span>
             </div>
           </div>
           <div class="grid grid-cols-5 gap-2.5" id="detail-thumb-strip"></div>
         </div>
 
-        <div class="lg:col-span-4 bg-surface-card border border-hairline rounded p-5 flex flex-col justify-between space-y-5">
+        <div class="lg:col-span-4 lg:sticky lg:top-20 bg-surface-card border border-hairline rounded-lg p-5 flex flex-col justify-between space-y-5">
           <div>
             <div class="w-full h-32 bg-surface-elevated border border-hairline rounded overflow-hidden mb-4 relative">
               <img alt="Capsule Key Art" class="w-full h-full object-cover" id="detail-capsule-img" src="" />
               <div class="absolute inset-0 bg-gradient-to-t from-surface-card via-transparent to-transparent"></div>
               <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between">
-                <span class="font-display-sm text-title-md tracking-wider text-ink font-bold uppercase truncate" id="detail-capsule-title">GAME TITLE</span>
-                <span class="font-code text-code text-[11px] text-accent-discount px-1.5 py-0.5 bg-surface-canvas/90 border border-hairline uppercase" id="detail-capsule-genre">RPG</span>
+                <span class="font-title-md text-title-md text-ink truncate" id="detail-capsule-title">Game Title</span>
+                <span class="font-caption-uppercase text-caption-uppercase text-ink-muted px-1.5 py-0.5 bg-surface-canvas border border-hairline rounded" id="detail-capsule-genre">RPG</span>
               </div>
             </div>
             <p class="text-ink-body font-body-sm text-body-sm leading-relaxed mb-4" id="detail-blurb">
-              Digital license provisioned via VAULT Distribution Engine. Includes instant entitlement synchronization and 14-day simulated refund coverage.
+              Digital license added to your Library as soon as the price is deducted from your simulated wallet. Refundable within 14 days of purchase.
             </p>
             <div class="space-y-2 border-t border-hairline pt-3 font-body-sm text-body-sm">
               <div class="flex justify-between items-center py-1">
@@ -505,7 +519,7 @@
               </div>
               <div class="flex justify-between items-center py-2.5 border-t border-hairline bg-surface-elevated/50 px-2 rounded mt-2">
                 <span class="text-ink-muted font-caption text-caption">WALLET STATUS:</span>
-                <span class="font-button text-button text-accent-discount tracking-tight" id="detail-meta-wallet">$0.00 AVAILABLE</span>
+                <span class="font-code text-code font-bold text-accent-discount" id="detail-meta-wallet">$0.00 AVAILABLE</span>
               </div>
             </div>
           </div>
@@ -518,21 +532,17 @@
 
       <!-- Purchase Module -->
       <section class="space-y-4">
-        <div class="bg-surface-card border border-hairline rounded p-6">
+        <div class="bg-surface-card border border-hairline rounded-lg p-6">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-hairline">
             <div>
-              <h2 class="font-title-lg text-title-lg text-ink uppercase" id="detail-buy-heading">Buy Game</h2>
+              <h2 class="font-title-lg text-title-lg text-ink" id="detail-buy-heading">Buy Game</h2>
               <p class="text-ink-muted font-body-sm text-body-sm mt-0.5">Instant digital authorization via Simulated Bank Wallet.</p>
-            </div>
-            <div class="inline-flex p-1 bg-surface-canvas border border-hairline rounded" role="tablist">
-              <button class="px-4 py-1.5 rounded font-button text-button transition-all bg-surface-elevated text-accent-discount border border-hairline-strong" id="edition-std" onclick="VaultApp.selectDetailEdition('std')" type="button">Standard License</button>
-              <button class="px-4 py-1.5 rounded font-button text-button transition-all text-ink-muted hover:text-ink" id="edition-dlx" onclick="VaultApp.selectDetailEdition('dlx')" type="button">Direct Escrow Info</button>
             </div>
           </div>
 
           <div class="py-4 border-b border-hairline flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-              <span class="w-2.5 h-2.5 bg-accent-discount rounded-full"></span>
+              <span class="w-2.5 h-2.5 bg-hairline-strong rounded-full"></span>
               <span class="font-title-sm text-title-sm text-ink" id="detail-edition-title">Includes: Full Game License + Instant Library Provisioning</span>
             </div>
             <div class="flex items-center gap-3 text-ink-muted font-code text-code text-[12px]">
@@ -543,16 +553,19 @@
           </div>
 
           <div class="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div class="flex items-center gap-3">
-              <div class="bg-accent-discount text-surface-canvas font-badge-discount text-badge-discount px-2.5 py-1.5 rounded font-bold tracking-tight">DIGITAL</div>
-              <span class="text-ink font-display-sm text-display-sm tracking-tight font-bold" id="detail-final-price">$0.00</span>
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-3">
+                <span class="px-1.5 py-0.5 border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase rounded">DIGITAL</span>
+                <span class="text-ink font-code text-title-lg font-bold" id="detail-final-price">$0.00</span>
+              </div>
+              <span class="font-code text-code text-ink-muted" id="detail-wallet-after">Wallet after purchase: $0.00</span>
             </div>
             <div class="flex items-center gap-3">
-              <button class="h-10 px-5 bg-surface-elevated hover:bg-surface-highlight border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded flex items-center gap-2 active:translate-y-px transition-all" id="detail-add-cart-btn" type="button">
+              <button class="h-10 px-5 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong disabled:opacity-50 disabled:cursor-not-allowed text-ink font-button text-button rounded-lg flex items-center gap-2 active:translate-y-px transition-all" data-mutation id="detail-add-cart-btn" type="button">
                 <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
                 <span>Add to Cart</span>
               </button>
-              <button class="h-10 px-6 bg-accent-discount hover:bg-primary-active text-surface-canvas font-button text-button rounded font-bold flex items-center gap-2 active:translate-y-px transition-all" id="detail-buy-now-btn" type="button">
+              <button class="h-10 px-6 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-button rounded-lg font-bold flex items-center gap-2 active:translate-y-px transition-all" data-mutation id="detail-buy-now-btn" type="button">
                 <span class="material-symbols-outlined text-[18px]">bolt</span>
                 <span>Buy Now</span>
               </button>
@@ -563,69 +576,69 @@
 
       <!-- System Requirements & Deck Compatibility Matrix -->
       <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-8 bg-surface-card border border-hairline rounded p-6 flex flex-col justify-between">
+        <div class="lg:col-span-8 bg-surface-card border border-hairline rounded-lg p-6 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between pb-4 border-b border-hairline">
               <h3 class="font-title-md text-title-md text-ink flex items-center gap-2">
-                <span class="material-symbols-outlined text-accent-discount text-[20px]">memory</span>
+                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-[20px]">memory</span>
                 SYSTEM REQUIREMENTS // PC HARDSPEC
               </h3>
-              <span class="text-ink-subtle font-code text-code text-[11px]">DIRECTX 12 ULTIMATE REQUIRED</span>
+              <span class="text-ink-muted font-code text-code text-[11px]">DIRECTX 12 ULTIMATE REQUIRED</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5">
               <div class="space-y-3 bg-surface-canvas p-4 border border-hairline rounded">
                 <div class="flex items-center justify-between">
                   <span class="font-caption-uppercase text-caption-uppercase text-ink-muted">MINIMUM CONFIGURATION</span>
-                  <span class="font-code text-code text-[11px] text-ink-subtle">1080P @ 60FPS</span>
+                  <span class="font-code text-code text-[11px] text-ink-muted">1080P @ 60FPS</span>
                 </div>
                 <ul class="space-y-2 font-code text-code text-[12px] text-ink-body">
-                  <li><span class="text-ink-subtle block text-[11px]">OS:</span>Windows 10 / 11 64-bit</li>
-                  <li><span class="text-ink-subtle block text-[11px]">PROCESSOR:</span>Intel Core i5-10400 / Ryzen 5 3600</li>
-                  <li><span class="text-ink-subtle block text-[11px]">MEMORY:</span>16 GB RAM</li>
-                  <li><span class="text-ink-subtle block text-[11px]">GRAPHICS:</span>NVIDIA RTX 2060 / RX 6600</li>
+                  <li><span class="text-ink-muted block text-[11px]">OS:</span>Windows 10 / 11 64-bit</li>
+                  <li><span class="text-ink-muted block text-[11px]">PROCESSOR:</span>Intel Core i5-10400 / Ryzen 5 3600</li>
+                  <li><span class="text-ink-muted block text-[11px]">MEMORY:</span>16 GB RAM</li>
+                  <li><span class="text-ink-muted block text-[11px]">GRAPHICS:</span>NVIDIA RTX 2060 / RX 6600</li>
                 </ul>
               </div>
               <div class="space-y-3 bg-surface-canvas p-4 border border-hairline-strong rounded relative">
                 <div class="absolute top-2 right-2">
-                  <span class="px-1.5 py-0.5 bg-accent-discount text-surface-canvas font-code text-code text-[10px] font-bold">RECOMMENDED</span>
+                  <span class="px-1.5 py-0.5 border border-hairline-strong text-ink-strong font-code text-code text-[10px] font-bold rounded">RECOMMENDED</span>
                 </div>
-                <span class="font-caption-uppercase text-caption-uppercase text-accent-discount block">OPTIMAL SPECIFICATION</span>
+                <span class="font-caption-uppercase text-caption-uppercase text-ink-strong block">OPTIMAL SPECIFICATION</span>
                 <ul class="space-y-2 font-code text-code text-[12px] text-ink">
-                  <li><span class="text-ink-subtle block text-[11px]">OS:</span>Windows 11 64-bit</li>
-                  <li><span class="text-ink-subtle block text-[11px]">PROCESSOR:</span>Intel Core i7-13700K / Ryzen 7 7800X3D</li>
-                  <li><span class="text-ink-subtle block text-[11px]">MEMORY:</span>32 GB DDR5 RAM</li>
-                  <li><span class="text-ink-subtle block text-[11px]">GRAPHICS:</span>RTX 4070 Ti / Radeon RX 7900 XT</li>
+                  <li><span class="text-ink-muted block text-[11px]">OS:</span>Windows 11 64-bit</li>
+                  <li><span class="text-ink-muted block text-[11px]">PROCESSOR:</span>Intel Core i7-13700K / Ryzen 7 7800X3D</li>
+                  <li><span class="text-ink-muted block text-[11px]">MEMORY:</span>32 GB DDR5 RAM</li>
+                  <li><span class="text-ink-muted block text-[11px]">GRAPHICS:</span>RTX 4070 Ti / Radeon RX 7900 XT</li>
                 </ul>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-4 bg-surface-card border border-hairline rounded p-6 flex flex-col justify-between">
+        <div class="lg:col-span-4 bg-surface-card border border-hairline rounded-lg p-6 flex flex-col justify-between">
           <div>
             <div class="flex items-center gap-3 pb-4 border-b border-hairline">
-              <div class="w-10 h-10 rounded-full bg-accent-positive/10 border border-accent-positive flex items-center justify-center text-accent-positive">
-                <span class="material-symbols-outlined text-[24px]">verified</span>
+              <div class="w-10 h-10 rounded-lg bg-surface-canvas border border-hairline flex items-center justify-center text-ink-muted">
+                <span aria-hidden="true" class="material-symbols-outlined text-[24px]">receipt_long</span>
               </div>
               <div>
-                <div class="font-title-sm text-title-sm text-ink">VAULT DECK COMPATIBILITY</div>
-                <div class="text-accent-positive font-caption-uppercase text-caption-uppercase">VERIFIED // STATUS EXCELLENT</div>
+                <div class="font-title-sm text-title-sm text-ink">PURCHASE &amp; REFUND POLICY</div>
+                <div class="text-ink-muted font-caption-uppercase text-caption-uppercase">SIMULATED WALLET // 14-DAY REFUND</div>
               </div>
             </div>
             <div class="space-y-3 pt-4">
               <div class="flex items-start gap-2.5">
-                <span class="material-symbols-outlined text-accent-positive text-[18px] shrink-0 mt-0.5">check_circle</span>
-                <p class="font-body-sm text-body-sm text-ink-body">Cloud saves and entitlement sync active across terminals.</p>
+                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-[18px] shrink-0 mt-0.5">account_balance_wallet</span>
+                <p class="font-body-sm text-body-sm text-ink-body">The price is deducted from your VAULT wallet immediately. No real bank connection.</p>
               </div>
               <div class="flex items-start gap-2.5">
-                <span class="material-symbols-outlined text-accent-positive text-[18px] shrink-0 mt-0.5">check_circle</span>
-                <p class="font-body-sm text-body-sm text-ink-body">Protected by VAULT instant refund guarantee.</p>
+                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-[18px] shrink-0 mt-0.5">undo</span>
+                <p class="font-body-sm text-body-sm text-ink-body">Refund within 14 days: the full price returns to your wallet and the game is removed from your Library.</p>
               </div>
             </div>
           </div>
-          <div class="mt-6 pt-3 border-t border-hairline flex items-center justify-between font-code text-code text-[11px] text-ink-muted">
-            <span>TARGET: 60+ FPS STABLE</span>
-            <span class="text-accent-positive">STATUS: READY</span>
+          <div class="mt-6 pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2 font-code text-code text-[11px] text-ink-muted">
+            <span>POST /users/{id}:buy</span>
+            <span>POST /orders/{orderId}:refund</span>
           </div>
         </div>
       </section>
@@ -636,7 +649,7 @@
   <!-- VIEW 3: SHOPPING CART & CHECKOUT                          -->
   <!-- ========================================================= -->
   <div class="flex-1 flex flex-col hidden" id="view-cart">
-    <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-8">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-hairline pb-4">
         <div>
           <div class="flex items-center gap-2 font-caption-uppercase text-caption-uppercase text-ink-muted mb-1">
@@ -644,13 +657,13 @@
             <span>/</span>
             <span class="text-accent-discount">CHECKOUT DISPATCH</span>
           </div>
-          <h1 class="font-display-sm text-display-sm text-ink tracking-tight flex items-center gap-3">
-            SHOPPING CART
+          <h1 class="font-display-md text-display-md text-ink flex flex-wrap items-center gap-3">
+            Shopping Cart
             <span class="font-code text-code px-2 py-0.5 bg-surface-elevated text-ink-muted border border-hairline rounded font-normal" id="cart-badge-count">0 ITEMS</span>
           </h1>
         </div>
         <div class="flex items-center gap-4 text-ink-muted font-code text-code">
-          <span class="flex items-center gap-1.5 text-accent-discount"><span class="w-2 h-2 rounded-full bg-accent-discount"></span>SIMULATED BANK WALLET</span>
+          <span class="flex items-center gap-1.5 text-ink-muted"><span class="w-2 h-2 rounded-full bg-hairline-strong"></span>SIMULATED BANK WALLET</span>
           <span class="hidden sm:inline text-hairline">|</span>
           <span class="hidden sm:inline" id="cart-terminal-user">USER #1</span>
         </div>
@@ -661,28 +674,28 @@
         <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-6">
           <div class="flex items-center justify-between">
             <h2 class="font-title-md text-title-md text-ink" id="cart-heading-count">Your Shopping Cart (0 items)</h2>
-            <button class="font-code text-code text-ink-subtle hover:text-accent-danger transition-colors duration-150 flex items-center gap-1" id="cart-clear-btn" type="button">
+            <button class="font-code text-code text-ink-muted hover:text-accent-danger transition-colors duration-150 flex items-center gap-1" id="cart-clear-btn" type="button">
               <span class="material-symbols-outlined text-[15px]">delete_sweep</span>
               Clear cart
             </button>
           </div>
 
-          <div class="flex flex-col border border-hairline rounded bg-surface-card divide-y divide-hairline" id="cart-items-container"></div>
+          <div class="flex flex-col border border-hairline rounded-lg bg-surface-card divide-y divide-hairline" id="cart-items-container"></div>
 
-          <div class="p-4 bg-surface-elevated border border-hairline rounded flex items-start gap-3">
-            <span class="material-symbols-outlined text-accent-discount mt-0.5 text-[20px]">info</span>
+          <div class="p-4 bg-surface-card border border-hairline rounded-lg flex items-start gap-3">
+            <span aria-hidden="true" class="material-symbols-outlined text-accent-blue mt-0.5 text-[20px]">info</span>
             <div class="text-ink-muted font-caption text-caption leading-relaxed">
-              <strong class="text-ink font-semibold">Immediate Dispatch:</strong> Confirming purchase calls <span class="font-code text-accent-discount">POST /gamestore/v1/users/{id}:buy</span>, debits your simulated wallet balance, records an order receipt, and adds the title to your Library immediately.
+              <strong class="text-ink font-semibold">Immediate Dispatch:</strong> Confirming purchase calls <span class="font-code text-ink-strong">POST /gamestore/v1/users/{id}:buy</span>, debits your simulated wallet balance, records an order receipt, and adds the title to your Library immediately.
             </div>
           </div>
         </section>
 
         <!-- Right 4 Cols: Sticky Order Summary -->
         <aside class="lg:col-span-5 xl:col-span-4 sticky top-20 flex flex-col gap-6">
-          <div class="p-6 bg-surface-card border border-hairline rounded flex flex-col gap-5">
+          <div class="p-6 bg-surface-card border border-hairline rounded-lg flex flex-col gap-5">
             <div class="flex items-center justify-between border-b border-hairline pb-4">
-              <h2 class="font-title-md text-title-md text-ink uppercase tracking-tight">Order Summary</h2>
-              <span class="font-code text-code text-accent-discount flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-accent-discount"></span>SECURE</span>
+              <h2 class="font-title-md text-title-md text-ink uppercase">Order Summary</h2>
+              <span class="font-code text-code text-ink-muted flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-accent-positive"></span>SECURE</span>
             </div>
 
             <div class="flex flex-col gap-3 font-body-sm text-body-sm text-ink-muted">
@@ -698,12 +711,16 @@
               <div class="flex justify-between items-baseline pt-1">
                 <span class="font-title-md text-title-md text-ink font-bold">Total</span>
                 <div class="text-right">
-                  <span class="font-display-sm text-display-sm text-ink font-extrabold tracking-tight" id="cart-total">$0.00</span>
+                  <span class="font-code text-title-lg text-ink font-bold" id="cart-total">$0.00</span>
                   <div class="font-caption-uppercase text-caption-uppercase text-ink-muted font-bold">USD TOTAL DUE</div>
                 </div>
               </div>
               <div class="flex justify-between items-center pt-2 border-t border-hairline font-code text-code">
-                <span>Remaining Balance After</span>
+                <span>Current Wallet</span>
+                <span class="text-ink" id="cart-current-wallet">$0.00</span>
+              </div>
+              <div class="flex justify-between items-center p-2 -mx-2 bg-surface-canvas border border-hairline rounded font-code text-code">
+                <span>Balance After Checkout</span>
                 <span class="text-accent-discount font-bold" id="cart-remaining-balance">$0.00</span>
               </div>
             </div>
@@ -716,21 +733,21 @@
                   <span class="font-title-sm text-title-sm text-ink">Vault Wallet Balance</span>
                   <span class="font-code text-code text-accent-discount" id="cart-wallet-available">$0.00 available</span>
                 </div>
-                <button class="px-2.5 py-1 bg-surface-card border border-hairline hover:border-accent-discount rounded font-code text-[11px] text-ink" id="cart-topup-btn" type="button">+ Top Up</button>
+                <button class="px-2.5 py-1 bg-surface-card border border-hairline hover:border-hairline-strong disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-code text-[11px] text-ink active:translate-y-px" data-mutation id="cart-topup-btn" type="button">+ Top Up</button>
               </div>
             </div>
 
-            <div class="hidden p-3 bg-error-container border border-accent-danger rounded text-on-error-container font-code text-[12px] flex items-center gap-2" id="cart-error-banner">
-              <span class="material-symbols-outlined text-[18px]">warning</span>
+            <div class="hidden p-3 bg-surface-canvas border border-accent-warning rounded-lg text-accent-warning font-code text-[12px] flex items-center gap-2" id="cart-error-banner" role="alert">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px]" id="cart-error-icon">warning</span>
               <span id="cart-error-text">Error</span>
             </div>
 
             <div class="flex flex-col gap-2.5 pt-2">
-              <button class="w-full h-12 bg-accent-discount hover:bg-primary-active text-surface-canvas font-button text-button uppercase font-bold rounded flex items-center justify-center gap-2 active:translate-y-px transition-all" id="cart-checkout-btn" type="button">
+              <button class="w-full h-12 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-button uppercase font-bold rounded-lg flex items-center justify-center gap-2 active:translate-y-px transition-all" data-mutation id="cart-checkout-btn" type="button">
                 <span class="material-symbols-outlined text-[18px]">bolt</span>
                 <span>Confirm &amp; Purchase</span>
               </button>
-              <button class="w-full h-10 bg-surface-elevated hover:bg-surface-highlight border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded transition-all" onclick="VaultApp.switchView('store')" type="button">
+              <button class="w-full h-10 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded-lg transition-all active:translate-y-px" onclick="VaultApp.switchView('store')" type="button">
                 Continue Browsing
               </button>
             </div>
@@ -749,18 +766,18 @@
       <aside class="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-hairline bg-surface flex flex-col shrink-0">
         <div class="p-3 border-b border-hairline flex flex-col gap-2">
           <div class="relative flex items-center">
-            <input class="h-9 w-full bg-surface-card border border-hairline rounded px-3 pl-8 text-ink font-body-sm text-body-sm placeholder:text-ink-subtle focus:border-accent-discount focus:outline-none transition-colors" id="library-search" placeholder="Filter owned games..." type="text" />
-            <span class="material-symbols-outlined absolute left-2.5 text-accent-discount pointer-events-none text-[18px]">search</span>
+            <input aria-label="Filter owned games" class="h-10 w-full bg-surface-card border border-hairline rounded-lg px-3 pl-8 text-ink font-body-sm text-body-sm placeholder:text-ink-subtle focus:border-accent-discount focus:outline-none transition-colors" id="library-search" placeholder="Filter owned games..." type="text" />
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-2.5 text-ink-muted pointer-events-none text-[18px]">search</span>
           </div>
           <div class="flex items-center justify-between text-caption font-caption text-ink-muted px-1">
             <div class="flex items-center space-x-1">
-              <span class="material-symbols-outlined text-ink-subtle text-[16px]">sort</span>
-              <select class="bg-transparent text-caption font-caption text-ink-muted focus:outline-none cursor-pointer" id="library-sort">
+              <span class="material-symbols-outlined text-ink-muted text-[16px]">sort</span>
+              <select aria-label="Sort library" class="bg-transparent text-caption font-caption text-ink-muted focus:outline-none cursor-pointer" id="library-sort">
                 <option class="bg-surface-card text-ink" value="recent">Sort: Recent</option>
                 <option class="bg-surface-card text-ink" value="title">Sort: A - Z</option>
               </select>
             </div>
-            <span class="font-code text-[11px] text-accent-positive">SYNC OK</span>
+            <span class="font-code text-[11px] text-ink-muted" id="library-owned-header">OWNED: 0</span>
           </div>
         </div>
 
@@ -768,11 +785,11 @@
         <div class="flex-1 overflow-y-auto divide-y divide-hairline" id="library-sidebar-list"></div>
 
         <div class="p-2.5 border-t border-hairline bg-surface-canvas flex items-center justify-between text-ink-muted font-caption text-caption">
-          <button class="flex items-center space-x-1 text-ink-subtle hover:text-accent-discount transition-colors" onclick="VaultApp.switchView('store')" type="button">
+          <button class="flex items-center space-x-1 text-ink-muted hover:text-accent-discount transition-colors" onclick="VaultApp.switchView('store')" type="button">
             <span class="material-symbols-outlined text-sm">add</span>
             <span>Browse Store</span>
           </button>
-          <span class="font-code text-code text-xs text-ink-subtle" id="library-total-count">0 OWNED</span>
+          <span class="font-code text-code text-xs text-ink-muted" id="library-total-count">0 OWNED</span>
         </div>
       </aside>
 
@@ -780,18 +797,17 @@
       <section class="flex-1 flex flex-col min-w-0 bg-surface-canvas overflow-y-auto" id="library-detail-pane">
         <!-- Empty State -->
         <div class="p-10 text-center space-y-4 hidden" id="library-empty-state">
-          <span class="material-symbols-outlined text-[48px] text-ink-subtle">videogame_asset_off</span>
-          <h2 class="font-title-lg text-title-lg text-ink">No Games In Your Library</h2>
+          <span class="material-symbols-outlined text-[48px] text-ink-muted">videogame_asset_off</span>
+          <h2 class="font-title-lg text-title-lg text-ink">No games yet</h2>
           <p class="font-body-sm text-body-sm text-ink-muted max-w-md mx-auto">Purchase titles in the VAULT Store using your simulated bank wallet to see them here.</p>
-          <button class="px-5 py-2.5 bg-accent-discount hover:bg-primary-active text-surface-canvas font-button text-button font-bold rounded" onclick="VaultApp.switchView('store')" type="button">Open Storefront</button>
+          <button class="px-5 py-2.5 bg-accent-discount hover:bg-primary-active active:translate-y-px text-surface-canvas font-button text-button font-bold rounded-lg" onclick="VaultApp.switchView('store')" type="button">Go to Store</button>
         </div>
 
         <!-- Selected Game Pane -->
         <div class="flex flex-col" id="library-active-pane">
           <div class="relative w-full h-72 lg:h-88 border-b border-hairline overflow-hidden flex flex-col justify-end">
             <div class="absolute inset-0 bg-cover bg-center w-full h-full" id="lib-hero-bg"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-surface-canvas via-surface-canvas/75 to-transparent"></div>
-            <div class="absolute inset-0 bg-gradient-to-r from-surface-canvas/90 via-surface-canvas/40 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-surface-canvas via-surface-canvas/75 to-transparent"></div>
             <div class="relative z-10 p-6 md:p-8 flex flex-col gap-4">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="bg-surface-elevated border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase px-2 py-0.5 rounded uppercase" id="lib-hero-genre">RPG</span>
@@ -801,26 +817,26 @@
                 </span>
               </div>
               <div>
-                <h1 class="font-display-md text-display-md text-ink uppercase tracking-tight" id="lib-hero-title">THE WITCHER 3</h1>
+                <h1 class="font-display-md text-display-md text-ink break-words" id="lib-hero-title">The Witcher 3</h1>
                 <p class="font-body-sm text-body-sm text-ink-muted max-w-xl mt-1" id="lib-hero-desc">Synchronized via PostgreSQL user_games entitlement ledger.</p>
               </div>
               <div class="pt-2 flex flex-wrap items-center gap-4">
-                <button class="h-11 px-7 bg-accent-discount hover:bg-primary-active active:translate-y-px text-surface-canvas font-button text-button rounded flex items-center space-x-2 transition-all font-bold tracking-wide" id="lib-play-btn" type="button">
-                  <span class="material-symbols-outlined text-surface-canvas text-[22px]" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
-                  <span class="tracking-wider uppercase">PLAY</span>
+                <button class="h-10 px-6 bg-accent-discount hover:bg-primary-active active:translate-y-px text-surface-canvas font-button text-button rounded-lg flex items-center space-x-2 transition-all font-bold" id="lib-play-btn" type="button">
+                  <span aria-hidden="true" class="material-symbols-outlined text-surface-canvas text-[20px]">play_arrow</span>
+                  <span>Launch</span>
                 </button>
-                <div class="flex flex-wrap items-center gap-5 bg-surface-card/90 backdrop-blur-sm border border-hairline px-4 py-2 rounded">
+                <div class="flex flex-wrap items-center gap-5 bg-surface-card border border-hairline px-4 py-2 rounded-lg">
                   <div class="border-r border-hairline pr-4">
-                    <span class="font-caption-uppercase text-caption-uppercase text-ink-subtle block">Acquired</span>
+                    <span class="font-caption-uppercase text-caption-uppercase text-ink-muted block">Acquired</span>
                     <span class="font-code text-code text-ink font-semibold" id="lib-acquired-at">-</span>
                   </div>
                   <div>
-                    <span class="font-caption-uppercase text-caption-uppercase text-ink-subtle block">Order Receipt</span>
+                    <span class="font-caption-uppercase text-caption-uppercase text-ink-muted block">Order Receipt</span>
                     <span class="font-code text-code text-accent-discount font-semibold" id="lib-order-meta">-</span>
                   </div>
                 </div>
-                <button class="h-11 px-4 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-accent-danger text-ink hover:text-accent-danger font-button text-button rounded flex items-center gap-1.5 transition-colors" id="lib-refund-btn" type="button">
-                  <span class="material-symbols-outlined text-[18px]">undo</span>
+                <button class="h-10 px-4 bg-accent-danger/10 hover:bg-accent-danger/20 border border-accent-danger text-accent-danger font-button text-button font-semibold rounded-lg flex items-center gap-1.5 transition-colors active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed" data-mutation id="lib-refund-btn" type="button">
+                  <span aria-hidden="true" class="material-symbols-outlined text-[18px]">undo</span>
                   <span>Request Refund</span>
                 </button>
               </div>
@@ -829,30 +845,30 @@
 
           <!-- Lower Bento Grid: Order Ledger & System Specs -->
           <div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-8 bg-surface-card border border-hairline rounded p-5">
+            <div class="lg:col-span-8 bg-surface-card border border-hairline rounded-lg p-5">
               <div class="flex items-center justify-between border-b border-hairline pb-3 mb-4">
-                <h3 class="font-title-sm text-title-sm text-ink uppercase tracking-wide flex items-center gap-2">
-                  <span class="material-symbols-outlined text-accent-discount text-[18px]">receipt_long</span>
+                <h3 class="font-title-sm text-title-sm text-ink uppercase flex items-center gap-2">
+                  <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-[18px]">receipt_long</span>
                   Account Order &amp; Refund Ledger
                 </h3>
-                <span class="font-code text-code text-ink-subtle">POST /orders/{orderId}:refund</span>
+                <span class="font-code text-code text-ink-muted">POST /orders/{orderId}:refund</span>
               </div>
               <div class="divide-y divide-hairline" id="lib-orders-ledger"></div>
             </div>
 
-            <div class="lg:col-span-4 bg-surface-card border border-hairline rounded p-5 space-y-3 h-fit">
-              <h3 class="font-title-sm text-title-sm text-ink uppercase tracking-wide border-b border-hairline pb-2">Entitlement Status</h3>
+            <div class="lg:col-span-4 bg-surface-card border border-hairline rounded-lg p-5 space-y-3 h-fit">
+              <h3 class="font-title-sm text-title-sm text-ink uppercase border-b border-hairline pb-2">Entitlement Status</h3>
               <div class="grid grid-cols-2 gap-3 text-caption font-caption">
                 <div>
-                  <span class="text-ink-subtle block font-caption-uppercase text-caption-uppercase">GAME SKU</span>
+                  <span class="text-ink-muted block font-caption-uppercase text-caption-uppercase">GAME SKU</span>
                   <span class="font-code text-code text-ink" id="lib-disk-sku">#1</span>
                 </div>
                 <div>
-                  <span class="text-ink-subtle block font-caption-uppercase text-caption-uppercase">ACCOUNT</span>
+                  <span class="text-ink-muted block font-caption-uppercase text-caption-uppercase">ACCOUNT</span>
                   <span class="font-code text-code text-ink" id="lib-disk-user">gamer_john</span>
                 </div>
                 <div class="col-span-2">
-                  <span class="text-ink-subtle block font-caption-uppercase text-caption-uppercase">WALLET BALANCE</span>
+                  <span class="text-ink-muted block font-caption-uppercase text-caption-uppercase">WALLET BALANCE</span>
                   <span class="font-code text-code text-accent-discount font-bold" id="lib-disk-wallet">$0.00</span>
                 </div>
               </div>
@@ -867,7 +883,7 @@
   <!-- VIEW 5: PUBLISHER / SELLER PORTAL                         -->
   <!-- ========================================================= -->
   <div class="flex-1 flex flex-col hidden" id="view-publisher">
-    <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-8 space-y-6">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-hairline pb-4">
         <div>
           <div class="flex items-center gap-2 font-caption-uppercase text-caption-uppercase text-ink-muted mb-1">
@@ -875,11 +891,11 @@
             <span>/</span>
             <span class="text-accent-discount">PUBLISHER PORTAL</span>
           </div>
-          <h1 class="font-display-sm text-display-sm text-ink tracking-tight uppercase">SELLER &amp; DEVELOPER CONSOLE</h1>
+          <h1 class="font-display-md text-display-md text-ink">Seller &amp; Developer Console</h1>
         </div>
         <div class="flex items-center gap-4 font-code text-code text-ink-muted">
-          <span class="px-3 py-1.5 bg-surface-card border border-hairline rounded">CATALOG SUM: <strong class="text-accent-discount" id="seller-catalog-value">$0.00</strong></span>
-          <span class="px-3 py-1.5 bg-surface-card border border-hairline rounded text-accent-positive" id="seller-sku-count">0 SKUs</span>
+          <span class="px-3 py-1.5 bg-surface-card border border-hairline rounded-lg">CATALOG SUM: <strong class="text-accent-discount" id="seller-catalog-value">$0.00</strong></span>
+          <span class="px-3 py-1.5 bg-surface-card border border-hairline rounded-lg text-ink-muted" id="seller-sku-count">0 SKUs</span>
         </div>
       </div>
 
@@ -888,22 +904,22 @@
         <section class="lg:col-span-5 bg-surface-card border border-hairline rounded-lg overflow-hidden">
           <div class="p-5 border-b border-hairline flex items-center justify-between bg-surface-elevated">
             <div>
-              <h2 class="font-title-md text-title-md text-ink uppercase">Publish New Game</h2>
+              <h2 class="font-title-md text-title-md text-ink">Publish New Game</h2>
               <p class="font-code text-[12px] text-ink-muted">POST /gamestore/v1/games</p>
             </div>
-            <span class="px-2 py-0.5 bg-accent-discount text-surface-canvas font-code text-[11px] font-bold rounded">DIRECT DB</span>
+            <span class="px-1.5 py-0.5 border border-accent-blue/60 text-accent-blue font-caption-uppercase text-caption-uppercase rounded">PUBLISHER</span>
           </div>
 
           <form class="p-5 space-y-4" id="gamePublishForm">
             <div class="space-y-1.5">
               <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="gameTitleInput">Game Title *</label>
-              <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded text-ink font-body-sm focus:outline-none focus:border-accent-discount" id="gameTitleInput" maxlength="150" placeholder="e.g. Elden Ring" required type="text" />
+              <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-body-sm focus:outline-none focus:border-accent-discount" id="gameTitleInput" maxlength="150" placeholder="e.g. Elden Ring" required type="text" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="space-y-1.5">
                 <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="gameGenreSelect">Genre *</label>
-                <select class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded text-ink font-body-sm focus:outline-none focus:border-accent-discount cursor-pointer" id="gameGenreSelect">
+                <select class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-body-sm focus:outline-none focus:border-accent-discount cursor-pointer" id="gameGenreSelect">
                   <option value="RPG">RPG</option>
                   <option value="Action">Action</option>
                   <option value="Horror">Horror</option>
@@ -915,13 +931,13 @@
               </div>
               <div class="space-y-1.5">
                 <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="gamePriceInput">Price ($ USD) *</label>
-                <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded text-ink font-code focus:outline-none focus:border-accent-discount" id="gamePriceInput" min="0" placeholder="599.00" required step="0.01" type="number" />
+                <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-code focus:outline-none focus:border-accent-discount" id="gamePriceInput" min="0.01" placeholder="599.00" required step="0.01" type="number" />
               </div>
             </div>
 
             <div class="space-y-1.5">
               <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="gamePublisherSelect">Publisher Account</label>
-              <select class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded text-ink font-body-sm focus:outline-none focus:border-accent-discount cursor-pointer" id="gamePublisherSelect">
+              <select class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-body-sm focus:outline-none focus:border-accent-discount cursor-pointer" id="gamePublisherSelect">
                 <option selected value="3">Publisher #3 — cd_projekt</option>
                 <option value="4">Publisher #4 — capcom_dev</option>
               </select>
@@ -929,15 +945,15 @@
 
             <div class="space-y-1.5">
               <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="gameArtworkUrl">Cover Artwork URL (Optional)</label>
-              <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded text-ink font-code text-[12px] focus:outline-none focus:border-accent-discount" id="gameArtworkUrl" placeholder="https://..." type="url" />
+              <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-code text-[12px] focus:outline-none focus:border-accent-discount" id="gameArtworkUrl" placeholder="https://..." type="url" />
             </div>
 
-            <button class="w-full h-11 bg-accent-discount hover:bg-primary-active text-surface-canvas font-button text-button uppercase font-bold rounded flex items-center justify-center gap-2 transition-all active:translate-y-px" id="sellerSubmitBtn" type="submit">
+            <button class="w-full h-10 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-button font-bold rounded-lg flex items-center justify-center gap-2 transition-all active:translate-y-px" data-mutation id="sellerSubmitBtn" type="submit">
               <span>Publish New Game</span>
               <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </button>
 
-            <div class="hidden p-3 bg-surface-elevated border border-accent-positive rounded flex items-center gap-2 text-accent-positive font-code text-[12px]" id="publishNotification">
+            <div class="hidden p-3 bg-surface-canvas border border-accent-positive/40 rounded-lg flex items-center gap-2 text-accent-positive font-code text-[12px]" id="publishNotification" role="status">
               <span class="material-symbols-outlined text-[18px]">check_circle</span>
               <span>Published to PostgreSQL and catalog refreshed.</span>
             </div>
@@ -947,20 +963,21 @@
         <!-- Listed Games Table (7 Cols) -->
         <section class="lg:col-span-7 bg-surface-card border border-hairline rounded-lg overflow-hidden">
           <div class="p-4 border-b border-hairline flex flex-wrap items-center justify-between gap-3 bg-surface-elevated">
-            <h2 class="font-title-md text-title-md text-ink uppercase">Direct Catalog</h2>
+            <h2 class="font-title-md text-title-md text-ink">Direct Catalog</h2>
             <div class="relative">
-              <span class="material-symbols-outlined absolute left-2.5 top-2 text-ink-subtle text-[16px]">filter_list</span>
-              <input class="h-8 pl-8 pr-3 bg-surface-canvas border border-hairline rounded text-ink font-body-sm text-[13px] placeholder-ink-subtle focus:outline-none focus:border-accent-discount" id="catalogFilterInput" placeholder="Filter SKU..." type="text" />
+              <span class="material-symbols-outlined absolute left-2.5 top-2 text-ink-muted text-[16px]">filter_list</span>
+              <input aria-label="Filter catalog" class="h-9 pl-8 pr-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-body-sm text-[13px] placeholder-ink-subtle focus:outline-none focus:border-accent-discount" id="catalogFilterInput" placeholder="Filter SKU..." type="text" />
             </div>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[580px]">
+            <table class="w-full text-left border-collapse min-w-[640px]">
               <thead>
                 <tr class="border-b border-hairline bg-surface-canvas text-ink-muted font-caption-uppercase text-caption-uppercase">
-                  <th class="py-3 px-4">Title</th>
+                  <th class="py-3 px-4">ID</th>
+                  <th class="py-3 px-3">Title</th>
                   <th class="py-3 px-3">Genre</th>
-                  <th class="py-3 px-3">Price</th>
                   <th class="py-3 px-3">Publisher</th>
+                  <th class="py-3 px-3">Price</th>
                   <th class="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
@@ -978,15 +995,15 @@
   <footer class="mt-auto bg-surface-canvas border-t border-hairline w-full">
     <div class="flex flex-col md:flex-row justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto gap-4">
       <div class="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
-        <span class="font-title-sm text-title-sm text-ink tracking-widest uppercase font-bold">VAULT</span>
+        <span class="font-title-sm text-title-sm text-inkst uppercase font-bold">VAULT</span>
         <span class="hidden sm:inline text-hairline">|</span>
-        <p class="font-code text-code text-ink-subtle">CP353 ONLINE GAME STORE // ASP.NET CORE 10 + POSTGRESQL</p>
+        <p class="font-code text-code text-ink-muted">CP353 ONLINE GAME STORE // ASP.NET CORE 10 + POSTGRESQL</p>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-5 font-code text-code">
-        <a class="text-ink-subtle hover:text-accent-discount transition-colors" href="#store" onclick="VaultApp.switchView('store'); return false;">Store</a>
-        <a class="text-ink-subtle hover:text-accent-discount transition-colors" href="#library" onclick="VaultApp.switchView('library'); return false;">Library</a>
-        <a class="text-ink-subtle hover:text-accent-discount transition-colors" href="#cart" onclick="VaultApp.switchView('cart'); return false;">Cart</a>
-        <a class="text-ink-subtle hover:text-accent-discount transition-colors" href="#publisher" onclick="VaultApp.switchView('publisher'); return false;">Publisher</a>
+        <a class="text-ink-muted hover:text-accent-discount transition-colors" href="#store" onclick="VaultApp.switchView('store'); return false;">Store</a>
+        <a class="text-ink-muted hover:text-accent-discount transition-colors" href="#library" onclick="VaultApp.switchView('library'); return false;">Library</a>
+        <a class="text-ink-muted hover:text-accent-discount transition-colors" href="#cart" onclick="VaultApp.switchView('cart'); return false;">Cart</a>
+        <a class="text-ink-muted hover:text-accent-discount transition-colors" href="#publisher" onclick="VaultApp.switchView('publisher'); return false;">Publisher</a>
       </div>
     </div>
   </footer>
@@ -994,15 +1011,15 @@
   <!-- ========================================================= -->
   <!-- TOP-UP WALLET MODAL                                       -->
   <!-- ========================================================= -->
-  <div aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center bg-surface-canvas/80 p-4 hidden" id="topup-modal" role="dialog">
-    <div class="w-full max-w-md bg-surface-elevated border border-hairline-strong rounded-lg overflow-hidden">
+  <div aria-labelledby="topup-modal-title" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center bg-surface-canvas/80 p-4 hidden" id="topup-modal" role="dialog">
+    <div class="w-full max-w-md bg-surface-elevated border border-hairline-strong rounded-xl overflow-hidden" data-modal-card>
       <div class="px-5 py-3.5 bg-surface-card border-b border-hairline flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-accent-discount text-[20px]">account_balance_wallet</span>
-          <span class="font-title-sm text-title-sm text-ink uppercase">Top-Up Vault Wallet</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-accent-discount text-[20px]">account_balance_wallet</span>
+          <span class="font-title-sm text-title-sm text-ink uppercase" id="topup-modal-title">Top-Up Vault Wallet</span>
         </div>
-        <button class="text-ink-muted hover:text-ink" onclick="VaultApp.closeTopUpModal()" type="button">
-          <span class="material-symbols-outlined text-[20px]">close</span>
+        <button aria-label="Close" class="w-8 h-8 flex items-center justify-center bg-surface-card border border-hairline hover:border-hairline-strong rounded-lg text-ink-muted hover:text-ink transition-colors" onclick="VaultApp.closeTopUpModal()" type="button">
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
       <div class="p-5 space-y-4">
@@ -1017,11 +1034,11 @@
         </div>
         <div class="space-y-1.5">
           <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="topup-amount-input">Amount ($ USD)</label>
-          <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded text-ink font-code font-bold focus:outline-none focus:border-accent-discount" id="topup-amount-input" min="1" step="0.01" type="number" value="500.00" />
+          <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-code font-bold focus:outline-none focus:border-accent-discount" id="topup-amount-input" min="1" step="0.01" type="number" value="500.00" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button class="px-4 py-2 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-button text-button rounded" onclick="VaultApp.closeTopUpModal()" type="button">Cancel</button>
-          <button class="px-4 py-2 bg-accent-discount hover:bg-primary-active text-surface-canvas font-button text-button font-bold rounded" id="topup-confirm-btn" type="button">Authorize Top-Up</button>
+          <button class="h-10 px-4 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded-lg active:translate-y-px" onclick="VaultApp.closeTopUpModal()" type="button">Cancel</button>
+          <button class="h-10 px-4 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-button font-bold rounded-lg active:translate-y-px" data-mutation id="topup-confirm-btn" type="button">Authorize Top-Up</button>
         </div>
       </div>
     </div>
@@ -1030,36 +1047,36 @@
   <!-- ========================================================= -->
   <!-- REFUND CONFIRMATION MODAL                                 -->
   <!-- ========================================================= -->
-  <div aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center bg-surface-canvas/80 p-4 hidden" id="refund-modal" role="dialog">
-    <div class="w-full max-w-md bg-surface-elevated border border-hairline-strong rounded-lg overflow-hidden">
+  <div aria-labelledby="refund-modal-title" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center bg-surface-canvas/80 p-4 hidden" id="refund-modal" role="dialog">
+    <div class="w-full max-w-md bg-surface-elevated border border-hairline-strong rounded-xl overflow-hidden" data-modal-card>
       <div class="px-5 py-3.5 bg-surface-card border-b border-hairline flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-accent-discount text-[20px]">currency_exchange</span>
-          <span class="font-title-sm text-title-sm text-ink uppercase">Authorize Refund</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-accent-danger text-[20px]">currency_exchange</span>
+          <span class="font-title-sm text-title-sm text-ink uppercase" id="refund-modal-title">Authorize Refund</span>
         </div>
-        <button class="text-ink-muted hover:text-ink" onclick="VaultApp.closeRefundModal()" type="button">
-          <span class="material-symbols-outlined text-[20px]">close</span>
+        <button aria-label="Close" class="w-8 h-8 flex items-center justify-center bg-surface-card border border-hairline hover:border-hairline-strong rounded-lg text-ink-muted hover:text-ink transition-colors" onclick="VaultApp.closeRefundModal()" type="button">
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
       <div class="p-5 space-y-4">
         <p class="font-body-sm text-body-sm text-ink-body">
-          Reverse <span class="font-code text-accent-discount" id="modal-order-id">Order #1</span> for <strong class="text-ink" id="modal-game-title">Game</strong>?
+          Reverse <span class="font-code text-ink-strong" id="modal-order-id">Order #1</span> for <strong class="text-ink" id="modal-game-title">Game</strong>?
         </p>
         <div class="flex items-center justify-between p-3 bg-surface-canvas border border-hairline rounded">
           <span class="font-caption-uppercase text-caption-uppercase text-ink-muted">Wallet Credit</span>
           <span class="font-code text-title-sm font-bold text-accent-positive" id="modal-game-price">$0.00</span>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button class="px-4 py-2 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-button text-button rounded" onclick="VaultApp.closeRefundModal()" type="button">Abort</button>
-          <button class="px-4 py-2 bg-accent-discount hover:bg-primary-active text-surface-canvas font-button text-button font-bold rounded" onclick="VaultApp.confirmRefundAction()" type="button">Authorize Instant Credit</button>
+          <button class="h-10 px-4 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded-lg active:translate-y-px" onclick="VaultApp.closeRefundModal()" type="button">Abort</button>
+          <button class="h-10 px-4 bg-accent-danger hover:bg-[#dc2626] disabled:bg-accent-danger/40 disabled:text-ink-body disabled:cursor-not-allowed text-ink font-button text-button font-bold rounded-lg flex items-center gap-1.5 active:translate-y-px" data-mutation id="refund-confirm-btn" onclick="VaultApp.confirmRefundAction()" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">undo</span><span>Authorize Refund</span></button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- NOTIFICATION TOAST -->
-  <div class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-surface-elevated border border-hairline-strong border-l-2 border-l-accent-discount p-4 rounded flex items-center gap-3 max-w-md" id="status-toast">
-    <span class="material-symbols-outlined text-accent-discount text-[24px]" id="toast-icon">bolt</span>
+  <div aria-live="polite" role="status" class="fixed bottom-6 right-6 z-[60] transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-surface-elevated border border-hairline-strong border-l-2 border-l-accent-discount p-4 rounded flex items-center gap-3 max-w-md" id="status-toast">
+    <span aria-hidden="true" class="material-symbols-outlined text-accent-discount text-[24px]" id="toast-icon">bolt</span>
     <div class="flex flex-col">
       <span class="font-title-sm text-title-sm text-ink" id="toast-title">Status</span>
       <span class="font-caption text-caption text-ink-body" id="toast-desc">Completed.</span>

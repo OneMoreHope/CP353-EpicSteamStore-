@@ -33,7 +33,11 @@ public class GameStoreController : ControllerBase
     public IActionResult GetGameById(int id)
     {
         using var context = new GamestoreContext();
-        var game = context.Games.Where(g => g.Id == id).Single();
+        var game = context.Games.SingleOrDefault(g => g.Id == id);
+        if (game == null)
+        {
+            return NotFound("Game not found.");
+        }
         return Ok(game);
     }
 
@@ -41,8 +45,23 @@ public class GameStoreController : ControllerBase
     [HttpPost("games")]
     public IActionResult CreateGame([FromBody] GameCreateDto dto)
     {
+        if (string.IsNullOrWhiteSpace(dto.Title) || string.IsNullOrWhiteSpace(dto.Genre))
+        {
+            return BadRequest("Game title and genre are required.");
+        }
+        if (dto.Price < 0)
+        {
+            return BadRequest("Game price must be non-negative.");
+        }
+
         using var context = new GamestoreContext();
-        var game = new Game(dto.Title, dto.Genre, dto.Price, dto.PublisherId);
+        var publisher = context.Users.Find(dto.PublisherId);
+        if (publisher == null || !string.Equals(publisher.Role, "publisher", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest("Valid publisher account not found.");
+        }
+
+        var game = new Game(dto.Title.Trim(), dto.Genre.Trim(), dto.Price, dto.PublisherId);
         context.Games.Add(game);
         context.SaveChanges();
         return Ok(game);
@@ -66,6 +85,10 @@ public class GameStoreController : ControllerBase
     public IActionResult GetUserGames(int id)
     {
         using var context = new GamestoreContext();
+        if (!context.Users.Any(u => u.Id == id))
+        {
+            return NotFound("User not found.");
+        }
         var userGames = context.UserGames
             .Where(ug => ug.UserId == id)
             .Include(ug => ug.Game)
@@ -101,9 +124,18 @@ public class GameStoreController : ControllerBase
         var user = context.Users.Find(id);
         var game = context.Games.Find(dto.GameId);
 
-        if (user == null || game == null)
+        if (user == null)
         {
-            return BadRequest("User or Game not found.");
+            return NotFound("User not found.");
+        }
+        if (game == null)
+        {
+            return NotFound("Game not found.");
+        }
+
+        if (user.Role != "customer")
+        {
+            return BadRequest("Only customers can buy games.");
         }
 
         if (context.UserGames.Any(ug => ug.UserId == id && ug.GameId == dto.GameId))
@@ -148,6 +180,12 @@ public class GameStoreController : ControllerBase
         if (order == null)
         {
             return BadRequest("Active order not found or already refunded.");
+        }
+
+        // Refund is allowed only within 14 days after purchase
+        if (order.PurchasedAt.AddDays(14) < DateTime.Now)
+        {
+            return BadRequest("Refund period (14 days) has expired.");
         }
 
         var user = context.Users.Find(order.UserId);

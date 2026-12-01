@@ -28,7 +28,8 @@ CREATE TABLE "user_games" (
     "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     "user_id" integer NOT NULL REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE,
     "game_id" integer NOT NULL REFERENCES "games" ("id") DEFERRABLE INITIALLY IMMEDIATE,
-    "acquired_at" timestamp NOT NULL
+    "acquired_at" timestamp NOT NULL,
+    UNIQUE ("user_id", "game_id")
 );
 
 CREATE TABLE "orders" (
@@ -53,10 +54,18 @@ INSERT INTO games (title, genre, price, publisher_id) VALUES
 ('Monster Hunter Wilds', 'Action', 1800.00, 4),
 ('Resident Evil 4', 'Horror', 1000.00, 4);
 
---สมมติว่า gamer_john ซื้อเกม The Witcher 3 ไปแล้ว
+--สมมติว่า gamer_john ซื้อ The Witcher 3 ไปแล้ว (order 1, ยังคืนเงินได้)
+-- และซื้อ Resident Evil 4 เมื่อ 30 วันก่อน (order 2, เกิน 14 วัน คืนเงินไม่ได้)
 INSERT INTO orders (user_id, game_id, purchased_price, purchased_at, status) VALUES
-(1, 2, 600.00, LOCALTIMESTAMP, 1);
+(1, 2, 600.00, LOCALTIMESTAMP, 1),
+(1, 4, 1000.00, LOCALTIMESTAMP - INTERVAL '30 days', 1);
 
 INSERT INTO user_games (user_id, game_id, acquired_at) VALUES
-(1, 2, LOCALTIMESTAMP);
+(1, 2, LOCALTIMESTAMP),
+(1, 4, LOCALTIMESTAMP - INTERVAL '30 days');
+
+-- กำหนดสิทธิ์ให้ testuser (ป้องกัน Permission Denied หากสร้างตารางด้วย user postgres)
+GRANT USAGE ON SCHEMA public TO testuser;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA public TO testuser;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO testuser;
 

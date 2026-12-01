@@ -1,22 +1,26 @@
 @HostAddress = http://localhost:5150
 
-### 1. Get all games
+### ============================================================
+### PART A: HAPPY PATH DEMO FLOW (All 8 Endpoints)
+### ============================================================
+
+### 1a. Get all games in store
 GET {{HostAddress}}/gamestore/v1/games
 Accept: application/json
 
-### 1b. Filter games by genre
+### 1b. Filter games by genre (Search by interest)
 GET {{HostAddress}}/gamestore/v1/games?genre=RPG
 Accept: application/json
 
-### 1c. Search games by title
+### 1c. Search games by title keyword
 GET {{HostAddress}}/gamestore/v1/games?search=Witcher
 Accept: application/json
 
-### 2. Get game by ID
+### 2. Get game details by ID
 GET {{HostAddress}}/gamestore/v1/games/1
 Accept: application/json
 
-### 3. Add a new game (Publisher)
+### 3. Publisher adds a new game (Bonus: Seller adds game)
 POST {{HostAddress}}/gamestore/v1/games
 Content-Type: application/json
 
@@ -27,21 +31,21 @@ Content-Type: application/json
   "publisherId": 3
 }
 
-### 4. Get user info and wallet balance
-GET {{HostAddress}}/gamestore/v1/users/1
+### 4. Get customer profile, wallet balance & order history
+GET {{HostAddress}}/gamestore/v1/users/2
 Accept: application/json
 
-### 5. Get user's game library
+### 5. Get customer's owned game list (Mandatory: Game List)
 GET {{HostAddress}}/gamestore/v1/users/1/games
 Accept: application/json
 
-### 6. Top-up user wallet
+### 6. Top-up customer wallet (Simulated bank deposit)
 POST {{HostAddress}}/gamestore/v1/users/2:topup
 Content-Type: application/json
 
 1000.00
 
-### 7. Buy a game
+### 7. Customer buys a game (Mandatory: Buy Game + deduct wallet)
 POST {{HostAddress}}/gamestore/v1/users/2:buy
 Content-Type: application/json
 
@@ -49,7 +53,80 @@ Content-Type: application/json
   "gameId": 1
 }
 
-### 8. Refund an order
+### 7b. Verify gamer_mary now owns Cyberpunk 2077 in Game List
+GET {{HostAddress}}/gamestore/v1/users/2/games
+Accept: application/json
+
+### 8. Customer requests refund for an active order (Bonus: Refund)
 POST {{HostAddress}}/gamestore/v1/orders/1:refund
 Accept: application/json
 
+### 8b. Verify gamer_john got refunded and The Witcher 3 removed from Game List
+GET {{HostAddress}}/gamestore/v1/users/1/games
+Accept: application/json
+
+
+### ============================================================
+### PART B: VALIDATION & ERROR HANDLING TESTS (Q&A Demo)
+### ============================================================
+
+### E1. Get non-existent game -> Expect 404 Not Found
+GET {{HostAddress}}/gamestore/v1/games/999
+Accept: application/json
+
+### E2. Publisher creates game with invalid publisherId (customer role) -> Expect 400 Bad Request
+POST {{HostAddress}}/gamestore/v1/games
+Content-Type: application/json
+
+{
+  "title": "Invalid Publisher Game",
+  "genre": "Action",
+  "price": 500.00,
+  "publisherId": 1
+}
+
+### E3. Top-up negative amount -> Expect 400 Bad Request
+POST {{HostAddress}}/gamestore/v1/users/2:topup
+Content-Type: application/json
+
+-100.00
+
+### E4. Buy game with insufficient wallet balance -> Expect 400 Bad Request
+POST {{HostAddress}}/gamestore/v1/users/2:buy
+Content-Type: application/json
+
+{
+  "gameId": 3
+}
+
+### E5. Buy game that user already owns -> Expect 400 Bad Request
+POST {{HostAddress}}/gamestore/v1/users/2:buy
+Content-Type: application/json
+
+{
+  "gameId": 1
+}
+
+### E6. Refund an already refunded order -> Expect 400 Bad Request
+POST {{HostAddress}}/gamestore/v1/orders/1:refund
+Accept: application/json
+
+### E7. Refund an order older than 14 days (seed order 2, bought 30 days ago) -> Expect 400 Refund period expired
+POST {{HostAddress}}/gamestore/v1/orders/2:refund
+Accept: application/json
+
+### E8. Publisher (cd_projekt) tries to buy a game -> Expect 400 Only customers can buy games
+POST {{HostAddress}}/gamestore/v1/users/3:buy
+Content-Type: application/json
+
+{
+  "gameId": 4
+}
+
+### E9. Buy a non-existent game -> Expect 404 Game not found
+POST {{HostAddress}}/gamestore/v1/users/2:buy
+Content-Type: application/json
+
+{
+  "gameId": 999
+}

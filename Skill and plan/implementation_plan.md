@@ -76,6 +76,18 @@
 
 ---
 
+### Phase 3.5: Business Rule Hardening (ปรับเพิ่มหลังทบทวนโค้ด)
+
+- **`GameStoreController.cs`**
+  - `RefundOrder`: คืนเงินได้ภายใน **14 วัน** หลังซื้อเท่านั้น (เกินกำหนด → `400 "Refund period (14 days) has expired."`) ให้ตรงกับข้อความ "14-Day Refund Protection" บนหน้าเว็บ
+  - `BuyGame`: ไม่พบ User / Game → `404 Not Found` และอนุญาตเฉพาะ role `customer` (Publisher ซื้อ → `400`)
+- **`GameStoreDatabase.sql` / `README.md`**: เพิ่ม Order #2 (gamer_john ซื้อ Resident Evil 4 เมื่อ 30 วันก่อน) สำหรับเดโมกรณีคืนเงินไม่ได้
+- **`GameStoreServer.http`**: เพิ่ม `E7` (คืนเงินเกิน 14 วัน), `E8` (Publisher ซื้อเกม), `E9` (ซื้อเกมที่ไม่มีอยู่ → 404)
+- **`api-client.js`**: ซ่อนปุ่ม Refund ของ Order ที่เกิน 14 วัน และแสดงป้าย `REFUND EXPIRED`
+- **C4 Container Diagram**: เอา `.http` Tester ออกจาก Container (เป็นเครื่องมือทดสอบ อยู่นอกระบบ) และเพิ่มเส้น API → Web UI (delivers `wwwroot`)
+
+---
+
 ### Phase 4: Verification Checklist (ก่อนวันนำเสนอ)
 
 - [x] **Build Check:** `dotnet build GameStoreServer/GameStoreServer.csproj` ผ่าน `0 Warning(s), 0 Error(s)`

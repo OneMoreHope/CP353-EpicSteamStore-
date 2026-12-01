@@ -153,11 +153,12 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO testuser;
    - กด **`+ Top Up`** ข้างยอด Wallet เพื่อเติมเงินจำลองเข้าบัญชี
 2. **หน้าร้านค้า (`Store`) & รายละเอียดเกม:**
    - ค้นหาเกมตามชื่อ หรือคลิกเลือกหมวดหมู่ (`RPG`, `Action`, `Horror`, `Sci-Fi`, ฯลฯ)
-   - คลิกที่การ์ดเกมเพื่อดูรายละเอียด หรือกด **`Buy`** / **`Buy Now`** เพื่อเพิ่มเกมลงตะกร้า
+   - คลิกที่การ์ดเกมเพื่อดูรายละเอียด หรือกด **`Add to Cart`** / **`Buy Now`** เพื่อเพิ่มเกมลงตะกร้า
 3. **ตะกร้าสินค้า & ชำระเงิน (`Cart`):**
    - ตรวจสอบราคารวมและยอดคงเหลือหลังหักเงิน จากนั้นกด **`Confirm & Purchase`** เพื่อหักเงินใน Wallet และรับเกมเข้าคลังทันที
 4. **คลังเกมของฉัน & ขอคืนเงิน (`Library`):**
    - ดูเกมที่ผู้ใช้เป็นเจ้าของทั้งหมด และกด **`Request Refund`** เพื่อขอคืนเงิน (ระบบจะคืนเงินกลับเข้า Wallet และลบเกมออกจากคลัง)
+   - คืนเงินได้ภายใน **14 วัน** หลังซื้อเท่านั้น Order ที่เกินกำหนดจะแสดงป้าย `REFUND EXPIRED` (ข้อมูลทดสอบ: Order #2 ของ `gamer_john` ซื้อไว้เมื่อ 30 วันก่อน)
 5. **หน้าผู้จัดจำหน่าย (`Publisher`):**
    - กรอกชื่อเกม, หมวดหมู่, ราคา และเลือกผู้จัดจำหน่าย (`cd_projekt` / `capcom_dev`) แล้วกด **`Publish New Game`** เพื่อเพิ่มเกมใหม่ลงฐานข้อมูล
 
@@ -175,5 +176,5 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO testuser;
 | `GET` | `/gamestore/v1/users/{id}` | ดูข้อมูลผู้ใช้ ยอดเงิน Wallet และประวัติ Order |
 | `GET` | `/gamestore/v1/users/{id}/games` | ดูรายการเกมทั้งหมดที่ผู้ใช้เป็นเจ้าของ |
 | `POST` | `/gamestore/v1/users/{id}:topup` | เติมเงินเข้า Wallet (`decimal` ใน Request Body) |
-| `POST` | `/gamestore/v1/users/{id}:buy` | ซื้อเกม (`BuyGameDto`: `{ "gameId": 1 }`) |
-| `POST` | `/gamestore/v1/orders/{orderId}:refund` | ขอคืนเงินจาก Order (`status` เปลี่ยนเป็น `2`, คืนเงินและลบเกมออกจากคลัง) |
+| `POST` | `/gamestore/v1/users/{id}:buy` | ซื้อเกม (`BuyGameDto`: `{ "gameId": 1 }`) เฉพาะผู้ใช้ role `customer` |
+| `POST` | `/gamestore/v1/orders/{orderId}:refund` | ขอคืนเงินจาก Order ภายใน 14 วันหลังซื้อ (`status` เปลี่ยนเป็น `2`, คืนเงินและลบเกมออกจากคลัง) |

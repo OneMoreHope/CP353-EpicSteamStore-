@@ -187,6 +187,7 @@
 
     ul, ol { padding-left: 20px; }
     li { margin-bottom: 4px; font-size: 14px; }
+    .err-list li { margin-bottom: 1px; font-size: inherit; }
 
     code {
       font-family: 'JetBrains Mono', monospace;
@@ -1095,17 +1096,14 @@ Content-Type: application/json
 { "gameId": 1 }
 
 // HTTP 200 OK
-{
-  "id": 3, "userId": 2, "gameId": 1,
-  "purchasedPrice": 1200.00,
-  "purchasedAt": "2026-12-04T13:15:00",
-  "status": 1
-}</pre>
+{ "id": 3, "userId": 2, "gameId": 1,
+  "purchasedPrice": 1200.00, "status": 1,
+  "purchasedAt": "2026-12-04T13:15:00" }</pre>
         </div>
 
         <div class="card">
           <h3>ตัวอย่าง Validation &amp; Error Responses</h3>
-          <ul style="font-size:13.5px; margin-top:4px;">
+          <ul class="err-list" style="font-size:12.5px; margin-top:4px;">
             <li><strong>เงินใน Wallet ไม่พอ:</strong> <code>400 Bad Request</code> → <code>"Insufficient wallet balance."</code></li>
             <li><strong>ซื้อเกมที่มีอยู่แล้วในคลัง:</strong> <code>400 Bad Request</code> → <code>"User already owns this game."</code></li>
             <li><strong>ขอคืนเงินซ้ำ / Order ไม่ใช่สถานะ 1:</strong> <code>400 Bad Request</code> → <code>"Active order not found or already refunded."</code></li>
@@ -1157,13 +1155,14 @@ Content-Type: application/json
           </p>
           <ul style="font-size:13.5px; line-height:1.55;">
             <li><strong>Part A — Happy Path (1a–8b):</strong> ยิงครบทั้ง 8 Endpoints ตั้งแต่ค้นหาเกม, เพิ่มเกม, ดูคลังเกม, เติมเงิน, ซื้อเกม และขอคืนเงิน</li>
-            <li><strong>Part B — Error Handling (E1–E6):</strong>
+            <li><strong>Part B — Error Handling (E1–E9):</strong>
               <ul>
                 <li><code>E1:</code> ค้นหา Game ID <code>999</code> → <code>404 Not Found</code></li>
                 <li><code>E2:</code> เพิ่มเกมด้วยบัญชี Customer (<code>publisherId: 1</code>) → <code>400 Bad Request</code></li>
                 <li><code>E4:</code> ซื้อเกมราคาเกินยอด Wallet → <code>400 Insufficient wallet balance</code></li>
                 <li><code>E5:</code> ซื้อเกมเดิมซ้ำ → <code>400 User already owns this game</code></li>
                 <li><code>E6:</code> Refund ออเดอร์เดิมซ้ำ → <code>400 Already refunded</code></li>
+                <li><code>E7–E9:</code> Refund เกิน 14 วัน → <code>400</code>, Publisher ซื้อเกม → <code>400</code>, ซื้อเกม ID 999 → <code>404</code></li>
               </ul>
             </li>
           </ul>

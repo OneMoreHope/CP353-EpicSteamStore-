@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "GameStoreServer",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "GameStoreServer/GameStoreServer.csproj", "--launch-profile", "http"],
+      "port": 5150
+    }
+  ]
+}

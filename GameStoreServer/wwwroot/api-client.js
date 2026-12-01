@@ -385,12 +385,17 @@
       }
       if (heroDetail) heroDetail.onclick = () => openGameDetail(hero.id);
 
-      const cycleItems = allGames.slice(0, 4);
+      // The cycle covers every game in the catalog (the ‹ › buttons and counter already do),
+      // so the list and dots must too — otherwise newly published games are counted but never shown.
+      const cycleItems = allGames;
       if (cycleCount) cycleCount.textContent = `EXPLORE CYCLE (${state.heroIndex + 1}/${allGames.length})`;
       if (dotsEl) {
-        dotsEl.innerHTML = cycleItems.map((_, idx) =>
-          `<span class="w-2 h-2 transition-colors ${idx === state.heroIndex ? 'bg-accent-discount' : 'bg-hairline-strong'}"></span>`
-        ).join('');
+        // One dot per game while that stays compact; beyond 10 the counter alone shows position
+        dotsEl.innerHTML = cycleItems.length <= 10
+          ? cycleItems.map((g, idx) =>
+            `<button type="button" aria-label="Show ${escapeHtml(g.title)}" onclick="VaultApp.setHeroIndex(${idx})" class="w-2 h-2 transition-colors ${idx === state.heroIndex ? 'bg-accent-discount' : 'bg-hairline-strong hover:bg-ink-muted'}"></button>`
+          ).join('')
+          : '';
       }
       if (cycleList) {
         cycleList.innerHTML = cycleItems.map((g, idx) => {
@@ -408,6 +413,15 @@
             </div>
           `;
         }).join('');
+
+        // Keep the selected game visible inside the scrollable list (without scrolling the page)
+        const activeEl = cycleList.children[state.heroIndex];
+        if (activeEl) {
+          const top = activeEl.offsetTop;
+          const bottom = top + activeEl.offsetHeight;
+          if (top < cycleList.scrollTop) cycleList.scrollTop = top;
+          else if (bottom > cycleList.scrollTop + cycleList.clientHeight) cycleList.scrollTop = bottom - cycleList.clientHeight;
+        }
       }
     }
 

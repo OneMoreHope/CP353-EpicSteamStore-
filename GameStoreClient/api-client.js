@@ -615,7 +615,7 @@
 
     const tagsEl = document.getElementById('detail-tags-list');
     if (tagsEl) {
-      tagsEl.innerHTML = [g.genre, pub, 'Direct Escrow', 'Cloud Sync'].map(tag =>
+      tagsEl.innerHTML = [g.genre, pub].map(tag =>
         `<span class="px-1.5 py-0.5 border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase rounded">${escapeHtml(tag)}</span>`
       ).join('');
     }
@@ -645,21 +645,6 @@
     btn.classList.add('border-2', 'border-accent-discount');
   }
 
-  function selectDetailEdition(mode) {
-    const std = document.getElementById('edition-std');
-    const dlx = document.getElementById('edition-dlx');
-    const title = document.getElementById('detail-edition-title');
-    if (!std || !dlx || !title) return;
-    if (mode === 'std') {
-      std.className = 'px-4 py-1.5 rounded font-button text-button transition-all bg-surface-elevated text-accent-discount border border-hairline-strong';
-      dlx.className = 'px-4 py-1.5 rounded font-button text-button transition-all text-ink-muted hover:text-ink';
-      title.textContent = 'Includes: Full Game License + Instant Library Provisioning';
-    } else {
-      dlx.className = 'px-4 py-1.5 rounded font-button text-button transition-all bg-surface-elevated text-accent-discount border border-hairline-strong';
-      std.className = 'px-4 py-1.5 rounded font-button text-button transition-all text-ink-muted hover:text-ink';
-      title.textContent = 'Settled via POST /gamestore/v1/users/{id}:buy with 14-Day Refund Protection';
-    }
-  }
 
   // Rendering: View 3 - Shopping Cart & Checkout
   function renderCart() {
@@ -967,7 +952,7 @@
                 ${statusTag}
                 <span class="font-code text-code font-bold ${isActive ? 'text-ink' : 'text-ink-muted line-through'}">${formatCurrency(o.purchasedPrice)}</span>
                 ${refundable
-                  ? `<button data-mutation onclick="VaultApp.openRefundModalByOrderId(${o.id})" class="px-2 py-1 bg-transparent text-ink-muted hover:text-accent-danger font-button text-[12px] rounded-lg transition-colors" type="button">Refund</button>`
+                  ? `<button data-mutation onclick="VaultApp.openRefundModalByOrderId(${o.id})" class="h-8 px-3 bg-accent-danger/10 hover:bg-accent-danger/20 border border-accent-danger text-accent-danger font-button text-[12px] font-semibold rounded-lg flex items-center gap-1 transition-colors active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">undo</span>Refund</button>`
                   : ''}
               </div>
             </div>
@@ -1411,7 +1396,6 @@
     removeFromCart,
     openGameDetail,
     selectDetailThumb,
-    selectDetailEdition,
     openLibraryGame,
     openTopUpModal,
     closeTopUpModal,

@@ -140,13 +140,15 @@ The mood is precise and engineered rather than decorative. No ambient glows, no 
 
 | Variant | Spec | Use |
 |---|---|---|
-| **Primary (Neon)** | bg `#faff69`, text `#0a0a0a` 600–700, h 36–40px, px 16–20px, radius 2–4px; hover `#e6eb52`; active `translate-y-px`; disabled bg `#3a3a1f`, text `ink-subtle` | Buy Now, Checkout, + Top Up, Authorize Top-Up, Authorize Refund, Publish Game |
+| **Primary (Neon)** | bg `#faff69`, text `#0a0a0a` 600–700, h 36–40px, px 16–20px, radius 2–4px; hover `#e6eb52`; active `translate-y-px`; disabled bg `#3a3a1f`, text `ink-subtle` | Buy Now, Checkout, + Top Up, Authorize Top-Up, Publish Game |
 | **Secondary** | bg `#161616`, 1px `hairline`, text `ink`; hover border `hairline-strong`, bg `#1f1f1f` | Add to Cart, Cancel/Abort, View in Library |
 | **Ghost / Text** | transparent, text `ink-muted`; hover `ink` | Sub-nav links, "Clear filters", "+ Publish Title" |
-| **Danger (text)** | transparent, text `ink-muted`; hover `accent-danger` | Remove from cart, Refund trigger in library |
+| **Danger (text)** | transparent, text `ink-muted`; hover `accent-danger` | Remove from cart |
+| **Danger (outline)** | bg `accent-danger` 10%, 1px `accent-danger` border, text `accent-danger`; hover bg 20% | Refund triggers (Library "Request Refund", ledger "Refund") |
+| **Danger (solid)** | bg `#ef4444`, text `#ffffff` 700; hover `#dc2626`; disabled bg `#ef4444` 40% | Confirm button of destructive modals ("Authorize Refund") |
 | **Icon utility** | 32–36px square, bg `#161616`, 1px `hairline`, icon `ink-muted` → `ink` | Close (×), hero carousel arrows |
 
-Rules: one Primary per panel; destructive or irreversible actions (refund) always go through a confirmation modal whose confirm button is Primary.
+Rules: one Primary per panel; destructive or irreversible actions (refund) always go through a confirmation modal whose confirm button is **Danger (solid)** — red, deliberately different from the neon theme so an irreversible action never looks like a purchase.
 
 ### 4.2 Top Navigation (sticky, h 56px)
 - Left: brand mark (10px neon square) + `VAULT` wordmark (`display-sm`, uppercase, `tracking-tighter`); tabs **Store / Library / Publisher**.
@@ -344,5 +346,5 @@ Touch targets ≥ 36px high. Horizontal scroll only for filter pills (`no-scroll
 
 ### Example prompts
 - "Build a VAULT game card: `#161616` bg, 1px `#2a2a2a` border, 4px radius, 16:9 artwork, genre label 11px uppercase 700 tracking 1.5px `#888888`, title 16px 600 white, price in JetBrains Mono bold right-aligned. Hover border `#3a3a3a`, artwork scale 1.03. Owned variant shows a green OWNED tag instead of the price."
-- "Create the Refund confirmation modal: 80% `#0a0a0a` backdrop, `#1f1f1f` card with 1px `#3a3a3a` border and 8px radius, header with neon `currency_exchange` icon and uppercase title, an inset `#0a0a0a` well showing 'WALLET CREDIT' and the amount in green mono, footer with Abort (secondary) and 'Authorize Instant Credit' (neon primary, black text)."
+- "Create the Refund confirmation modal: 80% `#0a0a0a` backdrop, `#1f1f1f` card with 1px `#3a3a3a` border and 8px radius, header with red `currency_exchange` icon and uppercase title, an inset `#0a0a0a` well showing 'WALLET CREDIT' and the amount in green mono, footer with Abort (secondary) and 'Authorize Refund' (danger solid: `#ef4444` fill, white text)."
 - "Design the cart summary: subtotal, current wallet, balance after checkout in mono; if negative, show it in `#f59e0b` with 'Insufficient balance — top up first' and disable the neon Checkout button."

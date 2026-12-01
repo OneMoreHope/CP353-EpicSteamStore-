@@ -502,7 +502,7 @@
               </div>
             </div>
             <p class="text-ink-body font-body-sm text-body-sm leading-relaxed mb-4" id="detail-blurb">
-              Digital license provisioned via VAULT Distribution Engine. Includes instant entitlement synchronization and 14-day simulated refund coverage.
+              Digital license added to your Library as soon as the price is deducted from your simulated wallet. Refundable within 14 days of purchase.
             </p>
             <div class="space-y-2 border-t border-hairline pt-3 font-body-sm text-body-sm">
               <div class="flex justify-between items-center py-1">
@@ -537,10 +537,6 @@
             <div>
               <h2 class="font-title-lg text-title-lg text-ink" id="detail-buy-heading">Buy Game</h2>
               <p class="text-ink-muted font-body-sm text-body-sm mt-0.5">Instant digital authorization via Simulated Bank Wallet.</p>
-            </div>
-            <div class="inline-flex p-1 bg-surface-canvas border border-hairline rounded" role="tablist">
-              <button class="px-4 py-1.5 rounded font-button text-button transition-all bg-surface-elevated text-accent-discount border border-hairline-strong" id="edition-std" onclick="VaultApp.selectDetailEdition('std')" type="button">Standard License</button>
-              <button class="px-4 py-1.5 rounded font-button text-button transition-all text-ink-muted hover:text-ink" id="edition-dlx" onclick="VaultApp.selectDetailEdition('dlx')" type="button">Direct Escrow Info</button>
             </div>
           </div>
 
@@ -621,28 +617,28 @@
         <div class="lg:col-span-4 bg-surface-card border border-hairline rounded-lg p-6 flex flex-col justify-between">
           <div>
             <div class="flex items-center gap-3 pb-4 border-b border-hairline">
-              <div class="w-10 h-10 rounded-full bg-accent-positive/10 border border-accent-positive flex items-center justify-center text-accent-positive">
-                <span class="material-symbols-outlined text-[24px]">verified</span>
+              <div class="w-10 h-10 rounded-lg bg-surface-canvas border border-hairline flex items-center justify-center text-ink-muted">
+                <span aria-hidden="true" class="material-symbols-outlined text-[24px]">receipt_long</span>
               </div>
               <div>
-                <div class="font-title-sm text-title-sm text-ink">VAULT DECK COMPATIBILITY</div>
-                <div class="text-accent-positive font-caption-uppercase text-caption-uppercase">VERIFIED // STATUS EXCELLENT</div>
+                <div class="font-title-sm text-title-sm text-ink">PURCHASE &amp; REFUND POLICY</div>
+                <div class="text-ink-muted font-caption-uppercase text-caption-uppercase">SIMULATED WALLET // 14-DAY REFUND</div>
               </div>
             </div>
             <div class="space-y-3 pt-4">
               <div class="flex items-start gap-2.5">
-                <span class="material-symbols-outlined text-accent-positive text-[18px] shrink-0 mt-0.5">check_circle</span>
-                <p class="font-body-sm text-body-sm text-ink-body">Cloud saves and entitlement sync active across terminals.</p>
+                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-[18px] shrink-0 mt-0.5">account_balance_wallet</span>
+                <p class="font-body-sm text-body-sm text-ink-body">The price is deducted from your VAULT wallet immediately. No real bank connection.</p>
               </div>
               <div class="flex items-start gap-2.5">
-                <span class="material-symbols-outlined text-accent-positive text-[18px] shrink-0 mt-0.5">check_circle</span>
-                <p class="font-body-sm text-body-sm text-ink-body">Protected by VAULT instant refund guarantee.</p>
+                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-[18px] shrink-0 mt-0.5">undo</span>
+                <p class="font-body-sm text-body-sm text-ink-body">Refund within 14 days: the full price returns to your wallet and the game is removed from your Library.</p>
               </div>
             </div>
           </div>
-          <div class="mt-6 pt-3 border-t border-hairline flex items-center justify-between font-code text-code text-[11px] text-ink-muted">
-            <span>TARGET: 60+ FPS STABLE</span>
-            <span class="text-accent-positive">STATUS: READY</span>
+          <div class="mt-6 pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2 font-code text-code text-[11px] text-ink-muted">
+            <span>POST /users/{id}:buy</span>
+            <span>POST /orders/{orderId}:refund</span>
           </div>
         </div>
       </section>
@@ -839,8 +835,8 @@
                     <span class="font-code text-code text-accent-discount font-semibold" id="lib-order-meta">-</span>
                   </div>
                 </div>
-                <button class="h-10 px-3 bg-transparent text-ink-muted hover:text-accent-danger font-button text-button rounded-lg flex items-center gap-1.5 transition-colors active:translate-y-px" data-mutation id="lib-refund-btn" type="button">
-                  <span class="material-symbols-outlined text-[18px]">undo</span>
+                <button class="h-10 px-4 bg-accent-danger/10 hover:bg-accent-danger/20 border border-accent-danger text-accent-danger font-button text-button font-semibold rounded-lg flex items-center gap-1.5 transition-colors active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed" data-mutation id="lib-refund-btn" type="button">
+                  <span aria-hidden="true" class="material-symbols-outlined text-[18px]">undo</span>
                   <span>Request Refund</span>
                 </button>
               </div>
@@ -1055,7 +1051,7 @@
     <div class="w-full max-w-md bg-surface-elevated border border-hairline-strong rounded-xl overflow-hidden" data-modal-card>
       <div class="px-5 py-3.5 bg-surface-card border-b border-hairline flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <span aria-hidden="true" class="material-symbols-outlined text-accent-discount text-[20px]">currency_exchange</span>
+          <span aria-hidden="true" class="material-symbols-outlined text-accent-danger text-[20px]">currency_exchange</span>
           <span class="font-title-sm text-title-sm text-ink uppercase" id="refund-modal-title">Authorize Refund</span>
         </div>
         <button aria-label="Close" class="w-8 h-8 flex items-center justify-center bg-surface-card border border-hairline hover:border-hairline-strong rounded-lg text-ink-muted hover:text-ink transition-colors" onclick="VaultApp.closeRefundModal()" type="button">
@@ -1072,7 +1068,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button class="h-10 px-4 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded-lg active:translate-y-px" onclick="VaultApp.closeRefundModal()" type="button">Abort</button>
-          <button class="h-10 px-4 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-button font-bold rounded-lg active:translate-y-px" data-mutation id="refund-confirm-btn" onclick="VaultApp.confirmRefundAction()" type="button">Authorize Instant Credit</button>
+          <button class="h-10 px-4 bg-accent-danger hover:bg-[#dc2626] disabled:bg-accent-danger/40 disabled:text-ink-body disabled:cursor-not-allowed text-ink font-button text-button font-bold rounded-lg flex items-center gap-1.5 active:translate-y-px" data-mutation id="refund-confirm-btn" onclick="VaultApp.confirmRefundAction()" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">undo</span><span>Authorize Refund</span></button>
         </div>
       </div>
     </div>

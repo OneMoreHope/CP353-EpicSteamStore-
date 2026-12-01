@@ -33,7 +33,11 @@ public class GameStoreController : ControllerBase
     public IActionResult GetGameById(int id)
     {
         using var context = new GamestoreContext();
-        var game = context.Games.Where(g => g.Id == id).Single();
+        var game = context.Games.SingleOrDefault(g => g.Id == id);
+        if (game == null)
+        {
+            return NotFound("Game not found.");
+        }
         return Ok(game);
     }
 
@@ -41,8 +45,23 @@ public class GameStoreController : ControllerBase
     [HttpPost("games")]
     public IActionResult CreateGame([FromBody] GameCreateDto dto)
     {
+        if (string.IsNullOrWhiteSpace(dto.Title) || string.IsNullOrWhiteSpace(dto.Genre))
+        {
+            return BadRequest("Game title and genre are required.");
+        }
+        if (dto.Price < 0)
+        {
+            return BadRequest("Game price must be non-negative.");
+        }
+
         using var context = new GamestoreContext();
-        var game = new Game(dto.Title, dto.Genre, dto.Price, dto.PublisherId);
+        var publisher = context.Users.Find(dto.PublisherId);
+        if (publisher == null || !string.Equals(publisher.Role, "publisher", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest("Valid publisher account not found.");
+        }
+
+        var game = new Game(dto.Title.Trim(), dto.Genre.Trim(), dto.Price, dto.PublisherId);
         context.Games.Add(game);
         context.SaveChanges();
         return Ok(game);
@@ -66,6 +85,10 @@ public class GameStoreController : ControllerBase
     public IActionResult GetUserGames(int id)
     {
         using var context = new GamestoreContext();
+        if (!context.Users.Any(u => u.Id == id))
+        {
+            return NotFound("User not found.");
+        }
         var userGames = context.UserGames
             .Where(ug => ug.UserId == id)
             .Include(ug => ug.Game)

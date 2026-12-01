@@ -28,7 +28,8 @@ CREATE TABLE "user_games" (
     "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     "user_id" integer NOT NULL REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE,
     "game_id" integer NOT NULL REFERENCES "games" ("id") DEFERRABLE INITIALLY IMMEDIATE,
-    "acquired_at" timestamp NOT NULL
+    "acquired_at" timestamp NOT NULL,
+    UNIQUE ("user_id", "game_id")
 );
 
 CREATE TABLE "orders" (
@@ -59,4 +60,9 @@ INSERT INTO orders (user_id, game_id, purchased_price, purchased_at, status) VAL
 
 INSERT INTO user_games (user_id, game_id, acquired_at) VALUES
 (1, 2, LOCALTIMESTAMP);
+
+-- กำหนดสิทธิ์ให้ testuser (ป้องกัน Permission Denied หากสร้างตารางด้วย user postgres)
+GRANT USAGE ON SCHEMA public TO testuser;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA public TO testuser;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO testuser;
 

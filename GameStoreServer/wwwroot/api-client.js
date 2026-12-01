@@ -826,7 +826,7 @@
               <div class="flex items-center gap-3">
                 <span class="font-code text-code font-bold ${isActive ? 'text-ink' : 'text-accent-positive'}">${formatCurrency(o.purchasedPrice)}</span>
                 ${isActive
-                  ? `<button onclick="VaultApp.openRefundModal(${o.id}, '${escapeHtml(title)}', ${Number(o.purchasedPrice)})" class="px-2.5 py-1 bg-surface-elevated border border-hairline hover:border-accent-danger text-ink hover:text-accent-danger font-code text-[11px] rounded transition-colors" type="button">Refund</button>`
+                  ? `<button onclick="VaultApp.openRefundModalByOrderId(${o.id})" class="px-2.5 py-1 bg-surface-elevated border border-hairline hover:border-accent-danger text-ink hover:text-accent-danger font-code text-[11px] rounded transition-colors" type="button">Refund</button>`
                   : '<span class="px-2 py-0.5 bg-surface-elevated border border-hairline text-ink-muted font-code text-[11px] rounded">REFUNDED</span>'}
               </div>
             </div>
@@ -929,6 +929,16 @@
   }
 
   // Refund Modal (Endpoint 8)
+  function openRefundModalByOrderId(orderId) {
+    const orders = state.user?.orders || [];
+    const order = orders.find(o => o.id === Number(orderId));
+    if (!order) return;
+    const allGames = state.allGames.length ? state.allGames : state.games;
+    const gObj = allGames.find(item => item.id === order.gameId);
+    const title = gObj ? gObj.title : `Game #${order.gameId}`;
+    openRefundModal(order.id, title, Number(order.purchasedPrice));
+  }
+
   function openRefundModal(orderId, gameTitle, price) {
     state.refundTarget = { orderId, title: gameTitle, price };
     const orderEl = document.getElementById('modal-order-id');
@@ -1185,6 +1195,7 @@
     openTopUpModal,
     closeTopUpModal,
     openRefundModal,
+    openRefundModalByOrderId,
     closeRefundModal,
     confirmRefundAction,
     clearStoreFilters,

@@ -6,7 +6,7 @@
   <title>VAULT // Digital Game Distribution Engine</title>
   <link href="https://fonts.googleapis.com" rel="preconnect" />
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inconsolata:wght@400;500;600;700&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
@@ -14,138 +14,114 @@
       darkMode: "class",
       theme: {
         extend: {
-          "colors": {
-            "surface-bright": "#3a3939",
-            "surface-canvas": "#0a0a0a",
-            "primary-fixed": "#e5ea57",
-            "secondary": "#c8c6c5",
-            "accent-discount": "#faff69",
-            "surface-container-high": "#2a2a2a",
-            "surface-container-low": "#1c1b1b",
-            "error-container": "#93000a",
-            "surface": "#131313",
-            "error": "#ffb4ab",
-            "on-error": "#690005",
-            "hairline-strong": "#3a3a3a",
-            "on-tertiary-fixed-variant": "#2d4a61",
-            "primary": "#ffffff",
-            "on-secondary": "#303030",
-            "inverse-surface": "#e5e2e1",
-            "on-surface": "#e5e2e1",
-            "on-surface-variant": "#c9c8af",
-            "primary-container": "#e5ea57",
-            "tertiary": "#ffffff",
-            "accent-positive": "#22c55e",
-            "surface-container-highest": "#353534",
-            "primary-disabled": "#3a3a1f",
-            "ink-strong": "#e6e6e6",
-            "hairline": "#2a2a2a",
-            "surface-variant": "#353534",
-            "on-primary-container": "#666900",
-            "surface-dim": "#131313",
-            "ink-muted": "#888888",
-            "secondary-container": "#474746",
-            "on-primary-fixed": "#1c1d00",
-            "on-tertiary": "#143349",
-            "surface-tint": "#c9ce3c",
-            "on-tertiary-container": "#4b6780",
-            "tertiary-fixed": "#cce5ff",
-            "primary-fixed-dim": "#c9ce3c",
-            "surface-container": "#201f1f",
+          colors: {
+            "neon-volt": "#faff69",
+            "forest-green": "#166534",
+            "dark-forest": "#14572f",
+            "pale-yellow": "#f4f692",
+            "border-olive": "#4f5100",
+            "olive-dark": "#161600",
+            "pure-black": "#000000",
+            "near-black": "#141414",
+            "charcoal": "rgba(65, 65, 65, 0.8)",
+            "charcoal-solid": "#414141",
+            "deep-charcoal": "#343434",
+            "hover-gray": "#3a3a3a",
+            "hover-dark": "rgb(29, 29, 29)",
+            "mid-gray": "rgba(88, 88, 88, 0.28)",
+            "pure-white": "#ffffff",
+            "silver": "#a0a0a0",
+            "border-gray": "#e5e7eb",
+            "surface-canvas": "#000000",
+            "surface": "#000000",
+            "surface-card": "#141414",
+            "surface-elevated": "#141414",
+            "surface-bright": "#3a3a3a",
+            "background": "#000000",
+            "hairline": "rgba(65, 65, 65, 0.8)",
+            "hairline-deep": "#343434",
+            "hairline-strong": "#414141",
             "ink": "#ffffff",
-            "secondary-fixed-dim": "#c8c6c5",
-            "tertiary-fixed-dim": "#accae6",
-            "tertiary-container": "#cce5ff",
-            "primary-active": "#e6eb52",
-            "inverse-primary": "#5f6200",
-            "on-secondary-fixed-variant": "#474746",
-            "surface-highlight": "#242424",
-            "surface-container-lowest": "#0e0e0e",
-            "ink-body": "#cccccc",
-            "on-primary": "#313300",
-            "on-secondary-fixed": "#1b1b1c",
-            "on-background": "#e5e2e1",
-            "secondary-fixed": "#e5e2e1",
-            "inverse-on-surface": "#313030",
-            "ink-subtle": "#5a5a5a",
-            "accent-danger": "#ef4444",
-            "accent-blue": "#3b82f6",
-            "background": "#131313",
-            "surface-elevated": "#1f1f1f",
-            "on-secondary-container": "#b7b5b4",
-            "outline": "#93927c",
-            "on-error-container": "#ffdad6",
-            "on-primary-fixed-variant": "#484a00",
-            "on-tertiary-fixed": "#001e31",
-            "surface-card": "#161616",
-            "accent-warning": "#f59e0b",
-            "outline-variant": "#484835"
+            "ink-strong": "#ffffff",
+            "ink-body": "#a0a0a0",
+            "ink-muted": "#a0a0a0",
+            "ink-subtle": "#585858",
+            "accent-discount": "#faff69",
+            "primary": "#ffffff",
+            "primary-active": "#f4f692",
+            "primary-disabled": "#141414",
+            "accent-positive": "#166534",
+            "accent-warning": "#f4f692",
+            "accent-danger": "#faff69"
           },
-          "borderRadius": {
-            "DEFAULT": "0.125rem",
-            "lg": "0.25rem",
-            "xl": "0.5rem",
-            "full": "0.75rem"
+          borderRadius: {
+            "none": "0px",
+            "sm": "4px",
+            "DEFAULT": "4px",
+            "md": "4px",
+            "lg": "8px",
+            "full": "9999px"
           },
-          "spacing": {
-            "space-xl": "2rem",
-            "space-sm": "0.75rem",
-            "space-2xl": "3rem",
-            "margin-desktop": "2rem",
-            "gutter-desktop": "1.5rem",
-            "space-lg": "1.5rem",
-            "space-3xl": "4rem",
-            "space-xxs": "0.25rem",
-            "gutter": "1rem",
-            "margin": "1rem",
-            "space-md": "1rem",
-            "space-xs": "0.5rem"
+          fontFamily: {
+            "sans": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "inter": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "basier": ["Basier", "Arial", "Helvetica", "sans-serif"],
+            "code": ["Inconsolata", "monospace"],
+            "display-xl": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "display-lg": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "display-md": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "display-sm": ["Basier", "Arial", "Helvetica", "sans-serif"],
+            "display-xl-mobile": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "display-lg-mobile": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "title-lg": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "title-md": ["Basier", "Arial", "Helvetica", "sans-serif"],
+            "title-sm": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "body-lg": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "body-md": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "body-sm": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "caption": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "caption-uppercase": ["Inter", "Arial", "Helvetica", "sans-serif"],
+            "button": ["Inter", "Arial", "Helvetica", "sans-serif"]
           },
-          "fontFamily": {
-            "title-lg": ["Inter"],
-            "display-sm": ["Inter"],
-            "body-md": ["Inter"],
-            "body-sm": ["Inter"],
-            "caption-uppercase": ["Inter"],
-            "title-sm": ["Inter"],
-            "display-xl": ["Inter"],
-            "title-md": ["Inter"],
-            "caption": ["Inter"],
-            "button": ["Inter"],
-            "display-md": ["Inter"],
-            "display-lg-mobile": ["Inter"],
-            "display-xl-mobile": ["Inter"],
-            "display-lg": ["Inter"],
-            "code": ["JetBrains Mono"],
-            "badge-discount": ["Inter"]
+          fontSize: {
+            "display-mega": ["96px", { "lineHeight": "1.00", "letterSpacing": "normal", "fontWeight": "900" }],
+            "display-xl": ["96px", { "lineHeight": "1.00", "letterSpacing": "normal", "fontWeight": "900" }],
+            "display-lg": ["72px", { "lineHeight": "1.00", "letterSpacing": "normal", "fontWeight": "700" }],
+            "display-md": ["48px", { "lineHeight": "1.05", "letterSpacing": "normal", "fontWeight": "700" }],
+            "display-sm": ["36px", { "lineHeight": "1.30", "letterSpacing": "normal", "fontWeight": "600" }],
+            "display-xl-mobile": ["36px", { "lineHeight": "1.00", "letterSpacing": "normal", "fontWeight": "900" }],
+            "display-lg-mobile": ["36px", { "lineHeight": "1.05", "letterSpacing": "normal", "fontWeight": "700" }],
+            "feature-heading": ["36px", { "lineHeight": "1.30", "letterSpacing": "normal", "fontWeight": "600" }],
+            "title-lg": ["24px", { "lineHeight": "1.25", "letterSpacing": "normal", "fontWeight": "700" }],
+            "title-md": ["24px", { "lineHeight": "1.30", "letterSpacing": "normal", "fontWeight": "600" }],
+            "title-sm": ["20px", { "lineHeight": "1.40", "letterSpacing": "normal", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "1.56", "letterSpacing": "normal", "fontWeight": "400" }],
+            "body-md": ["16px", { "lineHeight": "1.50", "letterSpacing": "normal", "fontWeight": "400" }],
+            "body-sm": ["14px", { "lineHeight": "1.43", "letterSpacing": "normal", "fontWeight": "400" }],
+            "caption": ["14px", { "lineHeight": "1.43", "letterSpacing": "normal", "fontWeight": "400" }],
+            "caption-uppercase": ["14px", { "lineHeight": "1.43", "letterSpacing": "1.4px", "fontWeight": "600" }],
+            "button": ["16px", { "lineHeight": "1.50", "letterSpacing": "normal", "fontWeight": "600" }],
+            "code": ["16px", { "lineHeight": "1.50", "letterSpacing": "normal", "fontWeight": "600" }],
+            "small": ["12px", { "lineHeight": "1.33", "letterSpacing": "normal", "fontWeight": "500" }],
+            "micro": ["11.2px", { "lineHeight": "1.79", "letterSpacing": "normal", "fontWeight": "500" }]
           },
-          "fontSize": {
-            "title-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.3px", "fontWeight": "700" }],
-            "display-sm": ["32px", { "lineHeight": "38px", "letterSpacing": "-1px", "fontWeight": "700" }],
-            "body-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0px", "fontWeight": "400" }],
-            "body-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0px", "fontWeight": "400" }],
-            "caption-uppercase": ["11px", { "lineHeight": "16px", "letterSpacing": "1.5px", "fontWeight": "700" }],
-            "title-sm": ["16px", { "lineHeight": "22px", "letterSpacing": "0px", "fontWeight": "600" }],
-            "display-xl": ["72px", { "lineHeight": "76px", "letterSpacing": "-2.5px", "fontWeight": "700" }],
-            "title-md": ["18px", { "lineHeight": "24px", "letterSpacing": "0px", "fontWeight": "600" }],
-            "caption": ["13px", { "lineHeight": "18px", "letterSpacing": "0px", "fontWeight": "500" }],
-            "button": ["14px", { "lineHeight": "14px", "letterSpacing": "0px", "fontWeight": "600" }],
-            "display-md": ["40px", { "lineHeight": "46px", "letterSpacing": "-1.5px", "fontWeight": "700" }],
-            "display-lg-mobile": ["32px", { "lineHeight": "38px", "letterSpacing": "-1px", "fontWeight": "700" }],
-            "display-xl-mobile": ["36px", { "lineHeight": "40px", "letterSpacing": "-1px", "fontWeight": "700" }],
-            "display-lg": ["56px", { "lineHeight": "62px", "letterSpacing": "-2px", "fontWeight": "700" }],
-            "code": ["13px", { "lineHeight": "20px", "letterSpacing": "0px", "fontWeight": "400" }],
-            "badge-discount": ["14px", { "lineHeight": "14px", "letterSpacing": "-0.2px", "fontWeight": "700" }]
+          maxWidth: {
+            "cockpit": "2200px"
+          },
+          boxShadow: {
+            "ch-1": "rgba(0,0,0,0.1) 0px 1px 3px, rgba(0,0,0,0.1) 0px 1px 2px -1px",
+            "ch-2": "rgba(0,0,0,0.1) 0px 10px 15px -3px, rgba(0,0,0,0.1) 0px 4px 6px -4px",
+            "ch-inset": "rgba(0,0,0,0.06) 0px 4px 4px, rgba(0,0,0,0.14) 0px 4px 25px inset"
           }
         }
       }
     };
   </script>
   <style>
-    body {
-      background-color: #0a0a0a;
+    html, body {
+      background-color: #000000;
       color: #ffffff;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
     .material-symbols-outlined {
@@ -157,36 +133,189 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: #0a0a0a; }
-    ::-webkit-scrollbar-thumb { background: #2a2a2a; }
-    ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
-    /* §7 Level 4 / §8: every interactive element shows a visible neon focus state (no glow) */
-    a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 1px solid #faff69; outline-offset: 1px; }
-    input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: #faff69; }
-    /* §8: respect reduced motion */
+    ::-webkit-scrollbar-track { background: #000000; }
+    ::-webkit-scrollbar-thumb { background: #343434; }
+    ::-webkit-scrollbar-thumb:hover { background: #414141; }
+
+    /* Unified link & focus states */
+    a { transition: color 150ms ease; }
+    a:hover { color: #faff69; }
+    a:active { color: #f4f692; }
+    a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 1px solid #faff69; outline-offset: 2px; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: #faff69 !important; }
+
+    /* ClickHouse Surface & Depth Primitives */
+    .ch-card {
+      background-color: #141414;
+      border: 1px solid rgba(65, 65, 65, 0.8);
+      border-radius: 8px;
+      box-shadow: rgba(0,0,0,0.1) 0px 1px 3px, rgba(0,0,0,0.1) 0px 1px 2px -1px;
+    }
+    .ch-card-void {
+      background-color: #000000;
+      border: 1px solid rgba(65, 65, 65, 0.8);
+      border-radius: 8px;
+      box-shadow: rgba(0,0,0,0.1) 0px 1px 3px, rgba(0,0,0,0.1) 0px 1px 2px -1px;
+    }
+    .ch-card-hover {
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+    .ch-card-hover:hover {
+      border-color: #faff69;
+      box-shadow: rgba(0,0,0,0.1) 0px 10px 15px -3px, rgba(0,0,0,0.1) 0px 4px 6px -4px;
+    }
+    .ch-card-neon {
+      border: 1px solid #faff69 !important;
+      box-shadow: rgba(0,0,0,0.06) 0px 4px 4px, rgba(0,0,0,0.14) 0px 4px 25px inset;
+    }
+
+    /* ClickHouse Button System */
+    .ch-btn-neon {
+      background-color: #faff69;
+      color: #151515;
+      border: 1px solid #faff69;
+      border-radius: 4px;
+      padding: 0 16px;
+      font-weight: 700;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .ch-btn-neon:hover:not(:disabled) {
+      background-color: rgb(29, 29, 29);
+      color: #faff69;
+      border-color: #faff69;
+    }
+    .ch-btn-neon:active:not(:disabled) {
+      color: #f4f692;
+      box-shadow: rgba(0,0,0,0.06) 0px 4px 4px, rgba(0,0,0,0.14) 0px 4px 25px inset;
+    }
+    .ch-btn-neon:disabled {
+      background-color: #141414;
+      color: #585858;
+      border-color: #343434;
+      cursor: not-allowed;
+    }
+
+    .ch-btn-green {
+      background-color: #166534;
+      color: #ffffff;
+      border: 1px solid #141414;
+      border-radius: 4px;
+      padding: 12px 16px;
+      font-weight: 600;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .ch-btn-green:hover:not(:disabled) {
+      background-color: #3a3a3a;
+      color: rgba(255, 255, 255, 0.8);
+      border-color: #14572f;
+    }
+    .ch-btn-green:active:not(:disabled) {
+      color: #f4f692;
+      box-shadow: rgba(0,0,0,0.06) 0px 4px 4px, rgba(0,0,0,0.14) 0px 4px 25px inset;
+    }
+    .ch-btn-green:disabled {
+      background-color: #141414;
+      color: #585858;
+      border-color: #343434;
+      cursor: not-allowed;
+    }
+
+    .ch-btn-dark {
+      background-color: #141414;
+      color: #ffffff;
+      border: 1px solid rgba(65, 65, 65, 0.8);
+      border-radius: 4px;
+      padding: 12px 16px;
+      font-weight: 600;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .ch-btn-dark:hover:not(:disabled) {
+      background-color: #3a3a3a;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    .ch-btn-dark:active:not(:disabled) {
+      color: #f4f692;
+      box-shadow: rgba(0,0,0,0.06) 0px 4px 4px, rgba(0,0,0,0.14) 0px 4px 25px inset;
+    }
+    .ch-btn-dark:disabled {
+      background-color: #141414;
+      color: #585858;
+      border-color: #343434;
+      cursor: not-allowed;
+    }
+
+    .ch-btn-ghost {
+      background-color: transparent;
+      color: #ffffff;
+      border: 1px solid #4f5100;
+      border-radius: 4px;
+      padding: 0 32px;
+      font-weight: 600;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .ch-btn-ghost:hover:not(:disabled) {
+      background-color: rgb(29, 29, 29);
+      border-color: #faff69;
+      color: #faff69;
+    }
+    .ch-btn-ghost:active:not(:disabled) {
+      color: #f4f692;
+      box-shadow: rgba(0,0,0,0.06) 0px 4px 4px, rgba(0,0,0,0.14) 0px 4px 25px inset;
+    }
+    .ch-btn-ghost:disabled {
+      color: #585858;
+      border-color: #343434;
+      cursor: not-allowed;
+    }
+
+    .ch-pill {
+      background-color: transparent;
+      border-radius: 9999px;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .ch-pill:active:not(:disabled) {
+      color: #f4f692;
+      box-shadow: rgba(0,0,0,0.06) 0px 4px 4px, rgba(0,0,0,0.14) 0px 4px 25px inset;
+    }
+
+    /* Typography helpers */
+    .ch-overline {
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.43;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    .ch-feature-heading {
+      font-family: 'Basier', Arial, Helvetica, sans-serif;
+      font-weight: 600;
+      line-height: 1.30;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
       .group:hover img { transform: none !important; }
     }
   </style>
 </head>
-<body class="bg-surface-canvas text-ink antialiased min-h-screen flex flex-col font-body-sm text-body-sm selection:bg-accent-discount selection:text-surface-canvas">
+<body class="bg-pure-black text-pure-white antialiased min-h-screen flex flex-col font-body-md text-body-md selection:bg-neon-volt selection:text-pure-black">
 
   <!-- ========================================================= -->
   <!-- TOP NAVIGATION BAR (VAULT SHARED COMPONENT ANCHOR)        -->
   <!-- ========================================================= -->
-  <header class="w-full bg-surface-canvas border-b border-hairline sticky top-0 z-50">
-    <div class="flex flex-wrap sm:flex-nowrap justify-between items-center w-full px-4 sm:px-6 max-w-7xl mx-auto min-h-14 py-2 sm:py-0 gap-x-3 gap-y-2">
+  <header class="w-full bg-pure-black border-b border-deep-charcoal sticky top-0 z-50">
+    <div class="flex flex-wrap sm:flex-nowrap justify-between items-center w-full px-4 sm:px-8 max-w-cockpit mx-auto min-h-16 py-2.5 sm:py-0 gap-x-4 gap-y-2">
       <!-- Left: Brand & Global Tabs -->
-      <div class="flex items-center space-x-4 sm:space-x-6 lg:space-x-8 shrink-0">
-        <a class="font-display-sm text-display-sm tracking-tighter text-ink uppercase font-bold flex items-center gap-2 cursor-pointer" href="#store" onclick="VaultApp.switchView('store'); return false;">
-          <span class="w-2.5 h-2.5 bg-accent-discount inline-block"></span>
+      <div class="flex items-center space-x-5 sm:space-x-8 shrink-0">
+        <a class="font-inter font-black text-[24px] leading-none tracking-tight text-pure-white hover:text-neon-volt active:text-pale-yellow uppercase flex items-center gap-2.5 cursor-pointer transition-colors" href="#store" onclick="VaultApp.switchView('store'); return false;">
+          <span class="w-3 h-3 bg-neon-volt inline-block rounded-sm"></span>
           <span>VAULT</span>
         </a>
-        <nav class="flex items-center space-x-4 sm:space-x-6">
+        <nav class="flex items-center space-x-5 sm:space-x-7">
           <a class="nav-tab text-accent-discount border-b-2 border-accent-discount pb-1 font-button text-button transition-colors duration-150" data-view="store" href="#store">Store</a>
-          <a class="nav-tab text-ink-muted hover:text-ink pb-1 font-button text-button transition-colors duration-150" data-view="library" href="#library">Library</a>
-          <a class="nav-tab text-ink-muted hover:text-ink pb-1 font-button text-button transition-colors duration-150" data-view="publisher" href="#publisher">Publisher</a>
+          <a class="nav-tab text-pure-white hover:text-neon-volt active:text-pale-yellow pb-1 font-button text-button transition-colors duration-150" data-view="library" href="#library">Library</a>
+          <a class="nav-tab text-pure-white hover:text-neon-volt active:text-pale-yellow pb-1 font-button text-button transition-colors duration-150" data-view="publisher" href="#publisher">Publisher</a>
         </nav>
       </div>
 
@@ -194,35 +323,35 @@
       <div class="flex items-center space-x-2.5 sm:space-x-3 ml-auto">
         <!-- Search Input -->
         <div class="relative hidden lg:flex items-center">
-          <input aria-label="Search catalog" class="h-9 w-44 xl:w-64 bg-surface-card border border-hairline rounded-lg px-3 pl-8 pr-10 text-ink placeholder-ink-subtle font-body-sm text-body-sm focus:outline-none focus:border-accent-discount focus:ring-0 transition-colors" id="nav-search-input" placeholder="Search catalog, genre..." type="text" />
-          <span class="material-symbols-outlined absolute left-2.5 text-ink-muted text-[16px]">search</span>
-          <button class="absolute right-2 px-1.5 py-0.5 bg-surface-elevated border border-hairline rounded text-[10px] text-ink-muted uppercase tracking-wider font-code hover:text-ink" id="nav-search-kbd" title="Focus Search" type="button">⌘K</button>
+          <input aria-label="Search catalog" class="h-10 w-48 xl:w-64 bg-near-black border border-hairline rounded px-3 pl-9 pr-11 text-pure-white placeholder-silver font-body-sm text-body-sm focus:outline-none focus:border-neon-volt focus:ring-0 transition-colors" id="nav-search-input" placeholder="Search catalog, genre..." type="text" />
+          <span class="material-symbols-outlined absolute left-2.5 text-silver text-[16px]">search</span>
+          <button class="absolute right-2 px-1.5 py-0.5 bg-pure-black border border-deep-charcoal rounded text-[11.2px] text-silver uppercase tracking-wider font-code hover:text-neon-volt active:text-pale-yellow" id="nav-search-kbd" title="Focus Search" type="button">⌘K</button>
         </div>
 
         <!-- Wallet Balance + Top Up Trigger -->
-        <div class="flex items-center h-9 bg-surface-card border border-hairline rounded-lg overflow-hidden">
-          <div class="flex items-center gap-1.5 px-2.5 text-accent-discount font-code text-code font-bold whitespace-nowrap" title="Simulated Bank Wallet Balance">
+        <div class="flex items-center h-10 bg-near-black border border-hairline rounded overflow-hidden">
+          <div class="flex items-center gap-1.5 px-3 text-neon-volt font-code text-body-sm font-semibold whitespace-nowrap" title="Simulated Bank Wallet Balance">
             <span class="material-symbols-outlined text-[16px]">account_balance_wallet</span>
             <span id="nav-wallet-balance">$0.00</span>
           </div>
-          <button class="hidden sm:flex h-full px-2.5 bg-accent-discount hover:bg-primary-active active:translate-y-px disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-[12px] font-bold whitespace-nowrap transition-colors items-center" data-mutation id="nav-topup-btn" type="button">+ Top Up</button>
+          <button class="hidden sm:flex h-full px-3 bg-forest-green hover:bg-hover-gray hover:text-white/80 active:text-pale-yellow active:shadow-ch-inset disabled:bg-near-black disabled:text-ink-subtle disabled:cursor-not-allowed text-pure-white font-button text-body-sm font-semibold whitespace-nowrap transition-colors items-center border-l border-deep-charcoal" data-mutation id="nav-topup-btn" type="button">+ Top Up</button>
         </div>
 
         <!-- Cart Button -->
-        <button aria-label="Open cart" class="flex items-center space-x-2 h-9 px-3 bg-surface-card border border-hairline rounded-lg hover:border-hairline-strong transition-all duration-75 active:translate-y-px" id="nav-cart-btn" type="button">
-          <span class="material-symbols-outlined text-[18px] text-accent-discount">shopping_bag</span>
-          <span class="font-button text-button text-ink whitespace-nowrap"><span class="hidden sm:inline">Cart </span>(<span id="nav-cart-count">0</span>)</span>
+        <button aria-label="Open cart" class="ch-btn-dark flex items-center space-x-2 h-10 !py-0 !px-3" id="nav-cart-btn" type="button">
+          <span class="material-symbols-outlined text-[18px] text-neon-volt">shopping_bag</span>
+          <span class="font-button text-body-sm text-pure-white whitespace-nowrap"><span class="hidden sm:inline">Cart </span>(<span id="nav-cart-count">0</span>)</span>
         </button>
 
         <!-- User Switcher (User 1 / User 2) -->
-        <div class="relative flex items-center gap-2 pl-2 border-l border-hairline">
-          <select aria-label="Active Account Switcher" class="h-9 bg-surface-card border border-hairline rounded-lg px-2.5 pr-7 text-ink font-code text-[12px] focus:outline-none focus:border-accent-discount cursor-pointer" id="user-switcher">
+        <div class="relative flex items-center gap-2 pl-2.5 border-l border-deep-charcoal">
+          <select aria-label="Active Account Switcher" class="h-10 bg-near-black border border-hairline rounded px-2.5 pr-7 text-pure-white font-code text-body-sm focus:outline-none focus:border-neon-volt cursor-pointer" id="user-switcher">
             <option value="1">1: gamer_john</option>
             <option value="2">2: gamer_mary</option>
           </select>
-          <div class="relative hidden sm:flex items-center justify-center w-8 h-8 rounded-lg bg-surface-card border border-hairline">
-            <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-ink-muted">account_circle</span>
-            <span aria-label="Online" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-accent-positive border-2 border-surface-canvas rounded-full" title="Online"></span>
+          <div class="relative hidden sm:flex items-center justify-center w-9 h-9 rounded bg-near-black border border-hairline">
+            <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-silver">account_circle</span>
+            <span aria-label="Online" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-neon-volt border-2 border-pure-black rounded-full" title="Online"></span>
           </div>
         </div>
       </div>
@@ -232,57 +361,57 @@
   <!-- ========================================================= -->
   <!-- VIEW 1: STORE FEATURED CATALOG                            -->
   <!-- ========================================================= -->
-  <div class="flex-1 flex flex-col" id="view-store">
+  <div class="flex-1 flex flex-col bg-pure-black" id="view-store">
     <!-- Sub-navigation Category Header -->
-    <section class="w-full bg-surface border-b border-hairline">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between overflow-x-auto no-scrollbar">
+    <section class="w-full bg-pure-black border-b border-deep-charcoal">
+      <div class="max-w-cockpit mx-auto px-4 sm:px-8 h-12 flex items-center justify-between overflow-x-auto no-scrollbar">
         <div class="flex items-center space-x-6 shrink-0">
-          <button class="sub-filter-btn font-button text-button text-accent-discount flex items-center gap-1.5" data-mode="all" type="button">
+          <button class="sub-filter-btn ch-overline text-accent-discount flex items-center gap-1.5 transition-colors hover:text-neon-volt active:text-pale-yellow" data-mode="all" type="button">
             <span class="material-symbols-outlined text-[16px]">local_fire_department</span>
             All Releases
           </button>
-          <button class="sub-filter-btn font-button text-button text-ink-muted hover:text-ink transition-colors flex items-center gap-1.5" data-mode="under1000" type="button">
+          <button class="sub-filter-btn ch-overline text-ink-muted hover:text-neon-volt active:text-pale-yellow transition-colors flex items-center gap-1.5" data-mode="under1000" type="button">
             <span class="w-1.5 h-1.5 bg-current rounded-full"></span>
             Under $1,000
           </button>
-          <button class="font-button text-button text-ink-muted hover:text-ink transition-colors" onclick="VaultApp.switchView('publisher')" type="button">+ Publish Title</button>
+          <button class="ch-overline text-silver hover:text-neon-volt active:text-pale-yellow transition-colors" onclick="VaultApp.switchView('publisher')" type="button">+ Publish Title</button>
         </div>
-        <div class="hidden lg:flex items-center space-x-4 shrink-0 font-code text-code text-ink-muted">
-          <span class="flex items-center gap-1.5 text-accent-positive" data-api-status>
-            <span class="w-2 h-2 bg-accent-positive rounded-full animate-pulse"></span>
+        <div class="hidden lg:flex items-center space-x-4 shrink-0 font-code text-body-sm text-silver">
+          <span class="flex items-center gap-2 text-neon-volt" data-api-status>
+            <span class="w-2 h-2 bg-neon-volt rounded-full animate-pulse"></span>
             API: CONNECTING...
           </span>
-          <span class="text-hairline">|</span>
-          <span class="text-ink-muted">NODE: /gamestore/v1</span>
+          <span class="text-deep-charcoal">|</span>
+          <span class="text-silver">NODE: /gamestore/v1</span>
         </div>
       </div>
     </section>
 
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+    <main class="flex-1 w-full max-w-cockpit mx-auto px-4 sm:px-8 py-12 space-y-12">
       <!-- Genre Filter Pills & Search/Sort Row -->
-      <section aria-label="Genre Filters" class="flex flex-col md:flex-row md:items-center justify-between border-b border-hairline pb-4 gap-4">
+      <section aria-label="Genre Filters" class="flex flex-col md:flex-row md:items-center justify-between border-b border-deep-charcoal pb-6 gap-4">
         <div class="flex items-center space-x-2 overflow-x-auto no-scrollbar shrink-0" id="filter-container">
-          <button class="filter-btn bg-surface-elevated border border-accent-discount text-accent-discount rounded-lg px-3 py-1.5 font-button text-button flex items-center gap-1.5 transition-colors shrink-0" data-category="" type="button">
+          <button class="filter-btn ch-pill bg-surface-elevated border border-accent-discount text-accent-discount rounded-full px-4 py-1.5 font-button text-body-sm flex items-center gap-1.5 transition-colors shrink-0" data-category="" type="button">
             <span class="material-symbols-outlined text-sm">tune</span>
             All Categories
           </button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="RPG" type="button">RPG</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Action" type="button">Action</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Horror" type="button">Horror</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Sci-Fi" type="button">Sci-Fi</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Strategy" type="button">Strategy</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Sports" type="button">Sports</button>
-          <button class="filter-btn bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-lg px-3 py-1.5 font-button text-button transition-colors shrink-0" data-category="Indie" type="button">Indie</button>
+          <button class="filter-btn ch-pill bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-full px-4 py-1.5 font-button text-body-sm transition-colors shrink-0" data-category="RPG" type="button">RPG</button>
+          <button class="filter-btn ch-pill bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-full px-4 py-1.5 font-button text-body-sm transition-colors shrink-0" data-category="Action" type="button">Action</button>
+          <button class="filter-btn ch-pill bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-full px-4 py-1.5 font-button text-body-sm transition-colors shrink-0" data-category="Horror" type="button">Horror</button>
+          <button class="filter-btn ch-pill bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-full px-4 py-1.5 font-button text-body-sm transition-colors shrink-0" data-category="Sci-Fi" type="button">Sci-Fi</button>
+          <button class="filter-btn ch-pill bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-full px-4 py-1.5 font-button text-body-sm transition-colors shrink-0" data-category="Strategy" type="button">Strategy</button>
+          <button class="filter-btn ch-pill bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-full px-4 py-1.5 font-button text-body-sm transition-colors shrink-0" data-category="Sports" type="button">Sports</button>
+          <button class="filter-btn ch-pill bg-surface-card border border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink rounded-full px-4 py-1.5 font-button text-body-sm transition-colors shrink-0" data-category="Indie" type="button">Indie</button>
         </div>
 
         <div class="flex items-center space-x-3 shrink-0">
-          <div class="relative flex items-center flex-1 sm:w-52">
-            <input aria-label="Filter games by title" class="h-10 w-full bg-surface-card border border-hairline rounded-lg px-2.5 pl-8 text-ink placeholder-ink-subtle font-body-sm text-body-sm focus:outline-none focus:border-accent-discount" id="game-search-input" placeholder="Filter by title..." type="text" />
-            <span class="material-symbols-outlined absolute left-2 text-ink-muted text-[16px]">search</span>
+          <div class="relative flex items-center flex-1 sm:w-56">
+            <input aria-label="Filter games by title" class="h-10 w-full bg-near-black border border-hairline rounded px-3 pl-9 text-pure-white placeholder-silver font-body-sm text-body-sm focus:outline-none focus:border-neon-volt" id="game-search-input" placeholder="Filter by title..." type="text" />
+            <span class="material-symbols-outlined absolute left-2.5 text-silver text-[16px]">search</span>
           </div>
-          <div class="flex items-center space-x-1.5 font-code text-code text-ink-muted">
-            <span class="hidden sm:inline">SORT:</span>
-            <select aria-label="Sort catalog" class="h-10 bg-surface-card border border-hairline rounded-lg px-2 pr-8 text-ink font-code text-[12px] focus:outline-none focus:border-accent-discount cursor-pointer" id="store-sort-select">
+          <div class="flex items-center space-x-2 font-code text-body-sm text-silver">
+            <span class="hidden sm:inline ch-overline !text-small">SORT:</span>
+            <select aria-label="Sort catalog" class="h-10 bg-near-black border border-hairline rounded px-3 pr-8 text-pure-white font-code text-body-sm focus:outline-none focus:border-neon-volt cursor-pointer" id="store-sort-select">
               <option value="featured">Featured</option>
               <option value="price-asc">Price ↑</option>
               <option value="price-desc">Price ↓</option>
@@ -293,47 +422,47 @@
       </section>
 
       <!-- HERO SECTION: FEATURED & RECOMMENDED CAROUSEL SHOWCASE -->
-      <section class="space-y-3">
+      <section class="space-y-4">
         <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="w-1.5 h-4 bg-hairline-strong"></span>
-            <h2 class="font-title-md text-title-md uppercase text-ink">FEATURED &amp; RECOMMENDED</h2>
+          <div class="flex items-center gap-3">
+            <span class="w-1.5 h-6 bg-neon-volt"></span>
+            <h2 class="ch-feature-heading text-[24px] sm:text-feature-heading uppercase text-pure-white">FEATURED &amp; RECOMMENDED</h2>
           </div>
-          <div class="flex items-center space-x-1.5">
-            <button aria-label="Previous Showcase" class="w-8 h-8 flex items-center justify-center bg-surface-card border border-hairline rounded hover:border-hairline-strong text-ink-muted hover:text-ink transition-colors" id="hero-prev-btn" type="button">
+          <div class="flex items-center space-x-2">
+            <button aria-label="Previous Showcase" class="ch-btn-dark w-9 h-9 !p-0 flex items-center justify-center" id="hero-prev-btn" type="button">
               <span class="material-symbols-outlined text-[18px]">chevron_left</span>
             </button>
-            <div class="flex space-x-1 px-2" id="hero-dots"></div>
-            <button aria-label="Next Showcase" class="w-8 h-8 flex items-center justify-center bg-surface-card border border-hairline rounded hover:border-hairline-strong text-ink-muted hover:text-ink transition-colors" id="hero-next-btn" type="button">
+            <div class="flex items-center space-x-1.5 px-2" id="hero-dots"></div>
+            <button aria-label="Next Showcase" class="ch-btn-dark w-9 h-9 !p-0 flex items-center justify-center" id="hero-next-btn" type="button">
               <span class="material-symbols-outlined text-[18px]">chevron_right</span>
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 bg-surface-card border border-hairline rounded-lg overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 ch-card overflow-hidden">
           <!-- Left 8 Cols: Large Spotlight Banner -->
-          <div class="lg:col-span-8 relative flex flex-col justify-end min-h-[360px] lg:min-h-[430px] p-6 lg:p-8 bg-surface group">
-            <img alt="Spotlight Artwork" class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:scale-[1.01] transition-transform duration-300" id="hero-spotlight-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAH2Vjgozvn9shbirPxFoceup_40y32azgzZTl_zkFkQQmsfLr7AOMwIKXtxjC2wDKn8MRSzNwbfmAhnccBnzQCFu21CYgKwitCPUkOczErWsEHVfKYxi1GcESvVGwlGLL3IluvIXjD68fKVJlTJMRUEYXbYMke_II3fAQRLMG5x1X1yxjqKA6TBgv6l99AgHVILSBFgThdPdkunzwixHyNc3vw-iOm_qQF7s_18lJI" />
-            <div class="absolute inset-0 bg-gradient-to-r from-surface-canvas via-surface-canvas/75 to-transparent"></div>
-            <div class="relative z-10 space-y-4 max-w-2xl">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-1.5 py-0.5 border border-hairline-strong text-ink-strong font-caption-uppercase text-caption-uppercase rounded">FEATURED</span>
-                <span class="px-1.5 py-0.5 border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase rounded" id="hero-spotlight-genre">RPG</span>
+          <div class="lg:col-span-8 relative flex flex-col justify-end min-h-[420px] lg:min-h-[500px] p-6 sm:p-8 lg:p-10 bg-pure-black group">
+            <img alt="Spotlight Artwork" class="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:scale-[1.01] transition-transform duration-300" id="hero-spotlight-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAH2Vjgozvn9shbirPxFoceup_40y32azgzZTl_zkFkQQmsfLr7AOMwIKXtxjC2wDKn8MRSzNwbfmAhnccBnzQCFu21CYgKwitCPUkOczErWsEHVfKYxi1GcESvVGwlGLL3IluvIXjD68fKVJlTJMRUEYXbYMke_II3fAQRLMG5x1X1yxjqKA6TBgv6l99AgHVILSBFgThdPdkunzwixHyNc3vw-iOm_qQF7s_18lJI" />
+            <div class="absolute inset-0 bg-pure-black/60"></div>
+            <div class="relative z-10 space-y-5 max-w-4xl">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="px-2.5 py-0.5 border border-neon-volt bg-pure-black text-neon-volt ch-overline !text-small rounded">FEATURED</span>
+                <span class="px-2.5 py-0.5 border border-hairline bg-pure-black text-silver ch-overline !text-small rounded" id="hero-spotlight-genre">RPG</span>
               </div>
               <div>
-                <h3 class="font-display-xl-mobile text-display-xl-mobile lg:font-display-xl lg:text-display-xl text-ink break-words" id="hero-spotlight-title">Cyberpunk 2077</h3>
-                <p class="font-body-sm text-body-sm text-ink-body mt-1 line-clamp-2" id="hero-spotlight-desc">
+                <h3 class="font-inter font-black text-[36px] sm:text-[48px] lg:text-[72px] xl:text-[96px] leading-[1.00] text-pure-white break-words" id="hero-spotlight-title">Cyberpunk 2077</h3>
+                <p class="font-body-lg text-body-lg text-silver mt-3 line-clamp-2 max-w-2xl" id="hero-spotlight-desc">
                   Direct digital entitlement from VAULT Distribution Engine. Instant wallet settlement and full refund protection.
                 </p>
               </div>
-              <div class="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-hairline">
+              <div class="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-deep-charcoal">
                 <div class="flex items-center space-x-3">
-                  <span class="font-code text-code text-ink-muted" id="hero-spotlight-sku">SKU #1</span>
-                  <button class="h-9 px-3 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded-lg transition-colors active:translate-y-px" id="hero-spotlight-detail-btn" type="button">View Details</button>
+                  <span class="font-code text-code text-silver" id="hero-spotlight-sku">SKU #1</span>
+                  <button class="ch-btn-ghost h-11 text-button flex items-center" id="hero-spotlight-detail-btn" type="button">View Details</button>
                 </div>
-                <div class="flex items-center bg-surface-elevated border border-hairline rounded p-1 space-x-2">
-                  <span class="font-code text-title-sm text-ink font-bold px-2" id="hero-spotlight-price">$1,200.00</span>
-                  <button data-mutation class="h-9 px-4 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-button font-bold rounded-lg flex items-center gap-1.5 transition-all active:translate-y-px" id="hero-spotlight-buy-btn" type="button">
+                <div class="flex items-center bg-near-black border border-hairline rounded p-1.5 space-x-3">
+                  <span class="font-code text-title-lg text-pure-white font-bold px-2.5" id="hero-spotlight-price">$1,200.00</span>
+                  <button data-mutation class="ch-btn-neon h-11 font-button text-button flex items-center gap-2" id="hero-spotlight-buy-btn" type="button">
                     <span class="material-symbols-outlined text-[18px]">shopping_cart</span>
                     <span>Buy Now</span>
                   </button>
@@ -343,17 +472,17 @@
           </div>
 
           <!-- Right 4 Cols: Explore Cycle List -->
-          <div class="lg:col-span-4 bg-surface border-t lg:border-t-0 lg:border-l border-hairline flex flex-col justify-between p-4 space-y-3">
+          <div class="lg:col-span-4 bg-pure-black border-t lg:border-t-0 lg:border-l border-hairline flex flex-col justify-between p-5 space-y-4">
             <div>
-              <div class="font-caption-uppercase text-caption-uppercase text-ink-muted mb-2 tracking-wider flex items-center justify-between">
+              <div class="ch-overline text-silver mb-3 flex items-center justify-between">
                 <span id="hero-cycle-count">EXPLORE CYCLE</span>
-                <span class="text-ink-muted font-code">LIVE DB</span>
+                <span class="text-neon-volt font-code text-small">LIVE DB</span>
               </div>
-              <div class="relative space-y-2 max-h-[292px] overflow-y-auto pr-1" id="hero-cycle-list"></div>
+              <div class="relative space-y-2.5 max-h-[340px] overflow-y-auto pr-1" id="hero-cycle-list"></div>
             </div>
-            <div class="pt-3 border-t border-hairline flex items-center justify-between text-ink-muted font-caption text-caption">
-              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">auto_awesome</span> Select to preview</span>
-              <a class="text-ink-muted hover:text-ink transition-colors font-code" href="#library" onclick="VaultApp.switchView('library'); return false;">MY LIBRARY →</a>
+            <div class="pt-3 border-t border-deep-charcoal flex items-center justify-between text-silver font-caption text-caption">
+              <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-sm text-neon-volt">auto_awesome</span> Select to preview</span>
+              <a class="text-pure-white hover:text-neon-volt active:text-pale-yellow transition-colors font-code text-body-sm" href="#library" onclick="VaultApp.switchView('library'); return false;">MY LIBRARY →</a>
             </div>
           </div>
         </div>
@@ -362,85 +491,85 @@
       <!-- MAIN DUAL-COLUMN LAYOUT: CATALOG + DISCOVERY SIDEBAR -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <!-- Left 8 Cols: Catalog Grid + Momentum List -->
-        <section class="lg:col-span-8 space-y-6">
-          <div class="flex items-center justify-between border-b border-hairline pb-2">
-            <div class="flex items-center gap-2">
-              <span class="w-1.5 h-4 bg-hairline-strong"></span>
-              <h3 class="font-title-md text-title-md uppercase text-ink">FEATURED CATALOG OFFERS</h3>
-              <span class="ml-2 font-code text-code text-ink-muted bg-surface-card border border-hairline px-2 py-0.5 rounded" id="store-games-count">0 TITLES</span>
+        <section class="lg:col-span-8 space-y-8">
+          <div class="flex items-center justify-between border-b border-deep-charcoal pb-3">
+            <div class="flex items-center gap-3">
+              <span class="w-1.5 h-6 bg-neon-volt"></span>
+              <h3 class="ch-feature-heading text-[24px] sm:text-feature-heading uppercase text-pure-white">FEATURED CATALOG OFFERS</h3>
+              <span class="ml-1 font-code text-body-sm text-neon-volt bg-near-black border border-hairline px-2.5 py-0.5 rounded" id="store-games-count">0 TITLES</span>
             </div>
-            <button class="px-2.5 py-1.5 text-ink-muted hover:text-ink font-button text-button transition-colors" onclick="VaultApp.clearStoreFilters()" type="button">Clear filters</button>
+            <button class="px-3 py-1.5 text-silver hover:text-neon-volt active:text-pale-yellow font-button text-body-sm transition-colors" onclick="VaultApp.clearStoreFilters()" type="button">Clear filters</button>
           </div>
 
           <!-- 4-Column Game Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="games-grid"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" id="games-grid"></div>
 
           <!-- Compact Catalog Strip -->
-          <div class="space-y-3 pt-4">
+          <div class="space-y-4 pt-6">
             <div class="flex items-center justify-between">
-              <h4 class="font-title-sm text-title-sm text-ink uppercase flex items-center gap-2">
-                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-base">trending_up</span>
+              <h4 class="font-basier font-semibold text-title-sm text-pure-white uppercase flex items-center gap-2">
+                <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-base">trending_up</span>
                 RAPID GLANCE // FULL CATALOG STREAM
               </h4>
-              <span class="font-code text-code text-ink-muted">Click row to inspect</span>
+              <span class="font-code text-body-sm text-silver">Click row to inspect</span>
             </div>
-            <div class="border border-hairline rounded-lg overflow-hidden divide-y divide-hairline bg-surface-canvas" id="momentum-list"></div>
+            <div class="ch-card-void overflow-hidden divide-y divide-deep-charcoal" id="momentum-list"></div>
           </div>
         </section>
 
         <!-- Right 4 Cols: Discovery & Account Sidebar -->
         <aside class="lg:col-span-4 space-y-6">
           <!-- Browsing Deals -->
-          <div class="bg-surface-card border border-hairline rounded-lg p-5 space-y-4">
-            <div class="flex items-center justify-between border-b border-hairline pb-3">
-              <h4 class="font-title-sm text-title-sm text-ink uppercase flex items-center gap-1.5">
-                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-lg">percent</span>
+          <div class="ch-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-deep-charcoal pb-3">
+              <h4 class="font-basier font-semibold text-title-sm text-pure-white uppercase flex items-center gap-1.5">
+                <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-lg">percent</span>
                 SPOTLIGHT VALUE
               </h4>
-              <span class="font-code text-code text-ink-muted">DIRECT SKU</span>
+              <span class="ch-overline !text-small text-silver">DIRECT SKU</span>
             </div>
-            <div class="p-3 bg-surface-elevated border border-hairline rounded space-y-2" id="sidebar-deal-card"></div>
+            <div class="p-4 bg-pure-black border border-hairline rounded-lg space-y-3" id="sidebar-deal-card"></div>
             <div class="space-y-1.5 font-body-sm text-body-sm">
-              <button class="sidebar-quick-filter w-full flex items-center justify-between p-2 rounded hover:bg-surface-elevated text-ink-muted hover:text-ink transition-colors group" data-genre="RPG" type="button">
-                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-hairline-strong rounded-full"></span>Role-Playing (RPG)</span>
-                <span class="font-code text-code text-ink-muted group-hover:text-accent-discount">Filter →</span>
+              <button class="sidebar-quick-filter w-full flex items-center justify-between p-2.5 rounded hover:bg-hover-gray text-silver hover:text-pure-white active:text-pale-yellow transition-colors group" data-genre="RPG" type="button">
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-charcoal-solid rounded-full"></span>Role-Playing (RPG)</span>
+                <span class="font-code text-body-sm text-silver group-hover:text-neon-volt">Filter →</span>
               </button>
-              <button class="sidebar-quick-filter w-full flex items-center justify-between p-2 rounded hover:bg-surface-elevated text-ink-muted hover:text-ink transition-colors group" data-genre="Action" type="button">
-                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-hairline-strong rounded-full"></span>High-Speed Action</span>
-                <span class="font-code text-code text-ink-muted group-hover:text-accent-discount">Filter →</span>
+              <button class="sidebar-quick-filter w-full flex items-center justify-between p-2.5 rounded hover:bg-hover-gray text-silver hover:text-pure-white active:text-pale-yellow transition-colors group" data-genre="Action" type="button">
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-charcoal-solid rounded-full"></span>High-Speed Action</span>
+                <span class="font-code text-body-sm text-silver group-hover:text-neon-volt">Filter →</span>
               </button>
-              <button class="sidebar-quick-filter w-full flex items-center justify-between p-2 rounded hover:bg-surface-elevated text-ink-muted hover:text-ink transition-colors group" data-genre="Horror" type="button">
-                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-hairline-strong rounded-full"></span>Survival Horror</span>
-                <span class="font-code text-code text-ink-muted group-hover:text-accent-discount">Filter →</span>
+              <button class="sidebar-quick-filter w-full flex items-center justify-between p-2.5 rounded hover:bg-hover-gray text-silver hover:text-pure-white active:text-pale-yellow transition-colors group" data-genre="Horror" type="button">
+                <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-charcoal-solid rounded-full"></span>Survival Horror</span>
+                <span class="font-code text-body-sm text-silver group-hover:text-neon-volt">Filter →</span>
               </button>
             </div>
           </div>
 
           <!-- Recommended By Tags -->
-          <div class="bg-surface-card border border-hairline rounded-lg p-5 space-y-4">
-            <div class="flex items-center justify-between border-b border-hairline pb-3">
-              <h4 class="font-title-sm text-title-sm text-ink uppercase flex items-center gap-1.5">
-                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-lg">label</span>
+          <div class="ch-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-deep-charcoal pb-3">
+              <h4 class="font-basier font-semibold text-title-sm text-pure-white uppercase flex items-center gap-1.5">
+                <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-lg">label</span>
                 FILTER BY GENRE TAGS
               </h4>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button class="tag-filter-btn px-2.5 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="RPG" type="button">#RPG</button>
-              <button class="tag-filter-btn px-2.5 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="Action" type="button">#Action</button>
-              <button class="tag-filter-btn px-2.5 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="Horror" type="button">#Horror</button>
-              <button class="tag-filter-btn px-2.5 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="Sci-Fi" type="button">#Sci-Fi</button>
-              <button class="tag-filter-btn px-2.5 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-ink font-code text-xs rounded" data-genre="Strategy" type="button">#Strategy</button>
+              <button class="tag-filter-btn ch-pill px-3 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-neon-volt hover:border-neon-volt font-code text-small rounded-full" data-genre="RPG" type="button">#RPG</button>
+              <button class="tag-filter-btn ch-pill px-3 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-neon-volt hover:border-neon-volt font-code text-small rounded-full" data-genre="Action" type="button">#Action</button>
+              <button class="tag-filter-btn ch-pill px-3 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-neon-volt hover:border-neon-volt font-code text-small rounded-full" data-genre="Horror" type="button">#Horror</button>
+              <button class="tag-filter-btn ch-pill px-3 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-neon-volt hover:border-neon-volt font-code text-small rounded-full" data-genre="Sci-Fi" type="button">#Sci-Fi</button>
+              <button class="tag-filter-btn ch-pill px-3 py-1 bg-surface-card border border-hairline text-ink-muted hover:text-neon-volt hover:border-neon-volt font-code text-small rounded-full" data-genre="Strategy" type="button">#Strategy</button>
             </div>
           </div>
 
           <!-- Recent Transactions -->
-          <div class="bg-surface-card border border-hairline rounded-lg p-5 space-y-4">
-            <div class="flex items-center justify-between border-b border-hairline pb-3">
-              <h4 class="font-title-sm text-title-sm text-ink uppercase flex items-center gap-1.5">
-                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-lg">receipt_long</span>
+          <div class="ch-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-deep-charcoal pb-3">
+              <h4 class="font-basier font-semibold text-title-sm text-pure-white uppercase flex items-center gap-1.5">
+                <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-lg">receipt_long</span>
                 RECENT ORDERS
               </h4>
-              <button class="font-code text-code text-ink-muted hover:text-ink transition-colors" onclick="VaultApp.switchView('library')" type="button">LIBRARY →</button>
+              <button class="font-code text-body-sm text-pure-white hover:text-neon-volt active:text-pale-yellow transition-colors" onclick="VaultApp.switchView('library')" type="button">LIBRARY →</button>
             </div>
             <div class="space-y-3" id="sidebar-recent-orders"></div>
           </div>
@@ -452,120 +581,119 @@
   <!-- ========================================================= -->
   <!-- VIEW 2: GAME DETAIL (SECTOR ZERO LAYOUT)                  -->
   <!-- ========================================================= -->
-  <div class="flex-1 flex flex-col hidden" id="view-detail">
+  <div class="flex-1 flex flex-col hidden bg-pure-black" id="view-detail">
     <!-- Sub-Header Breadcrumb Bar -->
-    <div class="w-full bg-surface-canvas border-b border-hairline">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between">
-        <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-caption text-caption text-ink-muted">
-          <a class="hover:text-ink transition-colors" href="#store" onclick="VaultApp.switchView('store'); return false;">Store</a>
-          <span class="text-ink-muted">/</span>
-          <span class="hover:text-ink transition-colors uppercase" id="detail-bc-genre">RPG</span>
-          <span class="text-ink-muted">/</span>
-          <span class="text-ink font-code text-code" id="detail-bc-title">Game Title</span>
+    <div class="w-full bg-pure-black border-b border-deep-charcoal">
+      <div class="max-w-cockpit mx-auto px-4 sm:px-8 py-3 flex items-center justify-between">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-caption text-caption text-silver">
+          <a class="text-pure-white hover:text-neon-volt active:text-pale-yellow transition-colors" href="#store" onclick="VaultApp.switchView('store'); return false;">Store</a>
+          <span class="text-silver">/</span>
+          <span class="uppercase text-silver" id="detail-bc-genre">RPG</span>
+          <span class="text-silver">/</span>
+          <span class="text-neon-volt font-code text-body-sm" id="detail-bc-title">Game Title</span>
         </nav>
-        <div class="hidden sm:flex items-center gap-4 text-ink-muted font-caption text-caption">
-          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-accent-positive"></span> CLOUD SYNC ACTIVE</span>
-          <span class="text-hairline">|</span>
-          <span class="font-code text-code" id="detail-bc-sku">SKU #1</span>
+        <div class="hidden sm:flex items-center gap-4 text-silver font-caption text-caption">
+          <span class="flex items-center gap-1.5 text-pure-white"><span class="w-2 h-2 rounded-full bg-neon-volt"></span> CLOUD SYNC ACTIVE</span>
+          <span class="text-deep-charcoal">|</span>
+          <span class="font-code text-body-sm text-silver" id="detail-bc-sku">SKU #1</span>
         </div>
       </div>
     </div>
 
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-8 space-y-10">
-      <!-- Title block (display-lg per §3.2) -->
-      <div class="space-y-1">
-        <div class="font-caption-uppercase text-caption-uppercase text-ink-muted" id="detail-overline">RPG • cd_projekt</div>
-        <h1 class="font-display-lg-mobile text-display-lg-mobile lg:font-display-lg lg:text-display-lg text-ink break-words" id="detail-title">Game Title</h1>
+    <main class="flex-1 w-full max-w-cockpit mx-auto px-4 sm:px-8 py-12 space-y-12">
+      <!-- Title block -->
+      <div class="space-y-2">
+        <div class="ch-overline text-silver" id="detail-overline">RPG • cd_projekt</div>
+        <h1 class="font-inter font-bold text-[36px] sm:text-[48px] lg:text-[72px] leading-[1.00] text-pure-white break-words" id="detail-title">Game Title</h1>
       </div>
 
       <!-- Top Section: Media Theater + Summary Cockpit -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-8 flex flex-col gap-3">
-          <div class="relative w-full aspect-video bg-surface-card border border-hairline rounded-lg overflow-hidden group">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <div class="relative w-full aspect-video ch-card overflow-hidden bg-pure-black group">
             <img alt="Main Game Preview" class="w-full h-full object-cover transition-opacity duration-200" id="detail-main-img" src="" />
             <div class="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
-              <span class="px-2 py-0.5 bg-surface-canvas border border-hairline font-code text-code text-[11px] text-ink-muted tracking-wider uppercase">FEED: CAM_01 // 4K 120FPS</span>
-              <span class="px-1.5 py-0.5 bg-surface-canvas border border-hairline text-ink-muted font-code text-code text-[10px]">HDR10+</span>
+              <span class="px-2.5 py-0.5 bg-pure-black border border-hairline font-code text-micro text-silver tracking-wider uppercase rounded">FEED: CAM_01 // 4K 120FPS</span>
+              <span class="px-2 py-0.5 bg-pure-black border border-hairline text-neon-volt font-code text-micro rounded">HDR10+</span>
             </div>
           </div>
-          <div class="grid grid-cols-5 gap-2.5" id="detail-thumb-strip"></div>
+          <div class="grid grid-cols-5 gap-3" id="detail-thumb-strip"></div>
         </div>
 
-        <div class="lg:col-span-4 lg:sticky lg:top-20 bg-surface-card border border-hairline rounded-lg p-5 flex flex-col justify-between space-y-5">
+        <div class="lg:col-span-4 lg:sticky lg:top-20 ch-card p-6 flex flex-col justify-between space-y-5">
           <div>
-            <div class="w-full h-32 bg-surface-elevated border border-hairline rounded overflow-hidden mb-4 relative">
-              <img alt="Capsule Key Art" class="w-full h-full object-cover" id="detail-capsule-img" src="" />
-              <div class="absolute inset-0 bg-gradient-to-t from-surface-card via-transparent to-transparent"></div>
-              <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between">
-                <span class="font-title-md text-title-md text-ink truncate" id="detail-capsule-title">Game Title</span>
-                <span class="font-caption-uppercase text-caption-uppercase text-ink-muted px-1.5 py-0.5 bg-surface-canvas border border-hairline rounded" id="detail-capsule-genre">RPG</span>
+            <div class="w-full h-36 bg-pure-black border border-hairline rounded overflow-hidden mb-5 relative">
+              <img alt="Capsule Key Art" class="w-full h-full object-cover opacity-75" id="detail-capsule-img" src="" />
+              <div class="absolute inset-x-0 bottom-0 p-3 bg-pure-black/85 border-t border-deep-charcoal flex items-center justify-between gap-2">
+                <span class="font-title-sm text-title-sm text-pure-white truncate" id="detail-capsule-title">Game Title</span>
+                <span class="ch-overline !text-small text-neon-volt px-2 py-0.5 bg-near-black border border-border-olive rounded shrink-0" id="detail-capsule-genre">RPG</span>
               </div>
             </div>
-            <p class="text-ink-body font-body-sm text-body-sm leading-relaxed mb-4" id="detail-blurb">
+            <p class="text-silver font-body-md text-body-md leading-relaxed mb-5" id="detail-blurb">
               Digital license added to your Library as soon as the price is deducted from your simulated wallet. Refundable within 14 days of purchase.
             </p>
-            <div class="space-y-2 border-t border-hairline pt-3 font-body-sm text-body-sm">
+            <div class="space-y-2 border-t border-deep-charcoal pt-4 font-body-sm text-body-sm">
               <div class="flex justify-between items-center py-1">
-                <span class="text-ink-muted font-caption text-caption">CATALOG SKU</span>
-                <span class="text-ink font-code text-code" id="detail-meta-sku">#1</span>
+                <span class="ch-overline !text-small text-silver">CATALOG SKU</span>
+                <span class="text-pure-white font-code text-body-sm" id="detail-meta-sku">#1</span>
               </div>
               <div class="flex justify-between items-center py-1">
-                <span class="text-ink-muted font-caption text-caption">GENRE</span>
-                <span class="text-ink font-body-sm text-body-sm uppercase" id="detail-meta-genre">RPG</span>
+                <span class="ch-overline !text-small text-silver">GENRE</span>
+                <span class="text-pure-white font-body-sm text-body-sm uppercase" id="detail-meta-genre">RPG</span>
               </div>
               <div class="flex justify-between items-center py-1">
-                <span class="text-ink-muted font-caption text-caption">PUBLISHER</span>
-                <span class="text-ink font-body-sm text-body-sm" id="detail-meta-publisher">cd_projekt</span>
+                <span class="ch-overline !text-small text-silver">PUBLISHER</span>
+                <span class="text-pure-white font-body-sm text-body-sm" id="detail-meta-publisher">cd_projekt</span>
               </div>
-              <div class="flex justify-between items-center py-2.5 border-t border-hairline bg-surface-elevated/50 px-2 rounded mt-2">
-                <span class="text-ink-muted font-caption text-caption">WALLET STATUS:</span>
-                <span class="font-code text-code font-bold text-accent-discount" id="detail-meta-wallet">$0.00 AVAILABLE</span>
+              <div class="flex justify-between items-center py-3 border border-hairline bg-pure-black px-3 rounded mt-3">
+                <span class="ch-overline !text-small text-silver">WALLET STATUS:</span>
+                <span class="font-code text-body-sm font-bold text-neon-volt" id="detail-meta-wallet">$0.00 AVAILABLE</span>
               </div>
             </div>
           </div>
-          <div class="border-t border-hairline pt-3">
-            <div class="text-ink-muted font-caption text-caption uppercase mb-2">Tags</div>
-            <div class="flex flex-wrap gap-1.5" id="detail-tags-list"></div>
+          <div class="border-t border-deep-charcoal pt-4">
+            <div class="ch-overline !text-small text-silver mb-2.5">Tags</div>
+            <div class="flex flex-wrap gap-2" id="detail-tags-list"></div>
           </div>
         </div>
       </section>
 
       <!-- Purchase Module -->
       <section class="space-y-4">
-        <div class="bg-surface-card border border-hairline rounded-lg p-6">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-hairline">
+        <div class="ch-card p-6 sm:p-8">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-deep-charcoal">
             <div>
-              <h2 class="font-title-lg text-title-lg text-ink" id="detail-buy-heading">Buy Game</h2>
-              <p class="text-ink-muted font-body-sm text-body-sm mt-0.5">Instant digital authorization via Simulated Bank Wallet.</p>
+              <h2 class="font-basier font-semibold text-title-lg text-pure-white" id="detail-buy-heading">Buy Game</h2>
+              <p class="text-silver font-body-sm text-body-sm mt-1">Instant digital authorization via Simulated Bank Wallet.</p>
             </div>
           </div>
 
-          <div class="py-4 border-b border-hairline flex flex-wrap items-center justify-between gap-4">
+          <div class="py-5 border-b border-deep-charcoal flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-              <span class="w-2.5 h-2.5 bg-hairline-strong rounded-full"></span>
-              <span class="font-title-sm text-title-sm text-ink" id="detail-edition-title">Includes: Full Game License + Instant Library Provisioning</span>
+              <span class="w-2.5 h-2.5 bg-neon-volt rounded-full"></span>
+              <span class="font-title-sm text-title-sm text-pure-white" id="detail-edition-title">Includes: Full Game License + Instant Library Provisioning</span>
             </div>
-            <div class="flex items-center gap-3 text-ink-muted font-code text-code text-[12px]">
-              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-accent-positive">done</span> INSTANT DISPATCH</span>
-              <span>•</span>
-              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-accent-positive">done</span> REFUND ELIGIBLE</span>
+            <div class="flex items-center gap-3 text-silver font-code text-small">
+              <span class="flex items-center gap-1.5 text-pure-white"><span class="material-symbols-outlined text-[16px] text-neon-volt">done</span> INSTANT DISPATCH</span>
+              <span class="text-deep-charcoal">•</span>
+              <span class="flex items-center gap-1.5 text-pure-white"><span class="material-symbols-outlined text-[16px] text-neon-volt">done</span> REFUND ELIGIBLE</span>
             </div>
           </div>
 
           <div class="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div class="flex flex-col gap-1">
+            <div class="flex flex-col gap-1.5">
               <div class="flex items-center gap-3">
-                <span class="px-1.5 py-0.5 border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase rounded">DIGITAL</span>
-                <span class="text-ink font-code text-title-lg font-bold" id="detail-final-price">$0.00</span>
+                <span class="px-2 py-0.5 border border-hairline bg-pure-black text-silver ch-overline !text-small rounded">DIGITAL</span>
+                <span class="text-pure-white font-code text-feature-heading font-bold" id="detail-final-price">$0.00</span>
               </div>
-              <span class="font-code text-code text-ink-muted" id="detail-wallet-after">Wallet after purchase: $0.00</span>
+              <span class="font-code text-body-sm text-silver" id="detail-wallet-after">Wallet after purchase: $0.00</span>
             </div>
-            <div class="flex items-center gap-3">
-              <button class="h-10 px-5 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong disabled:opacity-50 disabled:cursor-not-allowed text-ink font-button text-button rounded-lg flex items-center gap-2 active:translate-y-px transition-all" data-mutation id="detail-add-cart-btn" type="button">
+            <div class="flex flex-wrap items-center gap-3">
+              <button class="ch-btn-ghost h-11 font-button text-button flex items-center gap-2" data-mutation id="detail-add-cart-btn" type="button">
                 <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
                 <span>Add to Cart</span>
               </button>
-              <button class="h-10 px-6 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-button rounded-lg font-bold flex items-center gap-2 active:translate-y-px transition-all" data-mutation id="detail-buy-now-btn" type="button">
+              <button class="ch-btn-neon h-11 font-button text-button flex items-center gap-2" data-mutation id="detail-buy-now-btn" type="button">
                 <span class="material-symbols-outlined text-[18px]">bolt</span>
                 <span>Buy Now</span>
               </button>
@@ -575,68 +703,68 @@
       </section>
 
       <!-- System Requirements & Deck Compatibility Matrix -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-8 bg-surface-card border border-hairline rounded-lg p-6 flex flex-col justify-between">
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-8 ch-card p-6 sm:p-8 flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between pb-4 border-b border-hairline">
-              <h3 class="font-title-md text-title-md text-ink flex items-center gap-2">
-                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-[20px]">memory</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-deep-charcoal">
+              <h3 class="font-basier font-semibold text-title-md text-pure-white flex items-center gap-2">
+                <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[20px]">memory</span>
                 SYSTEM REQUIREMENTS // PC HARDSPEC
               </h3>
-              <span class="text-ink-muted font-code text-code text-[11px]">DIRECTX 12 ULTIMATE REQUIRED</span>
+              <span class="text-silver font-code text-small">DIRECTX 12 ULTIMATE REQUIRED</span>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-5">
-              <div class="space-y-3 bg-surface-canvas p-4 border border-hairline rounded">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+              <div class="space-y-3 bg-pure-black p-5 border border-hairline rounded-lg">
                 <div class="flex items-center justify-between">
-                  <span class="font-caption-uppercase text-caption-uppercase text-ink-muted">MINIMUM CONFIGURATION</span>
-                  <span class="font-code text-code text-[11px] text-ink-muted">1080P @ 60FPS</span>
+                  <span class="ch-overline !text-small text-silver">MINIMUM CONFIGURATION</span>
+                  <span class="font-code text-small text-silver">1080P @ 60FPS</span>
                 </div>
-                <ul class="space-y-2 font-code text-code text-[12px] text-ink-body">
-                  <li><span class="text-ink-muted block text-[11px]">OS:</span>Windows 10 / 11 64-bit</li>
-                  <li><span class="text-ink-muted block text-[11px]">PROCESSOR:</span>Intel Core i5-10400 / Ryzen 5 3600</li>
-                  <li><span class="text-ink-muted block text-[11px]">MEMORY:</span>16 GB RAM</li>
-                  <li><span class="text-ink-muted block text-[11px]">GRAPHICS:</span>NVIDIA RTX 2060 / RX 6600</li>
+                <ul class="space-y-2.5 font-code text-body-sm text-silver">
+                  <li><span class="text-silver block text-small">OS:</span>Windows 10 / 11 64-bit</li>
+                  <li><span class="text-silver block text-small">PROCESSOR:</span>Intel Core i5-10400 / Ryzen 5 3600</li>
+                  <li><span class="text-silver block text-small">MEMORY:</span>16 GB RAM</li>
+                  <li><span class="text-silver block text-small">GRAPHICS:</span>NVIDIA RTX 2060 / RX 6600</li>
                 </ul>
               </div>
-              <div class="space-y-3 bg-surface-canvas p-4 border border-hairline-strong rounded relative">
-                <div class="absolute top-2 right-2">
-                  <span class="px-1.5 py-0.5 border border-hairline-strong text-ink-strong font-code text-code text-[10px] font-bold rounded">RECOMMENDED</span>
+              <div class="space-y-3 bg-pure-black p-5 ch-card-neon rounded-lg relative">
+                <div class="absolute top-3 right-3">
+                  <span class="px-2 py-0.5 border border-neon-volt bg-olive-dark text-neon-volt font-code text-micro font-bold rounded">RECOMMENDED</span>
                 </div>
-                <span class="font-caption-uppercase text-caption-uppercase text-ink-strong block">OPTIMAL SPECIFICATION</span>
-                <ul class="space-y-2 font-code text-code text-[12px] text-ink">
-                  <li><span class="text-ink-muted block text-[11px]">OS:</span>Windows 11 64-bit</li>
-                  <li><span class="text-ink-muted block text-[11px]">PROCESSOR:</span>Intel Core i7-13700K / Ryzen 7 7800X3D</li>
-                  <li><span class="text-ink-muted block text-[11px]">MEMORY:</span>32 GB DDR5 RAM</li>
-                  <li><span class="text-ink-muted block text-[11px]">GRAPHICS:</span>RTX 4070 Ti / Radeon RX 7900 XT</li>
+                <span class="ch-overline !text-small text-pure-white block">OPTIMAL SPECIFICATION</span>
+                <ul class="space-y-2.5 font-code text-body-sm text-pure-white">
+                  <li><span class="text-silver block text-small">OS:</span>Windows 11 64-bit</li>
+                  <li><span class="text-silver block text-small">PROCESSOR:</span>Intel Core i7-13700K / Ryzen 7 7800X3D</li>
+                  <li><span class="text-silver block text-small">MEMORY:</span>32 GB DDR5 RAM</li>
+                  <li><span class="text-silver block text-small">GRAPHICS:</span>RTX 4070 Ti / Radeon RX 7900 XT</li>
                 </ul>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-4 bg-surface-card border border-hairline rounded-lg p-6 flex flex-col justify-between">
+        <div class="lg:col-span-4 ch-card p-6 sm:p-8 flex flex-col justify-between">
           <div>
-            <div class="flex items-center gap-3 pb-4 border-b border-hairline">
-              <div class="w-10 h-10 rounded-lg bg-surface-canvas border border-hairline flex items-center justify-center text-ink-muted">
+            <div class="flex items-center gap-3 pb-4 border-b border-deep-charcoal">
+              <div class="w-10 h-10 rounded bg-pure-black border border-hairline flex items-center justify-center text-neon-volt">
                 <span aria-hidden="true" class="material-symbols-outlined text-[24px]">receipt_long</span>
               </div>
               <div>
-                <div class="font-title-sm text-title-sm text-ink">PURCHASE &amp; REFUND POLICY</div>
-                <div class="text-ink-muted font-caption-uppercase text-caption-uppercase">SIMULATED WALLET // 14-DAY REFUND</div>
+                <div class="font-title-sm text-title-sm text-pure-white">PURCHASE &amp; REFUND POLICY</div>
+                <div class="text-silver ch-overline !text-small">SIMULATED WALLET // 14-DAY REFUND</div>
               </div>
             </div>
-            <div class="space-y-3 pt-4">
+            <div class="space-y-4 pt-5">
               <div class="flex items-start gap-2.5">
-                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-[18px] shrink-0 mt-0.5">account_balance_wallet</span>
-                <p class="font-body-sm text-body-sm text-ink-body">The price is deducted from your VAULT wallet immediately. No real bank connection.</p>
+                <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[18px] shrink-0 mt-0.5">account_balance_wallet</span>
+                <p class="font-body-sm text-body-sm text-silver">The price is deducted from your VAULT wallet immediately. No real bank connection.</p>
               </div>
               <div class="flex items-start gap-2.5">
-                <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-[18px] shrink-0 mt-0.5">undo</span>
-                <p class="font-body-sm text-body-sm text-ink-body">Refund within 14 days: the full price returns to your wallet and the game is removed from your Library.</p>
+                <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[18px] shrink-0 mt-0.5">undo</span>
+                <p class="font-body-sm text-body-sm text-silver">Refund within 14 days: the full price returns to your wallet and the game is removed from your Library.</p>
               </div>
             </div>
           </div>
-          <div class="mt-6 pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2 font-code text-code text-[11px] text-ink-muted">
+          <div class="mt-6 pt-4 border-t border-deep-charcoal flex flex-wrap items-center justify-between gap-2 font-code text-small text-silver">
             <span>POST /users/{id}:buy</span>
             <span>POST /orders/{orderId}:refund</span>
           </div>
@@ -648,24 +776,24 @@
   <!-- ========================================================= -->
   <!-- VIEW 3: SHOPPING CART & CHECKOUT                          -->
   <!-- ========================================================= -->
-  <div class="flex-1 flex flex-col hidden" id="view-cart">
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8">
-      <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-hairline pb-4">
+  <div class="flex-1 flex flex-col hidden bg-pure-black" id="view-cart">
+    <main class="flex-1 w-full max-w-cockpit mx-auto px-4 sm:px-8 py-12">
+      <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-deep-charcoal pb-6">
         <div>
-          <div class="flex items-center gap-2 font-caption-uppercase text-caption-uppercase text-ink-muted mb-1">
-            <a class="hover:text-ink transition-colors" href="#store" onclick="VaultApp.switchView('store'); return false;">STORE</a>
+          <div class="flex items-center gap-2 ch-overline !text-small text-silver mb-2">
+            <a class="text-pure-white hover:text-neon-volt active:text-pale-yellow transition-colors" href="#store" onclick="VaultApp.switchView('store'); return false;">STORE</a>
             <span>/</span>
-            <span class="text-accent-discount">CHECKOUT DISPATCH</span>
+            <span class="text-neon-volt">CHECKOUT DISPATCH</span>
           </div>
-          <h1 class="font-display-md text-display-md text-ink flex flex-wrap items-center gap-3">
+          <h1 class="font-inter font-bold text-[36px] sm:text-[48px] lg:text-[72px] leading-[1.00] text-pure-white flex flex-wrap items-center gap-4">
             Shopping Cart
-            <span class="font-code text-code px-2 py-0.5 bg-surface-elevated text-ink-muted border border-hairline rounded font-normal" id="cart-badge-count">0 ITEMS</span>
+            <span class="font-code text-body-sm px-2.5 py-1 bg-near-black text-neon-volt border border-hairline rounded font-semibold" id="cart-badge-count">0 ITEMS</span>
           </h1>
         </div>
-        <div class="flex items-center gap-4 text-ink-muted font-code text-code">
-          <span class="flex items-center gap-1.5 text-ink-muted"><span class="w-2 h-2 rounded-full bg-hairline-strong"></span>SIMULATED BANK WALLET</span>
-          <span class="hidden sm:inline text-hairline">|</span>
-          <span class="hidden sm:inline" id="cart-terminal-user">USER #1</span>
+        <div class="flex items-center gap-4 text-silver font-code text-body-sm">
+          <span class="flex items-center gap-1.5 text-silver"><span class="w-2 h-2 rounded-full bg-neon-volt"></span>SIMULATED BANK WALLET</span>
+          <span class="hidden sm:inline text-deep-charcoal">|</span>
+          <span class="hidden sm:inline text-pure-white" id="cart-terminal-user">USER #1</span>
         </div>
       </div>
 
@@ -673,81 +801,81 @@
         <!-- Left 8 Cols: Cart Items -->
         <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-6">
           <div class="flex items-center justify-between">
-            <h2 class="font-title-md text-title-md text-ink" id="cart-heading-count">Your Shopping Cart (0 items)</h2>
-            <button class="font-code text-code text-ink-muted hover:text-accent-danger transition-colors duration-150 flex items-center gap-1" id="cart-clear-btn" type="button">
-              <span class="material-symbols-outlined text-[15px]">delete_sweep</span>
+            <h2 class="font-basier font-semibold text-title-md text-pure-white" id="cart-heading-count">Your Shopping Cart (0 items)</h2>
+            <button class="font-code text-body-sm text-silver hover:text-neon-volt active:text-pale-yellow transition-colors duration-150 flex items-center gap-1.5" id="cart-clear-btn" type="button">
+              <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
               Clear cart
             </button>
           </div>
 
-          <div class="flex flex-col border border-hairline rounded-lg bg-surface-card divide-y divide-hairline" id="cart-items-container"></div>
+          <div class="flex flex-col ch-card divide-y divide-deep-charcoal overflow-hidden" id="cart-items-container"></div>
 
-          <div class="p-4 bg-surface-card border border-hairline rounded-lg flex items-start gap-3">
-            <span aria-hidden="true" class="material-symbols-outlined text-accent-blue mt-0.5 text-[20px]">info</span>
-            <div class="text-ink-muted font-caption text-caption leading-relaxed">
-              <strong class="text-ink font-semibold">Immediate Dispatch:</strong> Confirming purchase calls <span class="font-code text-ink-strong">POST /gamestore/v1/users/{id}:buy</span>, debits your simulated wallet balance, records an order receipt, and adds the title to your Library immediately.
+          <div class="p-4 ch-card flex items-start gap-3">
+            <span aria-hidden="true" class="material-symbols-outlined text-neon-volt mt-0.5 text-[20px]">info</span>
+            <div class="text-silver font-caption text-caption leading-relaxed">
+              <strong class="text-pure-white font-semibold">Immediate Dispatch:</strong> Confirming purchase calls <span class="font-code text-pure-white">POST /gamestore/v1/users/{id}:buy</span>, debits your simulated wallet balance, records an order receipt, and adds the title to your Library immediately.
             </div>
           </div>
         </section>
 
         <!-- Right 4 Cols: Sticky Order Summary -->
         <aside class="lg:col-span-5 xl:col-span-4 sticky top-20 flex flex-col gap-6">
-          <div class="p-6 bg-surface-card border border-hairline rounded-lg flex flex-col gap-5">
-            <div class="flex items-center justify-between border-b border-hairline pb-4">
-              <h2 class="font-title-md text-title-md text-ink uppercase">Order Summary</h2>
-              <span class="font-code text-code text-ink-muted flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-accent-positive"></span>SECURE</span>
+          <div class="p-6 ch-card flex flex-col gap-5">
+            <div class="flex items-center justify-between border-b border-deep-charcoal pb-4">
+              <h2 class="font-basier font-semibold text-title-md text-pure-white uppercase">Order Summary</h2>
+              <span class="font-code text-small text-pure-white flex items-center gap-1.5 bg-forest-green border border-dark-forest px-2 py-0.5 rounded"><span class="w-1.5 h-1.5 rounded-full bg-neon-volt"></span>SECURE</span>
             </div>
 
-            <div class="flex flex-col gap-3 font-body-sm text-body-sm text-ink-muted">
+            <div class="flex flex-col gap-3 font-body-sm text-body-sm text-silver">
               <div class="flex justify-between items-center">
                 <span>Subtotal</span>
-                <span class="font-code text-ink" id="cart-subtotal">$0.00</span>
+                <span class="font-code text-pure-white" id="cart-subtotal">$0.00</span>
               </div>
               <div class="flex justify-between items-center">
                 <span>Network Processing Fee</span>
-                <span class="font-code text-ink" id="cart-tax">$0.00</span>
+                <span class="font-code text-pure-white" id="cart-tax">$0.00</span>
               </div>
-              <div class="h-px bg-hairline my-1"></div>
+              <div class="h-px bg-deep-charcoal my-1"></div>
               <div class="flex justify-between items-baseline pt-1">
-                <span class="font-title-md text-title-md text-ink font-bold">Total</span>
+                <span class="font-title-md text-title-md text-pure-white font-bold">Total</span>
                 <div class="text-right">
-                  <span class="font-code text-title-lg text-ink font-bold" id="cart-total">$0.00</span>
-                  <div class="font-caption-uppercase text-caption-uppercase text-ink-muted font-bold">USD TOTAL DUE</div>
+                  <span class="font-code text-feature-heading text-pure-white font-bold" id="cart-total">$0.00</span>
+                  <div class="ch-overline !text-micro text-silver">USD TOTAL DUE</div>
                 </div>
               </div>
-              <div class="flex justify-between items-center pt-2 border-t border-hairline font-code text-code">
+              <div class="flex justify-between items-center pt-3 border-t border-deep-charcoal font-code text-body-sm">
                 <span>Current Wallet</span>
-                <span class="text-ink" id="cart-current-wallet">$0.00</span>
+                <span class="text-pure-white" id="cart-current-wallet">$0.00</span>
               </div>
-              <div class="flex justify-between items-center p-2 -mx-2 bg-surface-canvas border border-hairline rounded font-code text-code">
+              <div class="flex justify-between items-center p-2.5 bg-pure-black border border-hairline rounded font-code text-body-sm">
                 <span>Balance After Checkout</span>
-                <span class="text-accent-discount font-bold" id="cart-remaining-balance">$0.00</span>
+                <span class="text-neon-volt font-bold" id="cart-remaining-balance">$0.00</span>
               </div>
             </div>
 
-            <!-- Payment Method: Vault Wallet -->
-            <div class="flex flex-col gap-3 border-t border-hairline pt-4">
-              <span class="font-caption-uppercase text-caption-uppercase text-ink-muted tracking-wider">PAYMENT METHOD</span>
-              <div class="flex items-center justify-between p-3 rounded bg-surface-elevated border border-accent-discount">
+            <!-- Payment Method: Vault Wallet (Neon-Highlighted Card) -->
+            <div class="flex flex-col gap-3 border-t border-deep-charcoal pt-4">
+              <span class="ch-overline !text-small text-silver">PAYMENT METHOD</span>
+              <div class="flex items-center justify-between p-3.5 rounded-lg bg-pure-black ch-card-neon">
                 <div class="flex flex-col">
-                  <span class="font-title-sm text-title-sm text-ink">Vault Wallet Balance</span>
-                  <span class="font-code text-code text-accent-discount" id="cart-wallet-available">$0.00 available</span>
+                  <span class="font-title-sm text-body-md text-pure-white">Vault Wallet Balance</span>
+                  <span class="font-code text-body-sm text-neon-volt" id="cart-wallet-available">$0.00 available</span>
                 </div>
-                <button class="px-2.5 py-1 bg-surface-card border border-hairline hover:border-hairline-strong disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-code text-[11px] text-ink active:translate-y-px" data-mutation id="cart-topup-btn" type="button">+ Top Up</button>
+                <button class="ch-btn-green !py-1.5 !px-3 text-small" data-mutation id="cart-topup-btn" type="button">+ Top Up</button>
               </div>
             </div>
 
-            <div class="hidden p-3 bg-surface-canvas border border-accent-warning rounded-lg text-accent-warning font-code text-[12px] flex items-center gap-2" id="cart-error-banner" role="alert">
+            <div class="hidden p-3 bg-olive-dark border border-border-olive rounded text-pale-yellow font-code text-small flex items-center gap-2" id="cart-error-banner" role="alert">
               <span aria-hidden="true" class="material-symbols-outlined text-[18px]" id="cart-error-icon">warning</span>
               <span id="cart-error-text">Error</span>
             </div>
 
-            <div class="flex flex-col gap-2.5 pt-2">
-              <button class="w-full h-12 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-button uppercase font-bold rounded-lg flex items-center justify-center gap-2 active:translate-y-px transition-all" data-mutation id="cart-checkout-btn" type="button">
+            <div class="flex flex-col gap-3 pt-2">
+              <button class="ch-btn-neon w-full h-12 font-button text-button uppercase flex items-center justify-center gap-2" data-mutation id="cart-checkout-btn" type="button">
                 <span class="material-symbols-outlined text-[18px]">bolt</span>
                 <span>Confirm &amp; Purchase</span>
               </button>
-              <button class="w-full h-10 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded-lg transition-all active:translate-y-px" onclick="VaultApp.switchView('store')" type="button">
+              <button class="ch-btn-ghost w-full h-11 font-button text-button" onclick="VaultApp.switchView('store')" type="button">
                 Continue Browsing
               </button>
             </div>
@@ -760,82 +888,82 @@
   <!-- ========================================================= -->
   <!-- VIEW 4: USER LIBRARY (SECTOR ZERO WORKSTATION)            -->
   <!-- ========================================================= -->
-  <div class="flex-1 flex flex-col hidden" id="view-library">
-    <main class="flex-1 w-full max-w-7xl mx-auto flex flex-col md:flex-row border-x border-hairline">
+  <div class="flex-1 flex flex-col hidden bg-pure-black" id="view-library">
+    <main class="flex-1 w-full max-w-cockpit mx-auto flex flex-col md:flex-row border-x border-hairline">
       <!-- Left Sidebar: Library Tree -->
-      <aside class="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-hairline bg-surface flex flex-col shrink-0">
-        <div class="p-3 border-b border-hairline flex flex-col gap-2">
+      <aside class="w-full md:w-72 lg:w-80 border-b md:border-b-0 md:border-r border-hairline bg-pure-black flex flex-col shrink-0">
+        <div class="p-4 border-b border-deep-charcoal flex flex-col gap-3">
           <div class="relative flex items-center">
-            <input aria-label="Filter owned games" class="h-10 w-full bg-surface-card border border-hairline rounded-lg px-3 pl-8 text-ink font-body-sm text-body-sm placeholder:text-ink-subtle focus:border-accent-discount focus:outline-none transition-colors" id="library-search" placeholder="Filter owned games..." type="text" />
-            <span aria-hidden="true" class="material-symbols-outlined absolute left-2.5 text-ink-muted pointer-events-none text-[18px]">search</span>
+            <input aria-label="Filter owned games" class="h-10 w-full bg-near-black border border-hairline rounded px-3 pl-9 text-pure-white font-body-sm text-body-sm placeholder:text-silver focus:border-neon-volt focus:outline-none transition-colors" id="library-search" placeholder="Filter owned games..." type="text" />
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-2.5 text-silver pointer-events-none text-[18px]">search</span>
           </div>
-          <div class="flex items-center justify-between text-caption font-caption text-ink-muted px-1">
+          <div class="flex items-center justify-between text-caption font-caption text-silver px-1">
             <div class="flex items-center space-x-1">
-              <span class="material-symbols-outlined text-ink-muted text-[16px]">sort</span>
-              <select aria-label="Sort library" class="bg-transparent text-caption font-caption text-ink-muted focus:outline-none cursor-pointer" id="library-sort">
-                <option class="bg-surface-card text-ink" value="recent">Sort: Recent</option>
-                <option class="bg-surface-card text-ink" value="title">Sort: A - Z</option>
+              <span class="material-symbols-outlined text-silver text-[16px]">sort</span>
+              <select aria-label="Sort library" class="bg-transparent text-small font-caption text-silver focus:outline-none cursor-pointer" id="library-sort">
+                <option class="bg-near-black text-pure-white" value="recent">Sort: Recent</option>
+                <option class="bg-near-black text-pure-white" value="title">Sort: A - Z</option>
               </select>
             </div>
-            <span class="font-code text-[11px] text-ink-muted" id="library-owned-header">OWNED: 0</span>
+            <span class="font-code text-small text-neon-volt" id="library-owned-header">OWNED: 0</span>
           </div>
         </div>
 
         <!-- Dynamic Owned Games List -->
-        <div class="flex-1 overflow-y-auto divide-y divide-hairline" id="library-sidebar-list"></div>
+        <div class="flex-1 overflow-y-auto divide-y divide-deep-charcoal" id="library-sidebar-list"></div>
 
-        <div class="p-2.5 border-t border-hairline bg-surface-canvas flex items-center justify-between text-ink-muted font-caption text-caption">
-          <button class="flex items-center space-x-1 text-ink-muted hover:text-accent-discount transition-colors" onclick="VaultApp.switchView('store')" type="button">
+        <div class="p-3 border-t border-deep-charcoal bg-pure-black flex items-center justify-between text-silver font-caption text-caption">
+          <button class="flex items-center space-x-1 text-pure-white hover:text-neon-volt active:text-pale-yellow transition-colors font-semibold" onclick="VaultApp.switchView('store')" type="button">
             <span class="material-symbols-outlined text-sm">add</span>
             <span>Browse Store</span>
           </button>
-          <span class="font-code text-code text-xs text-ink-muted" id="library-total-count">0 OWNED</span>
+          <span class="font-code text-small text-silver" id="library-total-count">0 OWNED</span>
         </div>
       </aside>
 
       <!-- Right Dashboard: Selected Game & Order Ledger -->
-      <section class="flex-1 flex flex-col min-w-0 bg-surface-canvas overflow-y-auto" id="library-detail-pane">
+      <section class="flex-1 flex flex-col min-w-0 bg-pure-black overflow-y-auto" id="library-detail-pane">
         <!-- Empty State -->
-        <div class="p-10 text-center space-y-4 hidden" id="library-empty-state">
-          <span class="material-symbols-outlined text-[48px] text-ink-muted">videogame_asset_off</span>
-          <h2 class="font-title-lg text-title-lg text-ink">No games yet</h2>
-          <p class="font-body-sm text-body-sm text-ink-muted max-w-md mx-auto">Purchase titles in the VAULT Store using your simulated bank wallet to see them here.</p>
-          <button class="px-5 py-2.5 bg-accent-discount hover:bg-primary-active active:translate-y-px text-surface-canvas font-button text-button font-bold rounded-lg" onclick="VaultApp.switchView('store')" type="button">Go to Store</button>
+        <div class="p-12 text-center space-y-4 hidden" id="library-empty-state">
+          <span class="material-symbols-outlined text-[48px] text-silver">videogame_asset_off</span>
+          <h2 class="font-basier font-semibold text-title-lg text-pure-white">No games yet</h2>
+          <p class="font-body-md text-body-md text-silver max-w-md mx-auto">Purchase titles in the VAULT Store using your simulated bank wallet to see them here.</p>
+          <button class="ch-btn-green font-button text-button inline-flex items-center" onclick="VaultApp.switchView('store')" type="button">Go to Store</button>
         </div>
 
         <!-- Selected Game Pane -->
         <div class="flex flex-col" id="library-active-pane">
-          <div class="relative w-full h-72 lg:h-88 border-b border-hairline overflow-hidden flex flex-col justify-end">
-            <div class="absolute inset-0 bg-cover bg-center w-full h-full" id="lib-hero-bg"></div>
-            <div class="absolute inset-0 bg-gradient-to-r from-surface-canvas via-surface-canvas/75 to-transparent"></div>
-            <div class="relative z-10 p-6 md:p-8 flex flex-col gap-4">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="bg-surface-elevated border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase px-2 py-0.5 rounded uppercase" id="lib-hero-genre">RPG</span>
-                <span class="bg-surface-elevated border border-hairline text-accent-positive font-caption-uppercase text-caption-uppercase px-2 py-0.5 rounded flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-accent-positive"></span>
+          <div class="relative w-full min-h-[320px] lg:min-h-[380px] border-b border-hairline overflow-hidden flex flex-col justify-end bg-pure-black">
+            <div class="absolute inset-0 bg-cover bg-center w-full h-full opacity-50" id="lib-hero-bg"></div>
+            <div class="absolute inset-0 bg-pure-black/65"></div>
+            <div class="relative z-10 p-6 md:p-10 flex flex-col gap-5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="bg-pure-black border border-hairline text-silver ch-overline !text-small px-2.5 py-0.5 rounded uppercase" id="lib-hero-genre">RPG</span>
+                <span class="bg-forest-green border border-dark-forest text-pure-white ch-overline !text-small px-2.5 py-0.5 rounded flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-neon-volt"></span>
                   VERIFIED LICENSE
                 </span>
               </div>
               <div>
-                <h1 class="font-display-md text-display-md text-ink break-words" id="lib-hero-title">The Witcher 3</h1>
-                <p class="font-body-sm text-body-sm text-ink-muted max-w-xl mt-1" id="lib-hero-desc">Synchronized via PostgreSQL user_games entitlement ledger.</p>
+                <h1 class="font-inter font-bold text-[36px] sm:text-[48px] lg:text-[64px] leading-[1.00] text-pure-white break-words" id="lib-hero-title">The Witcher 3</h1>
+                <p class="font-body-md text-body-md text-silver max-w-xl mt-2" id="lib-hero-desc">Synchronized via PostgreSQL user_games entitlement ledger.</p>
               </div>
               <div class="pt-2 flex flex-wrap items-center gap-4">
-                <button class="h-10 px-6 bg-accent-discount hover:bg-primary-active active:translate-y-px text-surface-canvas font-button text-button rounded-lg flex items-center space-x-2 transition-all font-bold" id="lib-play-btn" type="button">
-                  <span aria-hidden="true" class="material-symbols-outlined text-surface-canvas text-[20px]">play_arrow</span>
+                <button class="ch-btn-green h-11 font-button text-button flex items-center space-x-2" id="lib-play-btn" type="button">
+                  <span aria-hidden="true" class="material-symbols-outlined text-pure-white text-[20px]">play_arrow</span>
                   <span>Launch</span>
                 </button>
-                <div class="flex flex-wrap items-center gap-5 bg-surface-card border border-hairline px-4 py-2 rounded-lg">
-                  <div class="border-r border-hairline pr-4">
-                    <span class="font-caption-uppercase text-caption-uppercase text-ink-muted block">Acquired</span>
-                    <span class="font-code text-code text-ink font-semibold" id="lib-acquired-at">-</span>
+                <div class="flex flex-wrap items-center gap-5 ch-card px-4 py-2">
+                  <div class="border-r border-deep-charcoal pr-4">
+                    <span class="ch-overline !text-micro text-silver block">Acquired</span>
+                    <span class="font-code text-body-sm text-pure-white font-semibold" id="lib-acquired-at">-</span>
                   </div>
                   <div>
-                    <span class="font-caption-uppercase text-caption-uppercase text-ink-muted block">Order Receipt</span>
-                    <span class="font-code text-code text-accent-discount font-semibold" id="lib-order-meta">-</span>
+                    <span class="ch-overline !text-micro text-silver block">Order Receipt</span>
+                    <span class="font-code text-body-sm text-neon-volt font-semibold" id="lib-order-meta">-</span>
                   </div>
                 </div>
-                <button class="h-10 px-4 bg-accent-danger/10 hover:bg-accent-danger/20 border border-accent-danger text-accent-danger font-button text-button font-semibold rounded-lg flex items-center gap-1.5 transition-colors active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed" data-mutation id="lib-refund-btn" type="button">
+                <button class="ch-btn-ghost h-11 font-button text-button flex items-center gap-2" data-mutation id="lib-refund-btn" type="button">
                   <span aria-hidden="true" class="material-symbols-outlined text-[18px]">undo</span>
                   <span>Request Refund</span>
                 </button>
@@ -844,32 +972,32 @@
           </div>
 
           <!-- Lower Bento Grid: Order Ledger & System Specs -->
-          <div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-8 bg-surface-card border border-hairline rounded-lg p-5">
-              <div class="flex items-center justify-between border-b border-hairline pb-3 mb-4">
-                <h3 class="font-title-sm text-title-sm text-ink uppercase flex items-center gap-2">
-                  <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-[18px]">receipt_long</span>
+          <div class="p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-8 ch-card p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-deep-charcoal pb-3 mb-4">
+                <h3 class="font-basier font-semibold text-title-sm text-pure-white uppercase flex items-center gap-2">
+                  <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[18px]">receipt_long</span>
                   Account Order &amp; Refund Ledger
                 </h3>
-                <span class="font-code text-code text-ink-muted">POST /orders/{orderId}:refund</span>
+                <span class="font-code text-small text-silver">POST /orders/{orderId}:refund</span>
               </div>
-              <div class="divide-y divide-hairline" id="lib-orders-ledger"></div>
+              <div class="divide-y divide-deep-charcoal" id="lib-orders-ledger"></div>
             </div>
 
-            <div class="lg:col-span-4 bg-surface-card border border-hairline rounded-lg p-5 space-y-3 h-fit">
-              <h3 class="font-title-sm text-title-sm text-ink uppercase border-b border-hairline pb-2">Entitlement Status</h3>
-              <div class="grid grid-cols-2 gap-3 text-caption font-caption">
+            <div class="lg:col-span-4 ch-card p-6 space-y-4 h-fit">
+              <h3 class="font-basier font-semibold text-title-sm text-pure-white uppercase border-b border-deep-charcoal pb-3">Entitlement Status</h3>
+              <div class="grid grid-cols-2 gap-4 text-caption font-caption">
                 <div>
-                  <span class="text-ink-muted block font-caption-uppercase text-caption-uppercase">GAME SKU</span>
-                  <span class="font-code text-code text-ink" id="lib-disk-sku">#1</span>
+                  <span class="text-silver block ch-overline !text-micro">GAME SKU</span>
+                  <span class="font-code text-code text-pure-white" id="lib-disk-sku">#1</span>
                 </div>
                 <div>
-                  <span class="text-ink-muted block font-caption-uppercase text-caption-uppercase">ACCOUNT</span>
-                  <span class="font-code text-code text-ink" id="lib-disk-user">gamer_john</span>
+                  <span class="text-silver block ch-overline !text-micro">ACCOUNT</span>
+                  <span class="font-code text-code text-pure-white" id="lib-disk-user">gamer_john</span>
                 </div>
-                <div class="col-span-2">
-                  <span class="text-ink-muted block font-caption-uppercase text-caption-uppercase">WALLET BALANCE</span>
-                  <span class="font-code text-code text-accent-discount font-bold" id="lib-disk-wallet">$0.00</span>
+                <div class="col-span-2 pt-2 border-t border-deep-charcoal">
+                  <span class="text-silver block ch-overline !text-micro">WALLET BALANCE</span>
+                  <span class="font-code text-title-lg text-neon-volt font-bold" id="lib-disk-wallet">$0.00</span>
                 </div>
               </div>
             </div>
@@ -882,44 +1010,50 @@
   <!-- ========================================================= -->
   <!-- VIEW 5: PUBLISHER / SELLER PORTAL                         -->
   <!-- ========================================================= -->
-  <div class="flex-1 flex flex-col hidden" id="view-publisher">
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-hairline pb-4">
+  <div class="flex-1 flex flex-col hidden bg-pure-black" id="view-publisher">
+    <main class="flex-1 w-full max-w-cockpit mx-auto px-4 sm:px-8 py-12 space-y-10">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-deep-charcoal pb-6">
         <div>
-          <div class="flex items-center gap-2 font-caption-uppercase text-caption-uppercase text-ink-muted mb-1">
+          <div class="flex items-center gap-2 ch-overline !text-small text-silver mb-2">
             <span>VAULT</span>
             <span>/</span>
-            <span class="text-accent-discount">PUBLISHER PORTAL</span>
+            <span class="text-neon-volt">PUBLISHER PORTAL</span>
           </div>
-          <h1 class="font-display-md text-display-md text-ink">Seller &amp; Developer Console</h1>
+          <h1 class="font-inter font-bold text-[36px] sm:text-[48px] lg:text-[72px] leading-[1.00] text-pure-white">Seller &amp; Developer Console</h1>
         </div>
-        <div class="flex items-center gap-4 font-code text-code text-ink-muted">
-          <span class="px-3 py-1.5 bg-surface-card border border-hairline rounded-lg">CATALOG SUM: <strong class="text-accent-discount" id="seller-catalog-value">$0.00</strong></span>
-          <span class="px-3 py-1.5 bg-surface-card border border-hairline rounded-lg text-ink-muted" id="seller-sku-count">0 SKUs</span>
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="ch-card px-5 py-3 flex flex-col">
+            <span class="ch-overline !text-micro text-silver">CATALOG SUM</span>
+            <strong class="font-inter font-bold text-title-lg sm:text-feature-heading leading-tight text-neon-volt" id="seller-catalog-value">$0.00</strong>
+          </div>
+          <div class="ch-card px-5 py-3 flex flex-col">
+            <span class="ch-overline !text-micro text-silver">TOTAL INVENTORY</span>
+            <span class="font-inter font-bold text-title-lg sm:text-feature-heading leading-tight text-pure-white" id="seller-sku-count">0 SKUs</span>
+          </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <!-- Publish New Game Form (5 Cols) -->
-        <section class="lg:col-span-5 bg-surface-card border border-hairline rounded-lg overflow-hidden">
-          <div class="p-5 border-b border-hairline flex items-center justify-between bg-surface-elevated">
+        <section class="lg:col-span-5 ch-card overflow-hidden">
+          <div class="p-5 border-b border-deep-charcoal flex items-center justify-between bg-pure-black">
             <div>
-              <h2 class="font-title-md text-title-md text-ink">Publish New Game</h2>
-              <p class="font-code text-[12px] text-ink-muted">POST /gamestore/v1/games</p>
+              <h2 class="font-basier font-semibold text-title-md text-pure-white">Publish New Game</h2>
+              <p class="font-code text-small text-silver">POST /gamestore/v1/games</p>
             </div>
-            <span class="px-1.5 py-0.5 border border-accent-blue/60 text-accent-blue font-caption-uppercase text-caption-uppercase rounded">PUBLISHER</span>
+            <span class="px-2 py-0.5 border border-border-olive bg-olive-dark text-neon-volt ch-overline !text-micro rounded">PUBLISHER</span>
           </div>
 
-          <form class="p-5 space-y-4" id="gamePublishForm">
+          <form class="p-6 space-y-4" id="gamePublishForm">
             <div class="space-y-1.5">
-              <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="gameTitleInput">Game Title *</label>
-              <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-body-sm focus:outline-none focus:border-accent-discount" id="gameTitleInput" maxlength="150" placeholder="e.g. Elden Ring" required type="text" />
+              <label class="ch-overline !text-small text-silver block" for="gameTitleInput">Game Title *</label>
+              <input class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-body-sm focus:outline-none focus:border-neon-volt" id="gameTitleInput" maxlength="150" placeholder="e.g. Elden Ring" required type="text" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div class="space-y-1.5">
-                <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="gameGenreSelect">Genre *</label>
-                <select class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-body-sm focus:outline-none focus:border-accent-discount cursor-pointer" id="gameGenreSelect">
+                <label class="ch-overline !text-small text-silver block" for="gameGenreSelect">Genre *</label>
+                <select class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-body-sm focus:outline-none focus:border-neon-volt cursor-pointer" id="gameGenreSelect">
                   <option value="RPG">RPG</option>
                   <option value="Action">Action</option>
                   <option value="Horror">Horror</option>
@@ -930,58 +1064,58 @@
                 </select>
               </div>
               <div class="space-y-1.5">
-                <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="gamePriceInput">Price ($ USD) *</label>
-                <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-code focus:outline-none focus:border-accent-discount" id="gamePriceInput" min="0.01" placeholder="599.00" required step="0.01" type="number" />
+                <label class="ch-overline !text-small text-silver block" for="gamePriceInput">Price ($ USD) *</label>
+                <input class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-code focus:outline-none focus:border-neon-volt" id="gamePriceInput" min="0.01" placeholder="599.00" required step="0.01" type="number" />
               </div>
             </div>
 
             <div class="space-y-1.5">
-              <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="gamePublisherSelect">Publisher Account</label>
-              <select class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-body-sm focus:outline-none focus:border-accent-discount cursor-pointer" id="gamePublisherSelect">
+              <label class="ch-overline !text-small text-silver block" for="gamePublisherSelect">Publisher Account</label>
+              <select class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-body-sm focus:outline-none focus:border-neon-volt cursor-pointer" id="gamePublisherSelect">
                 <option selected value="3">Publisher #3 — cd_projekt</option>
                 <option value="4">Publisher #4 — capcom_dev</option>
               </select>
             </div>
 
             <div class="space-y-1.5">
-              <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="gameArtworkUrl">Cover Artwork URL (Optional)</label>
-              <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-code text-[12px] focus:outline-none focus:border-accent-discount" id="gameArtworkUrl" placeholder="https://..." type="url" />
+              <label class="ch-overline !text-small text-silver block" for="gameArtworkUrl">Cover Artwork URL (Optional)</label>
+              <input class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-code text-small focus:outline-none focus:border-neon-volt" id="gameArtworkUrl" placeholder="https://..." type="url" />
             </div>
 
-            <button class="w-full h-10 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-button font-bold rounded-lg flex items-center justify-center gap-2 transition-all active:translate-y-px" data-mutation id="sellerSubmitBtn" type="submit">
+            <button class="ch-btn-neon w-full h-11 font-button text-button flex items-center justify-center gap-2" data-mutation id="sellerSubmitBtn" type="submit">
               <span>Publish New Game</span>
               <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
             </button>
 
-            <div class="hidden p-3 bg-surface-canvas border border-accent-positive/40 rounded-lg flex items-center gap-2 text-accent-positive font-code text-[12px]" id="publishNotification" role="status">
-              <span class="material-symbols-outlined text-[18px]">check_circle</span>
+            <div class="hidden p-3 bg-forest-green border border-dark-forest rounded flex items-center gap-2 text-pure-white font-code text-small" id="publishNotification" role="status">
+              <span class="material-symbols-outlined text-[18px] text-neon-volt">check_circle</span>
               <span>Published to PostgreSQL and catalog refreshed.</span>
             </div>
           </form>
         </section>
 
         <!-- Listed Games Table (7 Cols) -->
-        <section class="lg:col-span-7 bg-surface-card border border-hairline rounded-lg overflow-hidden">
-          <div class="p-4 border-b border-hairline flex flex-wrap items-center justify-between gap-3 bg-surface-elevated">
-            <h2 class="font-title-md text-title-md text-ink">Direct Catalog</h2>
+        <section class="lg:col-span-7 ch-card overflow-hidden">
+          <div class="p-5 border-b border-deep-charcoal flex flex-wrap items-center justify-between gap-3 bg-pure-black">
+            <h2 class="font-basier font-semibold text-title-md text-pure-white">Direct Catalog</h2>
             <div class="relative">
-              <span class="material-symbols-outlined absolute left-2.5 top-2 text-ink-muted text-[16px]">filter_list</span>
-              <input aria-label="Filter catalog" class="h-9 pl-8 pr-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-body-sm text-[13px] placeholder-ink-subtle focus:outline-none focus:border-accent-discount" id="catalogFilterInput" placeholder="Filter SKU..." type="text" />
+              <span class="material-symbols-outlined absolute left-2.5 top-2.5 text-silver text-[16px]">filter_list</span>
+              <input aria-label="Filter catalog" class="h-10 pl-9 pr-3 bg-near-black border border-hairline rounded text-pure-white font-body-sm text-body-sm placeholder-silver focus:outline-none focus:border-neon-volt" id="catalogFilterInput" placeholder="Filter SKU..." type="text" />
             </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[640px]">
               <thead>
-                <tr class="border-b border-hairline bg-surface-canvas text-ink-muted font-caption-uppercase text-caption-uppercase">
-                  <th class="py-3 px-4">ID</th>
-                  <th class="py-3 px-3">Title</th>
-                  <th class="py-3 px-3">Genre</th>
-                  <th class="py-3 px-3">Publisher</th>
-                  <th class="py-3 px-3">Price</th>
-                  <th class="py-3 px-4 text-right">Action</th>
+                <tr class="border-b border-hairline bg-pure-black text-silver ch-overline !text-small">
+                  <th class="py-3.5 px-4">ID</th>
+                  <th class="py-3.5 px-3">Title</th>
+                  <th class="py-3.5 px-3">Genre</th>
+                  <th class="py-3.5 px-3">Publisher</th>
+                  <th class="py-3.5 px-3">Price</th>
+                  <th class="py-3.5 px-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-hairline" id="catalogTableBody"></tbody>
+              <tbody class="divide-y divide-deep-charcoal" id="catalogTableBody"></tbody>
             </table>
           </div>
         </section>
@@ -992,18 +1126,18 @@
   <!-- ========================================================= -->
   <!-- GLOBAL FOOTER                                             -->
   <!-- ========================================================= -->
-  <footer class="mt-auto bg-surface-canvas border-t border-hairline w-full">
-    <div class="flex flex-col md:flex-row justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto gap-4">
+  <footer class="mt-auto bg-pure-black border-t border-deep-charcoal w-full">
+    <div class="flex flex-col md:flex-row justify-between items-center w-full px-4 sm:px-8 py-6 max-w-cockpit mx-auto gap-4">
       <div class="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
-        <span class="font-title-sm text-title-sm text-inkst uppercase font-bold">VAULT</span>
-        <span class="hidden sm:inline text-hairline">|</span>
-        <p class="font-code text-code text-ink-muted">CP353 ONLINE GAME STORE // ASP.NET CORE 10 + POSTGRESQL</p>
+        <span class="font-inter font-black text-title-sm text-pure-white uppercase">VAULT</span>
+        <span class="hidden sm:inline text-deep-charcoal">|</span>
+        <p class="font-code text-small text-silver">CP353 ONLINE GAME STORE // ASP.NET CORE 10 + POSTGRESQL</p>
       </div>
-      <div class="flex flex-wrap items-center justify-center gap-5 font-code text-code">
-        <a class="text-ink-muted hover:text-accent-discount transition-colors" href="#store" onclick="VaultApp.switchView('store'); return false;">Store</a>
-        <a class="text-ink-muted hover:text-accent-discount transition-colors" href="#library" onclick="VaultApp.switchView('library'); return false;">Library</a>
-        <a class="text-ink-muted hover:text-accent-discount transition-colors" href="#cart" onclick="VaultApp.switchView('cart'); return false;">Cart</a>
-        <a class="text-ink-muted hover:text-accent-discount transition-colors" href="#publisher" onclick="VaultApp.switchView('publisher'); return false;">Publisher</a>
+      <div class="flex flex-wrap items-center justify-center gap-6 font-code text-body-sm">
+        <a class="text-pure-white hover:text-neon-volt active:text-pale-yellow transition-colors" href="#store" onclick="VaultApp.switchView('store'); return false;">Store</a>
+        <a class="text-pure-white hover:text-neon-volt active:text-pale-yellow transition-colors" href="#library" onclick="VaultApp.switchView('library'); return false;">Library</a>
+        <a class="text-pure-white hover:text-neon-volt active:text-pale-yellow transition-colors" href="#cart" onclick="VaultApp.switchView('cart'); return false;">Cart</a>
+        <a class="text-pure-white hover:text-neon-volt active:text-pale-yellow transition-colors" href="#publisher" onclick="VaultApp.switchView('publisher'); return false;">Publisher</a>
       </div>
     </div>
   </footer>
@@ -1011,34 +1145,34 @@
   <!-- ========================================================= -->
   <!-- TOP-UP WALLET MODAL                                       -->
   <!-- ========================================================= -->
-  <div aria-labelledby="topup-modal-title" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center bg-surface-canvas/80 p-4 hidden" id="topup-modal" role="dialog">
-    <div class="w-full max-w-md bg-surface-elevated border border-hairline-strong rounded-xl overflow-hidden" data-modal-card>
-      <div class="px-5 py-3.5 bg-surface-card border-b border-hairline flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span aria-hidden="true" class="material-symbols-outlined text-accent-discount text-[20px]">account_balance_wallet</span>
-          <span class="font-title-sm text-title-sm text-ink uppercase" id="topup-modal-title">Top-Up Vault Wallet</span>
+  <div aria-labelledby="topup-modal-title" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center bg-pure-black/85 p-4 hidden" id="topup-modal" role="dialog">
+    <div class="w-full max-w-md ch-card overflow-hidden" data-modal-card>
+      <div class="px-5 py-4 bg-pure-black border-b border-deep-charcoal flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[20px]">account_balance_wallet</span>
+          <span class="font-basier font-semibold text-title-sm text-pure-white uppercase" id="topup-modal-title">Top-Up Vault Wallet</span>
         </div>
-        <button aria-label="Close" class="w-8 h-8 flex items-center justify-center bg-surface-card border border-hairline hover:border-hairline-strong rounded-lg text-ink-muted hover:text-ink transition-colors" onclick="VaultApp.closeTopUpModal()" type="button">
+        <button aria-label="Close" class="ch-btn-dark w-8 h-8 !p-0 flex items-center justify-center" onclick="VaultApp.closeTopUpModal()" type="button">
           <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
-      <div class="p-5 space-y-4">
-        <div class="flex items-center justify-between p-3 bg-surface-canvas border border-hairline rounded">
-          <span class="font-caption-uppercase text-caption-uppercase text-ink-muted">Current Balance</span>
-          <span class="font-code text-title-sm font-bold text-accent-discount" id="topup-current-balance">$0.00</span>
+      <div class="p-6 space-y-5">
+        <div class="flex items-center justify-between p-3.5 bg-pure-black border border-hairline rounded">
+          <span class="ch-overline !text-small text-silver">Current Balance</span>
+          <span class="font-code text-title-sm font-bold text-neon-volt" id="topup-current-balance">$0.00</span>
         </div>
-        <div class="grid grid-cols-3 gap-2">
-          <button class="topup-preset-btn py-2 bg-surface-card border border-hairline hover:border-accent-discount text-ink font-code text-code font-bold rounded transition-colors" data-amount="100.00" type="button">+$100</button>
-          <button class="topup-preset-btn py-2 bg-surface-card border border-hairline hover:border-accent-discount text-ink font-code text-code font-bold rounded transition-colors" data-amount="500.00" type="button">+$500</button>
-          <button class="topup-preset-btn py-2 bg-surface-card border border-hairline hover:border-accent-discount text-ink font-code text-code font-bold rounded transition-colors" data-amount="1000.00" type="button">+$1,000</button>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button class="topup-preset-btn ch-btn-dark !py-2.5 !px-2 text-center hover:border-neon-volt font-code text-body-sm font-bold" data-amount="100.00" type="button">+$100</button>
+          <button class="topup-preset-btn ch-btn-dark !py-2.5 !px-2 text-center hover:border-neon-volt font-code text-body-sm font-bold" data-amount="500.00" type="button">+$500</button>
+          <button class="topup-preset-btn ch-btn-dark !py-2.5 !px-2 text-center hover:border-neon-volt font-code text-body-sm font-bold" data-amount="1000.00" type="button">+$1,000</button>
         </div>
         <div class="space-y-1.5">
-          <label class="font-caption-uppercase text-caption-uppercase text-ink-muted block" for="topup-amount-input">Amount ($ USD)</label>
-          <input class="w-full h-10 px-3 bg-surface-canvas border border-hairline rounded-lg text-ink font-code font-bold focus:outline-none focus:border-accent-discount" id="topup-amount-input" min="1" step="0.01" type="number" value="500.00" />
+          <label class="ch-overline !text-small text-silver block" for="topup-amount-input">Amount ($ USD)</label>
+          <input class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-code font-bold focus:outline-none focus:border-neon-volt" id="topup-amount-input" min="1" step="0.01" type="number" value="500.00" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button class="h-10 px-4 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded-lg active:translate-y-px" onclick="VaultApp.closeTopUpModal()" type="button">Cancel</button>
-          <button class="h-10 px-4 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle disabled:cursor-not-allowed text-surface-canvas font-button text-button font-bold rounded-lg active:translate-y-px" data-mutation id="topup-confirm-btn" type="button">Authorize Top-Up</button>
+        <div class="flex justify-end gap-3 pt-2">
+          <button class="ch-btn-ghost h-10 !px-5 font-button text-body-sm" onclick="VaultApp.closeTopUpModal()" type="button">Cancel</button>
+          <button class="ch-btn-neon h-10 font-button text-body-sm" data-mutation id="topup-confirm-btn" type="button">Authorize Top-Up</button>
         </div>
       </div>
     </div>
@@ -1047,39 +1181,39 @@
   <!-- ========================================================= -->
   <!-- REFUND CONFIRMATION MODAL                                 -->
   <!-- ========================================================= -->
-  <div aria-labelledby="refund-modal-title" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center bg-surface-canvas/80 p-4 hidden" id="refund-modal" role="dialog">
-    <div class="w-full max-w-md bg-surface-elevated border border-hairline-strong rounded-xl overflow-hidden" data-modal-card>
-      <div class="px-5 py-3.5 bg-surface-card border-b border-hairline flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span aria-hidden="true" class="material-symbols-outlined text-accent-danger text-[20px]">currency_exchange</span>
-          <span class="font-title-sm text-title-sm text-ink uppercase" id="refund-modal-title">Authorize Refund</span>
+  <div aria-labelledby="refund-modal-title" aria-modal="true" class="fixed inset-0 z-50 flex items-center justify-center bg-pure-black/85 p-4 hidden" id="refund-modal" role="dialog">
+    <div class="w-full max-w-md ch-card overflow-hidden" data-modal-card>
+      <div class="px-5 py-4 bg-pure-black border-b border-deep-charcoal flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[20px]">currency_exchange</span>
+          <span class="font-basier font-semibold text-title-sm text-pure-white uppercase" id="refund-modal-title">Authorize Refund</span>
         </div>
-        <button aria-label="Close" class="w-8 h-8 flex items-center justify-center bg-surface-card border border-hairline hover:border-hairline-strong rounded-lg text-ink-muted hover:text-ink transition-colors" onclick="VaultApp.closeRefundModal()" type="button">
+        <button aria-label="Close" class="ch-btn-dark w-8 h-8 !p-0 flex items-center justify-center" onclick="VaultApp.closeRefundModal()" type="button">
           <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
         </button>
       </div>
-      <div class="p-5 space-y-4">
-        <p class="font-body-sm text-body-sm text-ink-body">
-          Reverse <span class="font-code text-ink-strong" id="modal-order-id">Order #1</span> for <strong class="text-ink" id="modal-game-title">Game</strong>?
+      <div class="p-6 space-y-5">
+        <p class="font-body-sm text-body-sm text-silver">
+          Reverse <span class="font-code text-pure-white" id="modal-order-id">Order #1</span> for <strong class="text-pure-white" id="modal-game-title">Game</strong>?
         </p>
-        <div class="flex items-center justify-between p-3 bg-surface-canvas border border-hairline rounded">
-          <span class="font-caption-uppercase text-caption-uppercase text-ink-muted">Wallet Credit</span>
-          <span class="font-code text-title-sm font-bold text-accent-positive" id="modal-game-price">$0.00</span>
+        <div class="flex items-center justify-between p-3.5 bg-pure-black border border-hairline rounded">
+          <span class="ch-overline !text-small text-silver">Wallet Credit</span>
+          <span class="font-code text-title-sm font-bold text-neon-volt" id="modal-game-price">$0.00</span>
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button class="h-10 px-4 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded-lg active:translate-y-px" onclick="VaultApp.closeRefundModal()" type="button">Abort</button>
-          <button class="h-10 px-4 bg-accent-danger hover:bg-[#dc2626] disabled:bg-accent-danger/40 disabled:text-ink-body disabled:cursor-not-allowed text-ink font-button text-button font-bold rounded-lg flex items-center gap-1.5 active:translate-y-px" data-mutation id="refund-confirm-btn" onclick="VaultApp.confirmRefundAction()" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">undo</span><span>Authorize Refund</span></button>
+        <div class="flex justify-end gap-3 pt-2">
+          <button class="ch-btn-ghost h-10 !px-5 font-button text-body-sm" onclick="VaultApp.closeRefundModal()" type="button">Abort</button>
+          <button class="ch-btn-neon h-10 font-button text-body-sm flex items-center gap-1.5" data-mutation id="refund-confirm-btn" onclick="VaultApp.confirmRefundAction()" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">undo</span><span>Authorize Refund</span></button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- NOTIFICATION TOAST -->
-  <div aria-live="polite" role="status" class="fixed bottom-6 right-6 z-[60] transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-surface-elevated border border-hairline-strong border-l-2 border-l-accent-discount p-4 rounded flex items-center gap-3 max-w-md" id="status-toast">
+  <div aria-live="polite" role="status" class="fixed bottom-6 right-6 z-[60] transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 ch-card border-l-2 border-l-accent-discount p-4 flex items-center gap-3 max-w-md" id="status-toast">
     <span aria-hidden="true" class="material-symbols-outlined text-accent-discount text-[24px]" id="toast-icon">bolt</span>
     <div class="flex flex-col">
-      <span class="font-title-sm text-title-sm text-ink" id="toast-title">Status</span>
-      <span class="font-caption text-caption text-ink-body" id="toast-desc">Completed.</span>
+      <span class="font-title-sm text-body-md text-pure-white" id="toast-title">Status</span>
+      <span class="font-caption text-body-sm text-silver" id="toast-desc">Completed.</span>
     </div>
   </div>
 

@@ -140,18 +140,18 @@
     descEl.textContent = desc;
     if (isError) {
       toast.classList.remove('border-l-accent-discount');
-      toast.classList.add('border-l-accent-danger');
+      toast.classList.add('border-l-accent-warning', 'bg-olive-dark');
       if (iconEl) {
         iconEl.textContent = 'error';
         iconEl.classList.remove('text-accent-discount');
-        iconEl.classList.add('text-accent-danger');
+        iconEl.classList.add('text-accent-warning');
       }
     } else {
-      toast.classList.remove('border-l-accent-danger');
+      toast.classList.remove('border-l-accent-warning', 'bg-olive-dark');
       toast.classList.add('border-l-accent-discount');
       if (iconEl) {
         iconEl.textContent = 'bolt';
-        iconEl.classList.remove('text-accent-danger');
+        iconEl.classList.remove('text-accent-warning');
         iconEl.classList.add('text-accent-discount');
       }
     }
@@ -166,15 +166,15 @@
   function setApiStatusBadge(online, errorMsg = '') {
     document.querySelectorAll('[data-api-status]').forEach(el => {
       if (online) {
-        el.innerHTML = '<span class="w-2 h-2 bg-accent-positive rounded-full animate-pulse"></span> API: CONNECTED';
-        el.classList.remove('text-accent-danger');
-        el.classList.add('text-accent-positive');
+        el.innerHTML = '<span class="w-2 h-2 bg-neon-volt rounded-full animate-pulse"></span> API: CONNECTED';
+        el.classList.remove('text-accent-warning');
+        el.classList.add('text-neon-volt');
       } else {
         const reason = errorMsg.length > 48 ? errorMsg.slice(0, 45) + '…' : errorMsg;
         el.title = errorMsg;
-        el.innerHTML = `<span class="w-2 h-2 bg-accent-danger rounded-full"></span> API OFFLINE${reason ? ' (' + escapeHtml(reason) + ')' : ''}`;
-        el.classList.remove('text-accent-positive');
-        el.classList.add('text-accent-danger');
+        el.innerHTML = `<span class="w-2 h-2 bg-pale-yellow rounded-full"></span> API OFFLINE${reason ? ' (' + escapeHtml(reason) + ')' : ''}`;
+        el.classList.remove('text-neon-volt');
+        el.classList.add('text-accent-warning');
       }
     });
     // §4.14: when offline, every mutation button is disabled
@@ -189,12 +189,12 @@
     const gridEl = document.getElementById('games-grid');
     if (!gridEl) return;
     gridEl.innerHTML = Array.from({ length: 8 }, () => `
-      <div class="bg-surface-card border border-hairline rounded-lg overflow-hidden animate-pulse" aria-hidden="true">
-        <div class="aspect-video bg-surface-elevated border-b border-hairline"></div>
-        <div class="p-3 space-y-2">
-          <div class="h-2.5 w-1/3 bg-surface-elevated rounded"></div>
-          <div class="h-4 w-3/4 bg-surface-elevated rounded"></div>
-          <div class="h-3 w-1/2 bg-surface-elevated rounded"></div>
+      <div class="ch-card overflow-hidden animate-pulse" aria-hidden="true">
+        <div class="aspect-video bg-pure-black border-b border-deep-charcoal"></div>
+        <div class="p-4 space-y-2.5">
+          <div class="h-2.5 w-1/3 bg-pure-black rounded"></div>
+          <div class="h-4 w-3/4 bg-pure-black rounded"></div>
+          <div class="h-3 w-1/2 bg-pure-black rounded"></div>
         </div>
       </div>`).join('');
   }
@@ -204,11 +204,11 @@
     const gridEl = document.getElementById('games-grid');
     if (!gridEl) return;
     gridEl.innerHTML = `
-      <div class="col-span-full bg-surface-card border border-hairline rounded-lg p-8 text-center space-y-3" role="alert">
-        <span aria-hidden="true" class="material-symbols-outlined text-accent-danger text-[36px]">cloud_off</span>
-        <h4 class="font-title-md text-title-md text-ink">Cannot reach /gamestore/v1 — start GameStoreServer</h4>
-        <p class="font-body-sm text-body-sm text-ink-muted">Check that the API and PostgreSQL are running, then retry.</p>
-        <button onclick="VaultApp.retryConnection()" class="h-10 px-4 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded-lg active:translate-y-px" type="button">Retry</button>
+      <div class="col-span-full ch-card p-10 text-center space-y-3" role="alert">
+        <span aria-hidden="true" class="material-symbols-outlined text-pale-yellow text-[36px]">cloud_off</span>
+        <h4 class="font-basier font-semibold text-title-md text-pure-white">Cannot reach /gamestore/v1 — start GameStoreServer</h4>
+        <p class="font-body-sm text-body-sm text-silver">Check that the API and PostgreSQL are running, then retry.</p>
+        <button onclick="VaultApp.retryConnection()" class="ch-btn-dark h-10 !py-0 !px-5 font-button text-body-sm" type="button">Retry</button>
       </div>`;
     const countEl = document.getElementById('store-games-count');
     if (countEl) countEl.textContent = '0 TITLES';
@@ -223,9 +223,9 @@
     const pill = (genre, label, icon) => {
       const active = (state.activeGenre || '').toLowerCase() === genre.toLowerCase();
       const cls = active
-        ? 'bg-surface-elevated border-accent-discount text-accent-discount'
-        : 'bg-surface-card border-hairline hover:border-hairline-strong text-ink-muted hover:text-ink';
-      return `<button aria-pressed="${active}" class="filter-btn ${cls} border rounded-lg px-3 py-1.5 font-button text-button flex items-center gap-1.5 transition-colors shrink-0" data-category="${escapeHtml(genre)}" type="button">${icon ? `<span aria-hidden="true" class="material-symbols-outlined text-sm">${icon}</span>` : ''}${escapeHtml(label)}</button>`;
+        ? 'bg-surface-elevated border-accent-discount text-accent-discount shadow-ch-inset'
+        : 'bg-surface-card border-hairline hover:border-neon-volt text-ink-muted hover:text-neon-volt';
+      return `<button aria-pressed="${active}" class="filter-btn ch-pill ${cls} border rounded-full px-4 py-1.5 font-button text-body-sm flex items-center gap-1.5 transition-colors shrink-0" data-category="${escapeHtml(genre)}" type="button">${icon ? `<span aria-hidden="true" class="material-symbols-outlined text-sm">${icon}</span>` : ''}${escapeHtml(label)}</button>`;
     };
     container.innerHTML = pill('', 'All Categories', 'tune') + genres.map(g => pill(g, g)).join('');
     container.querySelectorAll('.filter-btn').forEach(btn => {
@@ -240,6 +240,7 @@
       b.classList.toggle('border-accent-discount', on);
       b.classList.toggle('text-accent-discount', on);
       b.classList.toggle('bg-surface-elevated', on);
+      b.classList.toggle('shadow-ch-inset', on);
       b.classList.toggle('border-hairline', !on);
       b.classList.toggle('text-ink-muted', !on);
       b.classList.toggle('bg-surface-card', !on);
@@ -393,7 +394,7 @@
         // One dot per game while that stays compact; beyond 10 the counter alone shows position
         dotsEl.innerHTML = cycleItems.length <= 10
           ? cycleItems.map((g, idx) =>
-            `<button type="button" aria-label="Show ${escapeHtml(g.title)}" onclick="VaultApp.setHeroIndex(${idx})" class="w-2 h-2 transition-colors ${idx === state.heroIndex ? 'bg-accent-discount' : 'bg-hairline-strong hover:bg-ink-muted'}"></button>`
+            `<button type="button" aria-label="Show ${escapeHtml(g.title)}" onclick="VaultApp.setHeroIndex(${idx})" class="w-2.5 h-2.5 rounded-full transition-colors ${idx === state.heroIndex ? 'bg-neon-volt' : 'bg-charcoal-solid hover:bg-silver'}"></button>`
           ).join('')
           : '';
       }
@@ -401,15 +402,15 @@
         cycleList.innerHTML = cycleItems.map((g, idx) => {
           const active = idx === state.heroIndex;
           return `
-            <div onclick="VaultApp.setHeroIndex(${idx})" onkeydown="if(event.key==='Enter'){VaultApp.setHeroIndex(${idx})}" role="button" tabindex="0" aria-pressed="${active}" class="flex items-center space-x-3 p-2 ${active ? 'bg-surface-elevated border border-accent-discount' : 'bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong'} rounded-lg cursor-pointer transition-colors">
-              <div class="w-16 h-10 bg-surface-elevated rounded overflow-hidden shrink-0">
+            <div onclick="VaultApp.setHeroIndex(${idx})" onkeydown="if(event.key==='Enter'){VaultApp.setHeroIndex(${idx})}" role="button" tabindex="0" aria-pressed="${active}" class="flex items-center space-x-3 p-2.5 bg-near-black ${active ? 'ch-card-neon' : 'border border-hairline hover:border-neon-volt'} rounded-lg cursor-pointer transition-colors">
+              <div class="w-16 h-10 bg-pure-black border border-deep-charcoal rounded overflow-hidden shrink-0">
                 <img class="w-full h-full object-cover" src="${getGameArtwork(g)}" alt="" />
               </div>
               <div class="flex-1 min-w-0">
-                <div class="font-title-sm text-title-sm text-ink truncate">${escapeHtml(g.title)}</div>
-                <div class="font-caption-uppercase text-caption-uppercase text-ink-muted truncate">${escapeHtml(g.genre)}</div>
+                <div class="font-title-sm text-body-md font-semibold text-pure-white truncate">${escapeHtml(g.title)}</div>
+                <div class="ch-overline !text-micro text-silver truncate">${escapeHtml(g.genre)}</div>
               </div>
-              <span class="font-code text-code font-bold text-ink">${formatCurrency(g.price)}</span>
+              <span class="font-code text-body-sm font-bold text-pure-white">${formatCurrency(g.price)}</span>
             </div>
           `;
         }).join('');
@@ -444,10 +445,10 @@
         const q = (state.searchQuery || '').trim();
         const what = q ? `"${escapeHtml(q)}"` : (state.activeGenre ? `genre "${escapeHtml(state.activeGenre)}"` : 'these filters');
         gridEl.innerHTML = `
-          <div class="col-span-full bg-surface-card border border-hairline rounded-lg p-8 text-center space-y-2">
-            <span aria-hidden="true" class="material-symbols-outlined text-ink-muted text-[36px]">search_off</span>
-            <h4 class="font-title-md text-title-md text-ink">No titles match ${what}</h4>
-            <button onclick="VaultApp.clearStoreFilters()" class="px-2.5 py-1.5 text-ink-muted hover:text-ink font-button text-button transition-colors" type="button">Clear filters</button>
+          <div class="col-span-full ch-card p-10 text-center space-y-3">
+            <span aria-hidden="true" class="material-symbols-outlined text-silver text-[36px]">search_off</span>
+            <h4 class="font-basier font-semibold text-title-md text-pure-white">No titles match ${what}</h4>
+            <button onclick="VaultApp.clearStoreFilters()" class="ch-btn-ghost h-9 !px-4 font-button text-body-sm" type="button">Clear filters</button>
           </div>
         `;
       } else {
@@ -460,31 +461,31 @@
           let footer;
           if (isOwned) {
             footer = `
-              <button onclick="VaultApp.openLibraryGame(${g.id})" class="h-8 px-2.5 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-[12px] rounded-lg transition-colors active:translate-y-px" type="button">View in Library</button>
-              <span class="px-1.5 py-0.5 border border-accent-positive/40 text-accent-positive font-caption-uppercase text-caption-uppercase rounded">OWNED</span>`;
+              <button onclick="VaultApp.openLibraryGame(${g.id})" class="ch-btn-dark h-8 !py-0 !px-3 text-small" type="button">View in Library</button>
+              <span class="px-2 py-0.5 bg-forest-green border border-dark-forest text-pure-white ch-overline !text-micro rounded">OWNED</span>`;
           } else if (isInCart) {
             footer = `
-              <button onclick="VaultApp.switchView('cart')" class="h-8 px-2.5 bg-transparent border border-accent-discount text-accent-discount font-button text-[12px] rounded-lg transition-colors active:translate-y-px" type="button">In Cart</button>
-              <span class="font-code text-code font-bold text-ink">${formatCurrency(g.price)}</span>`;
+              <button onclick="VaultApp.switchView('cart')" class="ch-btn-ghost h-8 !py-0 !px-3 border-neon-volt text-neon-volt text-small" type="button">In Cart</button>
+              <span class="font-code text-body-sm font-bold text-pure-white">${formatCurrency(g.price)}</span>`;
           } else {
             footer = `
-              <button data-mutation onclick="VaultApp.addToCart(${g.id}, false)" class="h-8 px-2.5 bg-accent-discount hover:bg-primary-active disabled:bg-primary-disabled disabled:text-ink-subtle text-surface-canvas font-button text-[12px] font-bold rounded-lg transition-colors active:translate-y-px" type="button">Add to Cart</button>
-              <span class="font-code text-code font-bold text-ink">${formatCurrency(g.price)}</span>`;
+              <button data-mutation onclick="VaultApp.addToCart(${g.id}, false)" class="ch-btn-neon h-8 !py-0 !px-3 text-small" type="button">Add to Cart</button>
+              <span class="font-code text-body-sm font-bold text-pure-white">${formatCurrency(g.price)}</span>`;
           }
           return `
-            <article class="bg-surface-card border border-hairline hover:border-hairline-strong rounded-lg overflow-hidden flex flex-col justify-between group transition-colors">
+            <article class="ch-card ch-card-hover overflow-hidden flex flex-col justify-between group">
               <div class="cursor-pointer" onclick="VaultApp.openGameDetail(${g.id})">
-                <div class="relative aspect-video overflow-hidden bg-surface-elevated border-b border-hairline">
+                <div class="relative aspect-video overflow-hidden bg-pure-black border-b border-deep-charcoal">
                   <img class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-150" src="${getGameArtwork(g)}" alt="${escapeHtml(g.title)}" />
                 </div>
-                <div class="p-3 space-y-1">
-                  <div class="font-caption-uppercase text-caption-uppercase text-ink-muted">${escapeHtml(g.genre)}</div>
-                  <h4 class="font-title-sm text-title-sm text-ink truncate">${escapeHtml(g.title)}</h4>
-                  <div class="font-caption text-caption text-ink-muted truncate">${escapeHtml(pub)}</div>
+                <div class="p-4 space-y-1.5">
+                  <div class="ch-overline !text-small text-silver">${escapeHtml(g.genre)}</div>
+                  <h4 class="font-inter font-semibold text-body-lg text-pure-white truncate group-hover:text-neon-volt transition-colors">${escapeHtml(g.title)}</h4>
+                  <div class="font-caption text-body-sm text-silver truncate">${escapeHtml(pub)}</div>
                 </div>
               </div>
-              <div class="px-3 pb-3">
-                <div class="flex items-center justify-between border-t border-hairline pt-2.5 gap-2">${footer}</div>
+              <div class="px-4 pb-4">
+                <div class="flex items-center justify-between border-t border-deep-charcoal pt-3 gap-2">${footer}</div>
               </div>
             </article>
           `;
@@ -498,18 +499,18 @@
       momentumEl.innerHTML = games.map((g, idx) => {
         const isOwned = ownedIds.has(g.id);
         return `
-          <div onclick="VaultApp.openGameDetail(${g.id})" class="h-12 px-4 flex items-center justify-between bg-surface-canvas hover:bg-surface-elevated transition-colors cursor-pointer group">
-            <div class="flex items-center space-x-3 min-w-0">
-              <span aria-hidden="true" class="font-code text-code text-ink-subtle w-5">${String(idx + 1).padStart(2, '0')}</span>
-              <div class="w-10 h-7 bg-surface-elevated rounded overflow-hidden shrink-0">
+          <div onclick="VaultApp.openGameDetail(${g.id})" class="h-14 px-4 flex items-center justify-between bg-pure-black hover:bg-near-black transition-colors cursor-pointer group">
+            <div class="flex items-center space-x-3.5 min-w-0">
+              <span aria-hidden="true" class="font-code text-body-sm text-silver w-6">${String(idx + 1).padStart(2, '0')}</span>
+              <div class="w-11 h-8 bg-near-black border border-deep-charcoal rounded overflow-hidden shrink-0">
                 <img class="w-full h-full object-cover" src="${getGameArtwork(g)}" alt="" />
               </div>
-              <span class="font-body-sm text-body-sm text-ink font-semibold truncate">${escapeHtml(g.title)}</span>
-              <span class="hidden md:inline-block font-caption-uppercase text-caption-uppercase text-ink-muted">${escapeHtml(g.genre)}</span>
+              <span class="font-body-md text-pure-white font-semibold truncate group-hover:text-neon-volt transition-colors">${escapeHtml(g.title)}</span>
+              <span class="hidden md:inline-block ch-overline !text-micro text-silver">${escapeHtml(g.genre)}</span>
             </div>
             <div class="flex items-center space-x-3 shrink-0 pl-3">
-              ${isOwned ? '<span class="hidden sm:inline-block px-1.5 py-0.5 border border-accent-positive/40 text-accent-positive font-caption-uppercase text-caption-uppercase rounded">OWNED</span>' : ''}
-              <span class="font-code text-code text-ink font-bold w-20 text-right">${formatCurrency(g.price)}</span>
+              ${isOwned ? '<span class="hidden sm:inline-block px-2 py-0.5 bg-forest-green border border-dark-forest text-pure-white ch-overline !text-micro rounded">OWNED</span>' : ''}
+              <span class="font-code text-body-md text-pure-white font-bold w-24 text-right">${formatCurrency(g.price)}</span>
             </div>
           </div>
         `;
@@ -522,18 +523,18 @@
       const sortedByPrice = [...allGames].sort((a, b) => Number(a.price) - Number(b.price));
       const bestDeal = sortedByPrice[0];
       dealCard.innerHTML = `
-        <div class="flex items-start justify-between cursor-pointer" onclick="VaultApp.openGameDetail(${bestDeal.id})">
+        <div class="flex items-start justify-between cursor-pointer group" onclick="VaultApp.openGameDetail(${bestDeal.id})">
           <div>
-            <span class="font-caption-uppercase text-caption-uppercase text-ink-muted">BEST ENTRY VALUE</span>
-            <h5 class="font-title-sm text-title-sm text-ink">${escapeHtml(bestDeal.title)}</h5>
+            <span class="ch-overline !text-micro text-silver">BEST ENTRY VALUE</span>
+            <h5 class="font-inter font-semibold text-body-md text-pure-white group-hover:text-neon-volt transition-colors">${escapeHtml(bestDeal.title)}</h5>
           </div>
-          <span class="px-1.5 py-0.5 border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase rounded">${escapeHtml(bestDeal.genre)}</span>
+          <span class="px-2 py-0.5 border border-hairline text-silver ch-overline !text-micro rounded">${escapeHtml(bestDeal.genre)}</span>
         </div>
         <div class="flex items-center justify-between pt-2">
-          <span class="font-code text-title-sm text-ink font-bold">${formatCurrency(bestDeal.price)}</span>
+          <span class="font-code text-title-sm text-pure-white font-bold">${formatCurrency(bestDeal.price)}</span>
           ${ownedIds.has(bestDeal.id)
-            ? '<span class="px-1.5 py-0.5 border border-accent-positive/40 text-accent-positive font-caption-uppercase text-caption-uppercase rounded">OWNED</span>'
-            : `<button data-mutation onclick="VaultApp.addToCart(${bestDeal.id}, true)" class="h-8 px-3 bg-accent-discount hover:bg-primary-active text-surface-canvas font-button text-[12px] font-bold rounded-lg active:translate-y-px" type="button">Buy Now</button>`}
+            ? '<span class="px-2 py-0.5 bg-forest-green border border-dark-forest text-pure-white ch-overline !text-micro rounded">OWNED</span>'
+            : `<button data-mutation onclick="VaultApp.addToCart(${bestDeal.id}, true)" class="ch-btn-green h-8 !py-0 !px-3 text-small" type="button">Buy Now</button>`}
         </div>
       `;
     }
@@ -543,18 +544,18 @@
     if (recentEl && state.user) {
       const orders = [...(state.user.orders || [])].sort((a, b) => b.id - a.id).slice(0, 4);
       if (orders.length === 0) {
-        recentEl.innerHTML = '<div class="font-caption text-caption text-ink-muted">No orders yet for this account.</div>';
+        recentEl.innerHTML = '<div class="font-caption text-body-sm text-silver">No orders yet for this account.</div>';
       } else {
         recentEl.innerHTML = orders.map(o => {
           const g = allGames.find(item => item.id === o.gameId);
           const refunded = o.status === 2;
           return `
-            <div class="flex items-center justify-between p-2 bg-surface-canvas border border-hairline rounded">
+            <div class="flex items-center justify-between p-3 bg-pure-black border border-hairline rounded">
               <div class="min-w-0 pr-2">
-                <div class="font-body-sm text-ink font-medium truncate">${escapeHtml(g ? g.title : 'Game #' + o.gameId)}</div>
-                <div class="font-code text-[11px] text-ink-muted">Order #${o.id} • <span class="${refunded ? 'text-ink-muted' : 'text-accent-discount'}">${refunded ? 'REFUNDED' : 'ACTIVE'}</span></div>
+                <div class="font-body-sm text-pure-white font-semibold truncate">${escapeHtml(g ? g.title : 'Game #' + o.gameId)}</div>
+                <div class="font-code text-small text-silver">Order #${o.id} • <span class="${refunded ? 'text-silver' : 'text-neon-volt'}">${refunded ? 'REFUNDED' : 'ACTIVE'}</span></div>
               </div>
-              <span class="font-code text-code font-bold ${refunded ? 'text-ink-muted line-through' : 'text-ink'}">${formatCurrency(o.purchasedPrice)}</span>
+              <span class="font-code text-body-sm font-bold ${refunded ? 'text-silver line-through' : 'text-pure-white'}">${formatCurrency(o.purchasedPrice)}</span>
             </div>
           `;
         }).join('');
@@ -602,13 +603,13 @@
       const after = Number(state.user?.walletBalance || 0) - Number(g.price || 0);
       if (owned) {
         afterEl.textContent = 'Already in your library';
-        afterEl.className = 'font-code text-code text-accent-positive';
+        afterEl.className = 'font-code text-body-sm text-neon-volt';
       } else if (after < 0) {
         afterEl.textContent = `Wallet after purchase: ${formatCurrency(after)} — top up first`;
-        afterEl.className = 'font-code text-code text-accent-warning';
+        afterEl.className = 'font-code text-body-sm text-pale-yellow';
       } else {
         afterEl.textContent = `Wallet after purchase: ${formatCurrency(after)}`;
-        afterEl.className = 'font-code text-code text-accent-discount';
+        afterEl.className = 'font-code text-body-sm text-neon-volt';
       }
     }
 
@@ -621,7 +622,7 @@
     if (strip) {
       const thumbs = [art, ...GALLERY_STRIPS.slice(0, 4)];
       strip.innerHTML = thumbs.map((src, idx) => `
-        <button class="thumb-btn relative aspect-video bg-surface-card ${idx === 0 ? 'border-2 border-accent-discount' : 'border border-hairline hover:border-hairline-strong'} rounded overflow-hidden p-0.5 transition-all focus:outline-none" onclick="VaultApp.selectDetailThumb(this, '${src}')" type="button">
+        <button class="thumb-btn relative aspect-video bg-near-black ${idx === 0 ? 'border-2 border-accent-discount' : 'border border-hairline hover:border-hairline-strong'} rounded overflow-hidden p-0.5 transition-all focus:outline-none" onclick="VaultApp.selectDetailThumb(this, '${src}')" type="button">
           <img class="w-full h-full object-cover" src="${src}" alt="Preview ${idx + 1}" />
         </button>
       `).join('');
@@ -630,7 +631,7 @@
     const tagsEl = document.getElementById('detail-tags-list');
     if (tagsEl) {
       tagsEl.innerHTML = [g.genre, pub].map(tag =>
-        `<span class="px-1.5 py-0.5 border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase rounded">${escapeHtml(tag)}</span>`
+        `<span class="px-2.5 py-0.5 bg-pure-black border border-hairline text-silver ch-overline !text-micro rounded-full">${escapeHtml(tag)}</span>`
       ).join('');
     }
 
@@ -719,11 +720,11 @@
     if (!container) return;
     if (items.length === 0) {
       container.innerHTML = `
-        <div class="p-8 text-center space-y-3">
-          <span aria-hidden="true" class="material-symbols-outlined text-[40px] text-ink-muted">shopping_bag</span>
-          <div class="font-title-sm text-title-sm text-ink">Your cart is empty</div>
-          <p class="font-body-sm text-body-sm text-ink-muted">Select a game from the VAULT Storefront to check out.</p>
-          <button onclick="VaultApp.switchView('store')" class="h-10 px-4 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-button rounded-lg active:translate-y-px" type="button">Browse Store</button>
+        <div class="p-10 text-center space-y-3">
+          <span aria-hidden="true" class="material-symbols-outlined text-[40px] text-silver">shopping_bag</span>
+          <div class="font-basier font-semibold text-title-sm text-pure-white">Your cart is empty</div>
+          <p class="font-body-sm text-body-sm text-silver">Select a game from the VAULT Storefront to check out.</p>
+          <button onclick="VaultApp.switchView('store')" class="ch-btn-green inline-flex items-center font-button text-body-sm" type="button">Browse Store</button>
         </div>
       `;
       return;
@@ -732,23 +733,23 @@
     container.innerHTML = items.map(g => {
       const pub = PUBLISHER_NAMES[g.publisherId] || `Publisher #${g.publisherId}`;
       return `
-        <article class="p-4 sm:p-5 flex gap-4 items-center justify-between hover:bg-surface-elevated transition-colors duration-150">
+        <article class="p-4 sm:p-5 flex gap-4 items-center justify-between hover:bg-pure-black/60 transition-colors duration-150">
           <div class="flex items-center gap-4 min-w-0">
-            <div class="w-16 h-16 flex-shrink-0 bg-surface-elevated rounded overflow-hidden border border-hairline cursor-pointer" onclick="VaultApp.openGameDetail(${g.id})">
+            <div class="w-16 h-16 flex-shrink-0 bg-pure-black rounded overflow-hidden border border-hairline cursor-pointer" onclick="VaultApp.openGameDetail(${g.id})">
               <img class="w-full h-full object-cover" src="${getGameArtwork(g)}" alt="${escapeHtml(g.title)}" />
             </div>
-            <div class="flex flex-col gap-1 min-w-0">
-              <h3 class="font-title-sm text-title-sm text-ink truncate">${escapeHtml(g.title)}</h3>
-              <div class="flex items-center gap-2 flex-wrap font-caption text-caption text-ink-muted">
-                <span class="px-1.5 py-0.5 border border-hairline font-caption-uppercase text-caption-uppercase rounded">${escapeHtml(g.genre)}</span>
+            <div class="flex flex-col gap-1.5 min-w-0">
+              <h3 class="font-inter font-semibold text-body-md text-pure-white truncate">${escapeHtml(g.title)}</h3>
+              <div class="flex items-center gap-2 flex-wrap font-caption text-small text-silver">
+                <span class="px-2 py-0.5 bg-pure-black border border-hairline ch-overline !text-micro rounded">${escapeHtml(g.genre)}</span>
                 <span>${escapeHtml(pub)}</span>
                 <span class="font-code">SKU #${g.id}</span>
               </div>
             </div>
           </div>
-          <div class="flex flex-col items-end gap-1 shrink-0">
-            <span class="font-code text-code text-ink font-bold">${formatCurrency(g.price)}</span>
-            <button class="font-caption text-caption text-ink-muted hover:text-accent-danger transition-colors" onclick="VaultApp.removeFromCart(${g.id})" type="button">Remove</button>
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            <span class="font-code text-code text-pure-white font-bold">${formatCurrency(g.price)}</span>
+            <button class="font-caption text-small text-silver hover:text-neon-volt active:text-pale-yellow transition-colors" onclick="VaultApp.removeFromCart(${g.id})" type="button">Remove</button>
           </div>
         </article>
       `;
@@ -868,20 +869,20 @@
 
     if (sidebar) {
       if (filtered.length === 0) {
-        sidebar.innerHTML = '<div class="p-4 text-caption font-caption text-ink-muted">No matching owned games.</div>';
+        sidebar.innerHTML = '<div class="p-4 text-body-sm font-caption text-silver">No matching owned games.</div>';
       } else {
         sidebar.innerHTML = filtered.map(ug => {
           const g = ug.game || {};
           const selected = ug.gameId === state.selectedLibGameId;
           const acquired = ug.acquiredAt ? new Date(ug.acquiredAt).toLocaleDateString() : '';
           return `
-            <div onclick="VaultApp.openLibraryGame(${ug.gameId})" onkeydown="if(event.key==='Enter'){VaultApp.openLibraryGame(${ug.gameId})}" role="button" tabindex="0" aria-current="${selected}" class="${selected ? 'bg-surface-elevated border-l-2 border-accent-discount pl-2.5' : 'border-l-2 border-transparent pl-2.5 hover:bg-surface-elevated'} h-14 pr-3 flex items-center gap-3 cursor-pointer transition-colors">
-              <div class="w-10 h-10 bg-surface-elevated rounded overflow-hidden shrink-0 border border-hairline">
+            <div onclick="VaultApp.openLibraryGame(${ug.gameId})" onkeydown="if(event.key==='Enter'){VaultApp.openLibraryGame(${ug.gameId})}" role="button" tabindex="0" aria-current="${selected}" class="${selected ? 'bg-near-black border-l-2 border-neon-volt shadow-ch-inset pl-3' : 'border-l-2 border-transparent pl-3 hover:bg-near-black'} h-16 pr-3 flex items-center gap-3 cursor-pointer transition-colors">
+              <div class="w-11 h-11 bg-pure-black rounded overflow-hidden shrink-0 border border-hairline">
                 <img class="w-full h-full object-cover" src="${getGameArtwork(g)}" alt="" />
               </div>
               <div class="min-w-0">
-                <p class="font-title-sm text-title-sm text-ink truncate leading-tight">${escapeHtml(g.title)}</p>
-                <p class="font-code text-[12px] text-ink-muted">${escapeHtml(acquired)}</p>
+                <p class="font-inter font-semibold text-body-md text-pure-white truncate leading-tight">${escapeHtml(g.title)}</p>
+                <p class="font-code text-small text-silver">${escapeHtml(acquired)}</p>
               </div>
             </div>
           `;
@@ -943,7 +944,7 @@
     if (ledgerEl) {
       const sortedOrders = [...orders].sort((a, b) => b.id - a.id);
       if (sortedOrders.length === 0) {
-        ledgerEl.innerHTML = '<div class="py-3 text-caption text-ink-muted">No orders recorded.</div>';
+        ledgerEl.innerHTML = '<div class="py-3 text-body-sm text-silver">No orders recorded.</div>';
       } else {
         ledgerEl.innerHTML = sortedOrders.map(o => {
           const gObj = allGames.find(item => item.id === o.gameId);
@@ -953,20 +954,20 @@
           // §4.15 order status: ACTIVE (neon) / REFUNDED (muted, strikethrough price)
           const statusTag = isActive
             ? (refundable
-              ? '<span class="px-1.5 py-0.5 border border-accent-discount/50 text-accent-discount font-caption-uppercase text-caption-uppercase rounded">ACTIVE</span>'
-              : '<span class="px-1.5 py-0.5 border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase rounded">REFUND EXPIRED</span>')
-            : '<span class="px-1.5 py-0.5 border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase rounded">REFUNDED</span>';
+              ? '<span class="px-2 py-0.5 border border-neon-volt bg-olive-dark text-neon-volt ch-overline !text-micro rounded">ACTIVE</span>'
+              : '<span class="px-2 py-0.5 border border-hairline bg-pure-black text-silver ch-overline !text-micro rounded">REFUND EXPIRED</span>')
+            : '<span class="px-2 py-0.5 border border-hairline bg-pure-black text-silver ch-overline !text-micro rounded">REFUNDED</span>';
           return `
-            <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div class="font-title-sm text-title-sm text-ink">${escapeHtml(title)}</div>
-                <div class="font-code text-[12px] text-ink-muted">Order #${o.id} • ${o.purchasedAt ? new Date(o.purchasedAt).toLocaleString() : ''}</div>
+                <div class="font-inter font-semibold text-body-md text-pure-white">${escapeHtml(title)}</div>
+                <div class="font-code text-small text-silver">Order #${o.id} • ${o.purchasedAt ? new Date(o.purchasedAt).toLocaleString() : ''}</div>
               </div>
               <div class="flex items-center gap-3">
                 ${statusTag}
-                <span class="font-code text-code font-bold ${isActive ? 'text-ink' : 'text-ink-muted line-through'}">${formatCurrency(o.purchasedPrice)}</span>
+                <span class="font-code text-code font-bold ${isActive ? 'text-pure-white' : 'text-silver line-through'}">${formatCurrency(o.purchasedPrice)}</span>
                 ${refundable
-                  ? `<button data-mutation onclick="VaultApp.openRefundModalByOrderId(${o.id})" class="h-8 px-3 bg-accent-danger/10 hover:bg-accent-danger/20 border border-accent-danger text-accent-danger font-button text-[12px] font-semibold rounded-lg flex items-center gap-1 transition-colors active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">undo</span>Refund</button>`
+                  ? `<button data-mutation onclick="VaultApp.openRefundModalByOrderId(${o.id})" class="ch-btn-ghost h-8 !py-0 !px-3 text-small flex items-center gap-1" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">undo</span>Refund</button>`
                   : ''}
               </div>
             </div>
@@ -1000,30 +1001,30 @@
       const pub = PUBLISHER_NAMES[g.publisherId] || `Publisher #${g.publisherId}`;
       const isNew = state.flashGameId === g.id;
       return `
-        <tr class="hover:bg-surface-elevated transition-colors">
-          <td class="py-3 px-4 font-code text-code text-ink-muted border-l-2 ${isNew ? 'border-accent-discount' : 'border-transparent'}">#${g.id}</td>
-          <td class="py-3 px-3">
+        <tr class="hover:bg-pure-black/70 transition-colors">
+          <td class="py-3.5 px-4 font-code text-body-sm text-silver border-l-2 ${isNew ? 'border-neon-volt' : 'border-transparent'}">#${g.id}</td>
+          <td class="py-3.5 px-3">
             <div class="flex items-center gap-3">
-              <div class="w-14 h-9 rounded overflow-hidden bg-surface-elevated border border-hairline shrink-0">
+              <div class="w-14 h-9 rounded overflow-hidden bg-pure-black border border-hairline shrink-0">
                 <img class="w-full h-full object-cover" src="${getGameArtwork(g)}" alt="" />
               </div>
-              <div class="font-title-sm text-title-sm text-ink truncate min-w-0">${escapeHtml(g.title)}</div>
+              <div class="font-inter font-semibold text-body-md text-pure-white truncate min-w-0">${escapeHtml(g.title)}</div>
             </div>
           </td>
-          <td class="py-3 px-3">
-            <span class="px-1.5 py-0.5 border border-hairline text-ink-muted font-caption-uppercase text-caption-uppercase rounded">${escapeHtml(g.genre)}</span>
+          <td class="py-3.5 px-3">
+            <span class="px-2 py-0.5 border border-hairline bg-pure-black text-silver ch-overline !text-micro rounded">${escapeHtml(g.genre)}</span>
           </td>
-          <td class="py-3 px-3">
-            <div class="font-code text-[12px] text-ink">${escapeHtml(pub)}</div>
-            <span class="font-caption-uppercase text-[10px] tracking-[1.5px] font-bold text-accent-blue">PUBLISHER #${g.publisherId}</span>
+          <td class="py-3.5 px-3">
+            <div class="font-code text-small text-pure-white">${escapeHtml(pub)}</div>
+            <span class="ch-overline !text-micro text-neon-volt">PUBLISHER #${g.publisherId}</span>
           </td>
-          <td class="py-3 px-3 font-code text-code text-ink font-bold">${formatCurrency(g.price)}</td>
-          <td class="py-3 px-4 text-right">
-            <button onclick="VaultApp.openGameDetail(${g.id})" class="h-8 px-2.5 bg-surface-card hover:bg-surface-elevated border border-hairline hover:border-hairline-strong text-ink font-button text-[12px] rounded-lg transition-colors active:translate-y-px" type="button">Inspect</button>
+          <td class="py-3.5 px-3 font-code text-body-md text-pure-white font-bold">${formatCurrency(g.price)}</td>
+          <td class="py-3.5 px-4 text-right">
+            <button onclick="VaultApp.openGameDetail(${g.id})" class="ch-btn-dark h-8 !py-0 !px-3 text-small" type="button">Inspect</button>
           </td>
         </tr>
       `;
-    }).join('') || '<tr><td colspan="6" class="py-6 text-center text-ink-muted font-body-sm">No matching games found.</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="py-8 text-center text-silver font-body-sm">No matching games found.</td></tr>';
   }
 
   function renderAll() {
@@ -1223,10 +1224,10 @@
       const active = tab.getAttribute('data-view') === viewName || (viewName === 'detail' && tab.getAttribute('data-view') === 'store');
       if (active) {
         tab.classList.add('text-accent-discount', 'border-b-2', 'border-accent-discount');
-        tab.classList.remove('text-ink-muted');
+        tab.classList.remove('text-pure-white');
       } else {
         tab.classList.remove('text-accent-discount', 'border-b-2', 'border-accent-discount');
-        tab.classList.add('text-ink-muted');
+        tab.classList.add('text-pure-white');
       }
     });
 
@@ -1239,11 +1240,11 @@
       const match = (b.getAttribute('data-category') || '').toLowerCase() === genre.toLowerCase();
       b.setAttribute('aria-pressed', String(match));
       if (match) {
-        b.classList.add('bg-surface-elevated', 'border-accent-discount', 'text-accent-discount');
-        b.classList.remove('bg-surface-card', 'border-hairline', 'text-ink-muted', 'hover:border-hairline-strong', 'hover:text-ink');
+        b.classList.add('bg-surface-elevated', 'border-accent-discount', 'text-accent-discount', 'shadow-ch-inset');
+        b.classList.remove('bg-surface-card', 'border-hairline', 'text-ink-muted', 'hover:border-neon-volt', 'hover:text-neon-volt');
       } else {
-        b.classList.remove('bg-surface-elevated', 'border-accent-discount', 'text-accent-discount');
-        b.classList.add('bg-surface-card', 'border-hairline', 'text-ink-muted', 'hover:border-hairline-strong', 'hover:text-ink');
+        b.classList.remove('bg-surface-elevated', 'border-accent-discount', 'text-accent-discount', 'shadow-ch-inset');
+        b.classList.add('bg-surface-card', 'border-hairline', 'text-ink-muted', 'hover:border-neon-volt', 'hover:text-neon-volt');
       }
     });
     syncGenreControls();

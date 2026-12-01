@@ -6,34 +6,50 @@ namespace GameStoreServer.Controllers;
 
 [ApiController]
 [Route("gamestore/v1/")]
-public class GameStoreController : ControllerBase
+public class GameStoreController(GamestoreContext context) : ControllerBase
 {
     // 1. GET /gamestore/v1/games
     [HttpGet("games")]
-    public IActionResult GetGames([FromQuery] string? genre, [FromQuery] string? search)
+    public async Task<IActionResult> GetGames(
+        [FromQuery] string? genre,
+        [FromQuery] string? search,
+        [FromQuery] int? limit,
+        [FromQuery] int? offset,
+        CancellationToken ct = default)
     {
-        using var context = new GamestoreContext();
-        IQueryable<Game> query = context.Games;
+        IQueryable<Game> query = context.Games.AsNoTracking();
 
-        if (!string.IsNullOrEmpty(genre))
+        if (!string.IsNullOrWhiteSpace(genre))
         {
-            query = query.Where(g => g.Genre.ToLower() == genre.ToLower());
+            var gLower = genre.Trim().ToLower();
+            query = query.Where(g => g.Genre.ToLower() == gLower);
         }
 
-        if (!string.IsNullOrEmpty(search))
+        if (!string.IsNullOrWhiteSpace(search))
         {
-            query = query.Where(g => g.Title.ToLower().Contains(search.ToLower()));
+            var sLower = search.Trim().ToLower();
+            query = query.Where(g => g.Title.ToLower().Contains(sLower));
         }
 
-        return Ok(query.ToList());
+        query = query.OrderBy(g => g.Id);
+
+        if (offset is > 0)
+        {
+            query = query.Skip(offset.Value);
+        }
+        if (limit is > 0)
+        {
+            query = query.Take(Math.Min(limit.Value, 200));
+        }
+
+        return Ok(await query.ToListAsync(ct));
     }
 
     // 2. GET /gamestore/v1/games/{id}
     [HttpGet("games/{id}")]
-    public IActionResult GetGameById(int id)
+    public async Task<IActionResult> GetGameById(int id, CancellationToken ct = default)
     {
-        using var context = new GamestoreContext();
-        var game = context.Games.SingleOrDefault(g => g.Id == id);
+        var game = await context.Games.AsNoTracking().SingleOrDefaultAsync(g => g.Id == id, ct);
         if (game == null)
         {
             return NotFound("Game not found.");
@@ -43,7 +59,7 @@ public class GameStoreController : ControllerBase
 
     // 3. POST /gamestore/v1/games
     [HttpPost("games")]
-    public IActionResult CreateGame([FromBody] GameCreateDto dto)
+    public async Task<IActionResult> CreateGame([FromBody] GameCreateDto dto, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(dto.Title) || string.IsNullOrWhiteSpace(dto.Genre))
         {
@@ -54,8 +70,7 @@ public class GameStoreController : ControllerBase
             return BadRequest("Game price must be non-negative.");
         }
 
-        using var context = new GamestoreContext();
-        var publisher = context.Users.Find(dto.PublisherId);
+        var publisher = await context.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == dto.PublisherId, ct);
         if (publisher == null || !string.Equals(publisher.Role, "publisher", StringComparison.OrdinalIgnoreCase))
         {
             return BadRequest("Valid publisher account not found.");
@@ -63,16 +78,18 @@ public class GameStoreController : ControllerBase
 
         var game = new Game(dto.Title.Trim(), dto.Genre.Trim(), dto.Price, dto.PublisherId);
         context.Games.Add(game);
-        context.SaveChanges();
+        await context.SaveChangesAsync(ct);
         return Ok(game);
     }
 
     // 4. GET /gamestore/v1/users/{id}
     [HttpGet("users/{id}")]
-    public IActionResult GetUserById(int id)
+    public async Task<IActionResult> GetUserById(int id, CancellationToken ct = default)
     {
-        using var context = new GamestoreContext();
-        var user = context.Users.Include(u => u.Orders).SingleOrDefault(u => u.Id == id);
+        var user = await context.Users
+            .AsNoTracking()
+            .Include(u => u.Orders)
+            .SingleOrDefaultAsync(u => u.Id == id, ct);
         if (user == null)
         {
             return NotFound("User not found.");
@@ -82,26 +99,25 @@ public class GameStoreController : ControllerBase
 
     // 5. GET /gamestore/v1/users/{id}/games
     [HttpGet("users/{id}/games")]
-    public IActionResult GetUserGames(int id)
+    public async Task<IActionResult> GetUserGames(int id, CancellationToken ct = default)
     {
-        using var context = new GamestoreContext();
-        if (!context.Users.Any(u => u.Id == id))
+        if (!await context.Users.AsNoTracking().AnyAsync(u => u.Id == id, ct))
         {
             return NotFound("User not found.");
         }
-        var userGames = context.UserGames
+        var userGames = await context.UserGames
+            .AsNoTracking()
             .Where(ug => ug.UserId == id)
             .Include(ug => ug.Game)
-            .ToList();
+            .ToListAsync(ct);
         return Ok(userGames);
     }
 
     // 6. POST /gamestore/v1/users/{id}:topup
     [HttpPost("users/{id}:topup")]
-    public IActionResult TopUpWallet(int id, [FromBody] decimal amount)
+    public async Task<IActionResult> TopUpWallet(int id, [FromBody] decimal amount, CancellationToken ct = default)
     {
-        using var context = new GamestoreContext();
-        var user = context.Users.Find(id);
+        var user = await context.Users.FindAsync([id], ct);
         if (user == null)
         {
             return NotFound("User not found.");
@@ -112,17 +128,18 @@ public class GameStoreController : ControllerBase
         }
 
         user.WalletBalance += amount;
-        context.SaveChanges();
+        await context.SaveChangesAsync(ct);
         return Ok(user);
     }
 
     // 7. POST /gamestore/v1/users/{id}:buy
     [HttpPost("users/{id}:buy")]
-    public IActionResult BuyGame(int id, [FromBody] BuyGameDto dto)
+    public async Task<IActionResult> BuyGame(int id, [FromBody] BuyGameDto dto, CancellationToken ct = default)
     {
-        using var context = new GamestoreContext();
-        var user = context.Users.Find(id);
-        var game = context.Games.Find(dto.GameId);
+        await using var tx = await context.Database.BeginTransactionAsync(ct);
+
+        var user = await context.Users.FindAsync([id], ct);
+        var game = await context.Games.AsNoTracking().SingleOrDefaultAsync(g => g.Id == dto.GameId, ct);
 
         if (user == null)
         {
@@ -133,12 +150,12 @@ public class GameStoreController : ControllerBase
             return NotFound("Game not found.");
         }
 
-        if (user.Role != "customer")
+        if (!string.Equals(user.Role, "customer", StringComparison.OrdinalIgnoreCase))
         {
             return BadRequest("Only customers can buy games.");
         }
 
-        if (context.UserGames.Any(ug => ug.UserId == id && ug.GameId == dto.GameId))
+        if (await context.UserGames.AnyAsync(ug => ug.UserId == id && ug.GameId == dto.GameId, ct))
         {
             return BadRequest("User already owns this game.");
         }
@@ -167,16 +184,18 @@ public class GameStoreController : ControllerBase
         };
         context.Orders.Add(order);
 
-        context.SaveChanges();
+        await context.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
         return Ok(order);
     }
 
     // 8. POST /gamestore/v1/orders/{orderId}:refund
     [HttpPost("orders/{orderId}:refund")]
-    public IActionResult RefundOrder(int orderId)
+    public async Task<IActionResult> RefundOrder(int orderId, CancellationToken ct = default)
     {
-        using var context = new GamestoreContext();
-        var order = context.Orders.SingleOrDefault(o => o.Id == orderId && o.Status == 1);
+        await using var tx = await context.Database.BeginTransactionAsync(ct);
+
+        var order = await context.Orders.SingleOrDefaultAsync(o => o.Id == orderId && o.Status == 1, ct);
         if (order == null)
         {
             return BadRequest("Active order not found or already refunded.");
@@ -188,7 +207,7 @@ public class GameStoreController : ControllerBase
             return BadRequest("Refund period (14 days) has expired.");
         }
 
-        var user = context.Users.Find(order.UserId);
+        var user = await context.Users.FindAsync([order.UserId], ct);
         if (user == null)
         {
             return BadRequest("User not found.");
@@ -197,13 +216,14 @@ public class GameStoreController : ControllerBase
         order.Status = 2;
         user.WalletBalance += order.PurchasedPrice;
 
-        var userGame = context.UserGames.FirstOrDefault(ug => ug.UserId == order.UserId && ug.GameId == order.GameId);
+        var userGame = await context.UserGames.FirstOrDefaultAsync(ug => ug.UserId == order.UserId && ug.GameId == order.GameId, ct);
         if (userGame != null)
         {
             context.UserGames.Remove(userGame);
         }
 
-        context.SaveChanges();
+        await context.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
         return Ok(order);
     }
 }

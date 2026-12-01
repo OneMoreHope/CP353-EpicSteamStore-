@@ -82,6 +82,35 @@
     return (num < 0 ? '-$' : '$') + Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  function formatDate(val) {
+    if (!val) return '';
+    const d = new Date(val);
+    return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function formatDateTime(val) {
+    if (!val) return '';
+    const d = new Date(val);
+    return isNaN(d.getTime()) ? '' : d.toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function setInlineError(msgEl, inputs, message) {
+    inputs.forEach(el => {
+      if (!el) return;
+      el.classList.toggle('border-accent-danger', Boolean(message));
+      if (message) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+    });
+    if (!msgEl) return;
+    if (message) {
+      msgEl.textContent = message;
+      msgEl.classList.remove('hidden');
+    } else {
+      msgEl.textContent = '';
+      msgEl.classList.add('hidden');
+    }
+  }
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -206,9 +235,9 @@
     gridEl.innerHTML = `
       <div class="col-span-full ch-card p-10 text-center space-y-3" role="alert">
         <span aria-hidden="true" class="material-symbols-outlined text-pale-yellow text-[36px]">cloud_off</span>
-        <h4 class="font-basier font-semibold text-title-md text-pure-white">Cannot reach /gamestore/v1 — start GameStoreServer</h4>
+        <h3 class="font-basier font-semibold text-title-md text-pure-white">Cannot reach /gamestore/v1 — start GameStoreServer</h3>
         <p class="font-body-sm text-body-sm text-silver">Check that the API and PostgreSQL are running, then retry.</p>
-        <button onclick="VaultApp.retryConnection()" class="ch-btn-dark h-10 !py-0 !px-5 font-button text-body-sm" type="button">Retry</button>
+        <button data-action="retry-connection" class="ch-btn-dark h-10 py-0 px-5 font-button text-body-sm" type="button">Retry</button>
       </div>`;
     const countEl = document.getElementById('store-games-count');
     if (countEl) countEl.textContent = '0 TITLES';
@@ -316,12 +345,10 @@
       saveCart();
     }
     renderNavbar();
-    renderCart();
-    renderStore();
-    if (state.detailGame) renderDetail();
     if (goToCart) {
       switchView('cart');
     } else {
+      renderActiveView();
       const game = (state.allGames.length ? state.allGames : state.games).find(g => g.id === id);
       showToast('Added to Cart', `${game ? game.title : 'Game #' + id} queued for checkout.`);
     }
@@ -331,16 +358,14 @@
     state.cartIds = state.cartIds.filter(id => id !== Number(gameId));
     saveCart();
     renderNavbar();
-    renderCart();
-    renderStore();
+    renderActiveView();
   }
 
   function clearCart() {
     state.cartIds = [];
     saveCart();
     renderNavbar();
-    renderCart();
-    renderStore();
+    renderActiveView();
   }
 
   // Rendering: Navbar
@@ -394,7 +419,7 @@
         // One dot per game while that stays compact; beyond 10 the counter alone shows position
         dotsEl.innerHTML = cycleItems.length <= 10
           ? cycleItems.map((g, idx) =>
-            `<button type="button" aria-label="Show ${escapeHtml(g.title)}" onclick="VaultApp.setHeroIndex(${idx})" class="w-2.5 h-2.5 rounded-full transition-colors ${idx === state.heroIndex ? 'bg-neon-volt' : 'bg-charcoal-solid hover:bg-silver'}"></button>`
+            `<button type="button" aria-label="Show ${escapeHtml(g.title)}" aria-current="${idx === state.heroIndex}" data-hero-index="${idx}" class="w-2.5 h-2.5 rounded-full transition-colors ${idx === state.heroIndex ? 'bg-neon-volt' : 'bg-charcoal-solid hover:bg-silver'}"></button>`
           ).join('')
           : '';
       }
@@ -402,16 +427,16 @@
         cycleList.innerHTML = cycleItems.map((g, idx) => {
           const active = idx === state.heroIndex;
           return `
-            <div onclick="VaultApp.setHeroIndex(${idx})" onkeydown="if(event.key==='Enter'){VaultApp.setHeroIndex(${idx})}" role="button" tabindex="0" aria-pressed="${active}" class="flex items-center space-x-3 p-2.5 bg-near-black ${active ? 'ch-card-neon' : 'border border-hairline hover:border-neon-volt'} rounded-lg cursor-pointer transition-colors">
+            <button type="button" data-hero-index="${idx}" aria-pressed="${active}" class="w-full text-left flex items-center space-x-3 p-2.5 bg-near-black ${active ? 'ch-card-neon' : 'border border-hairline hover:border-neon-volt'} rounded-lg cursor-pointer transition-colors">
               <div class="w-16 h-10 bg-pure-black border border-deep-charcoal rounded overflow-hidden shrink-0">
-                <img class="w-full h-full object-cover" src="${getGameArtwork(g)}" alt="" />
+                <img class="w-full h-full object-cover" loading="lazy" decoding="async" src="${getGameArtwork(g)}" alt="" />
               </div>
               <div class="flex-1 min-w-0">
                 <div class="font-title-sm text-body-md font-semibold text-pure-white truncate">${escapeHtml(g.title)}</div>
-                <div class="ch-overline !text-micro text-silver truncate">${escapeHtml(g.genre)}</div>
+                <div class="ch-overline text-micro text-silver truncate">${escapeHtml(g.genre)}</div>
               </div>
               <span class="font-code text-body-sm font-bold text-pure-white">${formatCurrency(g.price)}</span>
-            </div>
+            </button>
           `;
         }).join('');
 
@@ -447,8 +472,8 @@
         gridEl.innerHTML = `
           <div class="col-span-full ch-card p-10 text-center space-y-3">
             <span aria-hidden="true" class="material-symbols-outlined text-silver text-[36px]">search_off</span>
-            <h4 class="font-basier font-semibold text-title-md text-pure-white">No titles match ${what}</h4>
-            <button onclick="VaultApp.clearStoreFilters()" class="ch-btn-ghost h-9 !px-4 font-button text-body-sm" type="button">Clear filters</button>
+            <h3 class="font-basier font-semibold text-title-md text-pure-white">No titles match ${what}</h3>
+            <button data-action="clear-filters" class="ch-btn-ghost h-9 px-4 font-button text-body-sm" type="button">Clear filters</button>
           </div>
         `;
       } else {
@@ -461,29 +486,29 @@
           let footer;
           if (isOwned) {
             footer = `
-              <button onclick="VaultApp.openLibraryGame(${g.id})" class="ch-btn-dark h-8 !py-0 !px-3 text-small" type="button">View in Library</button>
-              <span class="px-2 py-0.5 bg-forest-green border border-dark-forest text-pure-white ch-overline !text-micro rounded">OWNED</span>`;
+              <button data-open-library="${g.id}" class="ch-btn-dark h-8 py-0 px-3 text-small" type="button">View in Library</button>
+              <span class="px-2 py-0.5 bg-forest-green border border-dark-forest text-pure-white ch-overline text-micro rounded">OWNED</span>`;
           } else if (isInCart) {
             footer = `
-              <button onclick="VaultApp.switchView('cart')" class="ch-btn-ghost h-8 !py-0 !px-3 border-neon-volt text-neon-volt text-small" type="button">In Cart</button>
+              <button data-nav-view="cart" class="ch-btn-ghost h-8 py-0 px-3 border-neon-volt text-neon-volt text-small" type="button">In Cart</button>
               <span class="font-code text-body-sm font-bold text-pure-white">${formatCurrency(g.price)}</span>`;
           } else {
             footer = `
-              <button data-mutation onclick="VaultApp.addToCart(${g.id}, false)" class="ch-btn-neon h-8 !py-0 !px-3 text-small" type="button">Add to Cart</button>
+              <button data-mutation data-add-cart="${g.id}" class="ch-btn-neon h-8 py-0 px-3 text-small" type="button">Add to Cart</button>
               <span class="font-code text-body-sm font-bold text-pure-white">${formatCurrency(g.price)}</span>`;
           }
           return `
             <article class="ch-card ch-card-hover overflow-hidden flex flex-col justify-between group">
-              <div class="cursor-pointer" onclick="VaultApp.openGameDetail(${g.id})">
+              <button type="button" class="w-full text-left cursor-pointer focus:outline-none" data-game-detail="${g.id}">
                 <div class="relative aspect-video overflow-hidden bg-pure-black border-b border-deep-charcoal">
-                  <img class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-150" src="${getGameArtwork(g)}" alt="${escapeHtml(g.title)}" />
+                  <img class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-150" loading="lazy" decoding="async" src="${getGameArtwork(g)}" alt="${escapeHtml(g.title)}" />
                 </div>
                 <div class="p-4 space-y-1.5">
-                  <div class="ch-overline !text-small text-silver">${escapeHtml(g.genre)}</div>
-                  <h4 class="font-inter font-semibold text-body-lg text-pure-white truncate group-hover:text-neon-volt transition-colors">${escapeHtml(g.title)}</h4>
+                  <div class="ch-overline text-small text-silver">${escapeHtml(g.genre)}</div>
+                  <h3 class="font-inter font-semibold text-body-lg text-pure-white truncate group-hover:text-neon-volt transition-colors">${escapeHtml(g.title)}</h3>
                   <div class="font-caption text-body-sm text-silver truncate">${escapeHtml(pub)}</div>
                 </div>
-              </div>
+              </button>
               <div class="px-4 pb-4">
                 <div class="flex items-center justify-between border-t border-deep-charcoal pt-3 gap-2">${footer}</div>
               </div>
@@ -499,20 +524,20 @@
       momentumEl.innerHTML = games.map((g, idx) => {
         const isOwned = ownedIds.has(g.id);
         return `
-          <div onclick="VaultApp.openGameDetail(${g.id})" class="h-14 px-4 flex items-center justify-between bg-pure-black hover:bg-near-black transition-colors cursor-pointer group">
-            <div class="flex items-center space-x-3.5 min-w-0">
+          <button type="button" data-game-detail="${g.id}" class="w-full text-left h-14 px-4 flex items-center justify-between bg-pure-black hover:bg-near-black transition-colors cursor-pointer group">
+            <span class="flex items-center space-x-3.5 min-w-0">
               <span aria-hidden="true" class="font-code text-body-sm text-silver w-6">${String(idx + 1).padStart(2, '0')}</span>
-              <div class="w-11 h-8 bg-near-black border border-deep-charcoal rounded overflow-hidden shrink-0">
-                <img class="w-full h-full object-cover" src="${getGameArtwork(g)}" alt="" />
-              </div>
+              <span class="w-11 h-8 bg-near-black border border-deep-charcoal rounded overflow-hidden shrink-0">
+                <img class="w-full h-full object-cover" loading="lazy" decoding="async" src="${getGameArtwork(g)}" alt="" />
+              </span>
               <span class="font-body-md text-pure-white font-semibold truncate group-hover:text-neon-volt transition-colors">${escapeHtml(g.title)}</span>
-              <span class="hidden md:inline-block ch-overline !text-micro text-silver">${escapeHtml(g.genre)}</span>
-            </div>
-            <div class="flex items-center space-x-3 shrink-0 pl-3">
-              ${isOwned ? '<span class="hidden sm:inline-block px-2 py-0.5 bg-forest-green border border-dark-forest text-pure-white ch-overline !text-micro rounded">OWNED</span>' : ''}
+              <span class="hidden md:inline-block ch-overline text-micro text-silver">${escapeHtml(g.genre)}</span>
+            </span>
+            <span class="flex items-center space-x-3 shrink-0 pl-3">
+              ${isOwned ? '<span class="hidden sm:inline-block px-2 py-0.5 bg-forest-green border border-dark-forest text-pure-white ch-overline text-micro rounded">OWNED</span>' : ''}
               <span class="font-code text-body-md text-pure-white font-bold w-24 text-right">${formatCurrency(g.price)}</span>
-            </div>
-          </div>
+            </span>
+          </button>
         `;
       }).join('');
     }
@@ -523,18 +548,18 @@
       const sortedByPrice = [...allGames].sort((a, b) => Number(a.price) - Number(b.price));
       const bestDeal = sortedByPrice[0];
       dealCard.innerHTML = `
-        <div class="flex items-start justify-between cursor-pointer group" onclick="VaultApp.openGameDetail(${bestDeal.id})">
-          <div>
-            <span class="ch-overline !text-micro text-silver">BEST ENTRY VALUE</span>
-            <h5 class="font-inter font-semibold text-body-md text-pure-white group-hover:text-neon-volt transition-colors">${escapeHtml(bestDeal.title)}</h5>
-          </div>
-          <span class="px-2 py-0.5 border border-hairline text-silver ch-overline !text-micro rounded">${escapeHtml(bestDeal.genre)}</span>
-        </div>
+        <button type="button" class="w-full text-left flex items-start justify-between cursor-pointer group" data-game-detail="${bestDeal.id}">
+          <span>
+            <span class="ch-overline text-micro text-silver block">BEST ENTRY VALUE</span>
+            <span class="font-inter font-semibold text-body-md text-pure-white group-hover:text-neon-volt transition-colors block">${escapeHtml(bestDeal.title)}</span>
+          </span>
+          <span class="px-2 py-0.5 border border-hairline text-silver ch-overline text-micro rounded shrink-0">${escapeHtml(bestDeal.genre)}</span>
+        </button>
         <div class="flex items-center justify-between pt-2">
           <span class="font-code text-title-sm text-pure-white font-bold">${formatCurrency(bestDeal.price)}</span>
           ${ownedIds.has(bestDeal.id)
-            ? '<span class="px-2 py-0.5 bg-forest-green border border-dark-forest text-pure-white ch-overline !text-micro rounded">OWNED</span>'
-            : `<button data-mutation onclick="VaultApp.addToCart(${bestDeal.id}, true)" class="ch-btn-green h-8 !py-0 !px-3 text-small" type="button">Buy Now</button>`}
+            ? '<span class="px-2 py-0.5 bg-forest-green border border-dark-forest text-pure-white ch-overline text-micro rounded">OWNED</span>'
+            : `<button data-mutation data-buy-now="${bestDeal.id}" class="ch-btn-green h-8 py-0 px-3 text-small" type="button">Buy Now</button>`}
         </div>
       `;
     }
@@ -568,8 +593,7 @@
     try {
       const game = await apiFetch(`/games/${gameId}`);
       state.detailGame = game;
-      renderDetail();
-      switchView('detail');
+      switchView('detail', { moveFocus: true });
     } catch (err) {
       showToast('Load Failed', err.message, true);
     }
@@ -622,8 +646,8 @@
     if (strip) {
       const thumbs = [art, ...GALLERY_STRIPS.slice(0, 4)];
       strip.innerHTML = thumbs.map((src, idx) => `
-        <button class="thumb-btn relative aspect-video bg-near-black ${idx === 0 ? 'border-2 border-accent-discount' : 'border border-hairline hover:border-hairline-strong'} rounded overflow-hidden p-0.5 transition-all focus:outline-none" onclick="VaultApp.selectDetailThumb(this, '${src}')" type="button">
-          <img class="w-full h-full object-cover" src="${src}" alt="Preview ${idx + 1}" />
+        <button class="thumb-btn relative aspect-video bg-near-black ${idx === 0 ? 'border-2 border-accent-discount' : 'border border-hairline hover:border-hairline-strong'} rounded overflow-hidden p-0.5 transition-all focus:outline-none" data-select-thumb="${escapeHtml(src)}" type="button">
+          <img class="w-full h-full object-cover" loading="lazy" decoding="async" src="${src}" alt="Preview ${idx + 1}" />
         </button>
       `).join('');
     }
@@ -631,7 +655,7 @@
     const tagsEl = document.getElementById('detail-tags-list');
     if (tagsEl) {
       tagsEl.innerHTML = [g.genre, pub].map(tag =>
-        `<span class="px-2.5 py-0.5 bg-pure-black border border-hairline text-silver ch-overline !text-micro rounded-full">${escapeHtml(tag)}</span>`
+        `<span class="px-2.5 py-0.5 bg-pure-black border border-hairline text-silver ch-overline text-micro rounded-full">${escapeHtml(tag)}</span>`
       ).join('');
     }
 
@@ -644,7 +668,7 @@
       addBtn.onclick = () => addToCart(g.id, false);
     }
     if (buyBtn) {
-      buyBtn.innerHTML = `<span class="material-symbols-outlined text-[18px]">${owned ? 'play_arrow' : 'bolt'}</span><span>${owned ? 'View in Library' : 'Buy Now'}</span>`;
+      buyBtn.innerHTML = `<span aria-hidden="true" class="material-symbols-outlined text-[18px]">${owned ? 'play_arrow' : 'bolt'}</span><span>${owned ? 'View in Library' : 'Buy Now'}</span>`;
       buyBtn.onclick = () => owned ? openLibraryGame(g.id) : addToCart(g.id, true);
     }
   }
@@ -724,7 +748,7 @@
           <span aria-hidden="true" class="material-symbols-outlined text-[40px] text-silver">shopping_bag</span>
           <div class="font-basier font-semibold text-title-sm text-pure-white">Your cart is empty</div>
           <p class="font-body-sm text-body-sm text-silver">Select a game from the VAULT Storefront to check out.</p>
-          <button onclick="VaultApp.switchView('store')" class="ch-btn-green inline-flex items-center font-button text-body-sm" type="button">Browse Store</button>
+          <button data-nav-view="store" class="ch-btn-green inline-flex items-center font-button text-body-sm" type="button">Browse Store</button>
         </div>
       `;
       return;
@@ -735,13 +759,13 @@
       return `
         <article class="p-4 sm:p-5 flex gap-4 items-center justify-between hover:bg-pure-black/60 transition-colors duration-150">
           <div class="flex items-center gap-4 min-w-0">
-            <div class="w-16 h-16 flex-shrink-0 bg-pure-black rounded overflow-hidden border border-hairline cursor-pointer" onclick="VaultApp.openGameDetail(${g.id})">
-              <img class="w-full h-full object-cover" src="${getGameArtwork(g)}" alt="${escapeHtml(g.title)}" />
-            </div>
+            <button type="button" aria-label="View ${escapeHtml(g.title)}" class="w-16 h-16 flex-shrink-0 bg-pure-black rounded overflow-hidden border border-hairline cursor-pointer" data-game-detail="${g.id}">
+              <img class="w-full h-full object-cover" loading="lazy" decoding="async" src="${getGameArtwork(g)}" alt="${escapeHtml(g.title)}" />
+            </button>
             <div class="flex flex-col gap-1.5 min-w-0">
               <h3 class="font-inter font-semibold text-body-md text-pure-white truncate">${escapeHtml(g.title)}</h3>
               <div class="flex items-center gap-2 flex-wrap font-caption text-small text-silver">
-                <span class="px-2 py-0.5 bg-pure-black border border-hairline ch-overline !text-micro rounded">${escapeHtml(g.genre)}</span>
+                <span class="px-2 py-0.5 bg-pure-black border border-hairline ch-overline text-micro rounded">${escapeHtml(g.genre)}</span>
                 <span>${escapeHtml(pub)}</span>
                 <span class="font-code">SKU #${g.id}</span>
               </div>
@@ -749,7 +773,7 @@
           </div>
           <div class="flex flex-col items-end gap-1.5 shrink-0">
             <span class="font-code text-code text-pure-white font-bold">${formatCurrency(g.price)}</span>
-            <button class="font-caption text-small text-silver hover:text-neon-volt active:text-pale-yellow transition-colors" onclick="VaultApp.removeFromCart(${g.id})" type="button">Remove</button>
+            <button class="font-caption text-small text-silver hover:text-neon-volt active:text-pale-yellow transition-colors" data-remove-cart="${g.id}" type="button">Remove</button>
           </div>
         </article>
       `;
@@ -830,8 +854,7 @@
   // Rendering: View 4 - User Library
   function openLibraryGame(gameId) {
     state.selectedLibGameId = Number(gameId);
-    renderLibrary();
-    switchView('library');
+    switchView('library', { moveFocus: true });
   }
 
   function renderLibrary() {
@@ -874,17 +897,17 @@
         sidebar.innerHTML = filtered.map(ug => {
           const g = ug.game || {};
           const selected = ug.gameId === state.selectedLibGameId;
-          const acquired = ug.acquiredAt ? new Date(ug.acquiredAt).toLocaleDateString() : '';
+          const acquired = formatDate(ug.acquiredAt);
           return `
-            <div onclick="VaultApp.openLibraryGame(${ug.gameId})" onkeydown="if(event.key==='Enter'){VaultApp.openLibraryGame(${ug.gameId})}" role="button" tabindex="0" aria-current="${selected}" class="${selected ? 'bg-near-black border-l-2 border-neon-volt shadow-ch-inset pl-3' : 'border-l-2 border-transparent pl-3 hover:bg-near-black'} h-16 pr-3 flex items-center gap-3 cursor-pointer transition-colors">
+            <button type="button" data-open-library="${ug.gameId}" aria-current="${selected}" class="w-full text-left ${selected ? 'bg-near-black border-l-2 border-neon-volt shadow-ch-inset pl-3' : 'border-l-2 border-transparent pl-3 hover:bg-near-black'} h-16 pr-3 flex items-center gap-3 cursor-pointer transition-colors">
               <div class="w-11 h-11 bg-pure-black rounded overflow-hidden shrink-0 border border-hairline">
-                <img class="w-full h-full object-cover" src="${getGameArtwork(g)}" alt="" />
+                <img class="w-full h-full object-cover" loading="lazy" decoding="async" src="${getGameArtwork(g)}" alt="" />
               </div>
               <div class="min-w-0">
                 <p class="font-inter font-semibold text-body-md text-pure-white truncate leading-tight">${escapeHtml(g.title)}</p>
                 <p class="font-code text-small text-silver">${escapeHtml(acquired)}</p>
               </div>
-            </div>
+            </button>
           `;
         }).join('');
       }
@@ -914,7 +937,7 @@
     if (heroBg) heroBg.style.backgroundImage = `url('${getGameArtwork(game)}')`;
     if (heroGenre) heroGenre.textContent = game.genre || 'GAME';
     if (heroTitle) heroTitle.textContent = game.title || 'Game';
-    if (acqEl) acqEl.textContent = selectedUg.acquiredAt ? new Date(selectedUg.acquiredAt).toLocaleDateString() : 'N/A';
+    if (acqEl) acqEl.textContent = formatDate(selectedUg.acquiredAt) || 'N/A';
     if (orderEl) {
       orderEl.textContent = activeOrder
         ? `Order #${activeOrder.id} (${formatCurrency(activeOrder.purchasedPrice)})`
@@ -954,20 +977,20 @@
           // §4.15 order status: ACTIVE (neon) / REFUNDED (muted, strikethrough price)
           const statusTag = isActive
             ? (refundable
-              ? '<span class="px-2 py-0.5 border border-neon-volt bg-olive-dark text-neon-volt ch-overline !text-micro rounded">ACTIVE</span>'
-              : '<span class="px-2 py-0.5 border border-hairline bg-pure-black text-silver ch-overline !text-micro rounded">REFUND EXPIRED</span>')
-            : '<span class="px-2 py-0.5 border border-hairline bg-pure-black text-silver ch-overline !text-micro rounded">REFUNDED</span>';
+              ? '<span class="px-2 py-0.5 border border-neon-volt bg-olive-dark text-neon-volt ch-overline text-micro rounded">ACTIVE</span>'
+              : '<span class="px-2 py-0.5 border border-hairline bg-pure-black text-silver ch-overline text-micro rounded">REFUND EXPIRED</span>')
+            : '<span class="px-2 py-0.5 border border-hairline bg-pure-black text-silver ch-overline text-micro rounded">REFUNDED</span>';
           return `
             <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div class="font-inter font-semibold text-body-md text-pure-white">${escapeHtml(title)}</div>
-                <div class="font-code text-small text-silver">Order #${o.id} • ${o.purchasedAt ? new Date(o.purchasedAt).toLocaleString() : ''}</div>
+                <div class="font-code text-small text-silver">Order #${o.id} • ${escapeHtml(formatDateTime(o.purchasedAt))}</div>
               </div>
               <div class="flex items-center gap-3">
                 ${statusTag}
                 <span class="font-code text-code font-bold ${isActive ? 'text-pure-white' : 'text-silver line-through'}">${formatCurrency(o.purchasedPrice)}</span>
                 ${refundable
-                  ? `<button data-mutation onclick="VaultApp.openRefundModalByOrderId(${o.id})" class="ch-btn-ghost h-8 !py-0 !px-3 text-small flex items-center gap-1" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">undo</span>Refund</button>`
+                  ? `<button data-mutation data-refund-order="${o.id}" class="ch-btn-ghost h-8 py-0 px-3 text-small flex items-center gap-1" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">undo</span>Refund</button>`
                   : ''}
               </div>
             </div>
@@ -1006,36 +1029,40 @@
           <td class="py-3.5 px-3">
             <div class="flex items-center gap-3">
               <div class="w-14 h-9 rounded overflow-hidden bg-pure-black border border-hairline shrink-0">
-                <img class="w-full h-full object-cover" src="${getGameArtwork(g)}" alt="" />
+                <img class="w-full h-full object-cover" loading="lazy" decoding="async" src="${getGameArtwork(g)}" alt="" />
               </div>
               <div class="font-inter font-semibold text-body-md text-pure-white truncate min-w-0">${escapeHtml(g.title)}</div>
             </div>
           </td>
           <td class="py-3.5 px-3">
-            <span class="px-2 py-0.5 border border-hairline bg-pure-black text-silver ch-overline !text-micro rounded">${escapeHtml(g.genre)}</span>
+            <span class="px-2 py-0.5 border border-hairline bg-pure-black text-silver ch-overline text-micro rounded">${escapeHtml(g.genre)}</span>
           </td>
           <td class="py-3.5 px-3">
             <div class="font-code text-small text-pure-white">${escapeHtml(pub)}</div>
-            <span class="ch-overline !text-micro text-neon-volt">PUBLISHER #${g.publisherId}</span>
+            <span class="ch-overline text-micro text-neon-volt">PUBLISHER #${g.publisherId}</span>
           </td>
           <td class="py-3.5 px-3 font-code text-body-md text-pure-white font-bold">${formatCurrency(g.price)}</td>
           <td class="py-3.5 px-4 text-right">
-            <button onclick="VaultApp.openGameDetail(${g.id})" class="ch-btn-dark h-8 !py-0 !px-3 text-small" type="button">Inspect</button>
+            <button data-game-detail="${g.id}" class="ch-btn-dark h-8 py-0 px-3 text-small" type="button">Inspect</button>
           </td>
         </tr>
       `;
     }).join('') || '<tr><td colspan="6" class="py-8 text-center text-silver font-body-sm">No matching games found.</td></tr>';
   }
 
+  function renderActiveView(viewName = state.activeView) {
+    if (viewName === 'store') renderStore();
+    else if (viewName === 'detail') { if (state.detailGame) renderDetail(); }
+    else if (viewName === 'cart') renderCart();
+    else if (viewName === 'library') renderLibrary();
+    else if (viewName === 'publisher') renderPublisher();
+  }
+
   function renderAll() {
     renderNavbar();
     renderGenrePills();
     syncGenreControls();
-    renderStore();
-    if (state.detailGame) renderDetail();
-    renderCart();
-    renderLibrary();
-    renderPublisher();
+    renderActiveView();
   }
 
   // §4.12 / §10 modal behaviour: focus moves into the dialog, Tab is trapped,
@@ -1067,7 +1094,10 @@
   // Top-Up Modal (Endpoint 6)
   function openTopUpModal() {
     const curEl = document.getElementById('topup-current-balance');
+    const input = document.getElementById('topup-amount-input');
+    const errEl = document.getElementById('topup-error-msg');
     if (curEl && state.user) curEl.textContent = formatCurrency(state.user.walletBalance);
+    setInlineError(errEl, [input], '');
     openModal('topup-modal', '#topup-amount-input');
   }
 
@@ -1077,13 +1107,14 @@
 
   async function submitTopUp() {
     const input = document.getElementById('topup-amount-input');
+    const errEl = document.getElementById('topup-error-msg');
     const amount = parseFloat(input?.value || '0');
     if (isNaN(amount) || amount <= 0) {
-      if (input) input.classList.add('border-accent-danger');
+      setInlineError(errEl, [input], 'Enter a top-up amount greater than $0.00.');
       showToast('Invalid Amount', 'Enter a top-up amount greater than 0.', true);
       return;
     }
-    if (input) input.classList.remove('border-accent-danger');
+    setInlineError(errEl, [input], '');
 
     const btn = document.getElementById('topup-confirm-btn');
     setBusy(btn, true);
@@ -1166,6 +1197,7 @@
     const coverEl = document.getElementById('gameArtworkUrl');
     const submitBtn = document.getElementById('sellerSubmitBtn');
     const noteEl = document.getElementById('publishNotification');
+    const errEl = document.getElementById('publish-error-msg');
 
     const title = (titleEl?.value || '').trim();
     const genre = (genreEl?.value || 'RPG').trim();
@@ -1175,12 +1207,22 @@
     // §4.11 client-side validation: title required, price > 0 (§4.9 error = danger border)
     const titleBad = !title;
     const priceBad = isNaN(price) || price <= 0;
-    titleEl?.classList.toggle('border-accent-danger', titleBad);
-    priceEl?.classList.toggle('border-accent-danger', priceBad);
+    setInlineError(errEl, titleBad ? [titleEl] : [], titleBad ? 'Game title is required.' : '');
+    if (!titleBad) {
+      setInlineError(errEl, priceBad ? [priceEl] : [], priceBad ? 'Price must be greater than $0.00.' : '');
+    } else if (priceBad) {
+      priceEl?.classList.add('border-accent-danger');
+      priceEl?.setAttribute('aria-invalid', 'true');
+    } else {
+      priceEl?.classList.remove('border-accent-danger');
+      priceEl?.removeAttribute('aria-invalid');
+    }
     if (titleBad || priceBad) {
       showToast('Validation Error', titleBad ? 'Game title is required.' : 'Price must be greater than 0.', true);
+      (titleBad ? titleEl : priceEl)?.focus();
       return;
     }
+    setInlineError(errEl, [titleEl, priceEl], '');
 
     setBusy(submitBtn, true);
 
@@ -1194,6 +1236,7 @@
 
       if (titleEl) titleEl.value = '';
       if (priceEl) priceEl.value = '';
+      if (coverEl) coverEl.value = '';
       if (noteEl) {
         noteEl.classList.remove('hidden');
         setTimeout(() => noteEl.classList.add('hidden'), 3500);
@@ -1213,7 +1256,18 @@
   }
 
   // View Switching & Filters
-  function switchView(viewName) {
+  function updateDocumentTitle(viewName) {
+    const titles = {
+      store: 'VAULT // Digital Game Distribution Engine',
+      detail: state.detailGame ? `${state.detailGame.title} // VAULT` : 'Game Detail // VAULT',
+      cart: 'Shopping Cart // VAULT',
+      library: 'My Library // VAULT',
+      publisher: 'Publisher Console // VAULT'
+    };
+    document.title = titles[viewName] || titles.store;
+  }
+
+  function switchView(viewName, options = {}) {
     state.activeView = viewName;
     ['store', 'detail', 'cart', 'library', 'publisher'].forEach(v => {
       const el = document.getElementById(`view-${v}`);
@@ -1222,6 +1276,7 @@
 
     document.querySelectorAll('header nav .nav-tab').forEach(tab => {
       const active = tab.getAttribute('data-view') === viewName || (viewName === 'detail' && tab.getAttribute('data-view') === 'store');
+      tab.setAttribute('aria-current', active ? 'page' : 'false');
       if (active) {
         tab.classList.add('text-accent-discount', 'border-b-2', 'border-accent-discount');
         tab.classList.remove('text-pure-white');
@@ -1231,7 +1286,24 @@
       }
     });
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    renderActiveView(viewName);
+    updateDocumentTitle(viewName);
+
+    if (!options.skipHash) {
+      const targetHash = viewName === 'detail' && state.detailGame
+        ? `#detail-${state.detailGame.id}`
+        : `#${viewName}`;
+      if (window.location.hash !== targetHash) {
+        history.pushState(null, '', targetHash);
+      }
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+
+    if (options.moveFocus) {
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    }
   }
 
   async function applyGenreFilter(genre) {
@@ -1265,6 +1337,12 @@
     const navSearch = document.getElementById('nav-search-input');
     if (searchEl) searchEl.value = '';
     if (navSearch) navSearch.value = '';
+    document.querySelectorAll('.sub-filter-btn').forEach(b => {
+      const isAll = (b.getAttribute('data-mode') || 'all') === 'all';
+      b.classList.toggle('text-accent-discount', isAll);
+      b.classList.toggle('text-ink-muted', !isAll);
+      b.setAttribute('aria-pressed', String(isAll));
+    });
     applyGenreFilter('');
   }
 
@@ -1275,18 +1353,115 @@
     renderStore();
   }
 
+  async function applyHashNavigation() {
+    const hash = window.location.hash.replace('#', '');
+    if (hash.startsWith('detail-')) {
+      const id = Number(hash.slice('detail-'.length));
+      if (!isNaN(id) && id > 0) {
+        try {
+          const game = await apiFetch(`/games/${id}`);
+          state.detailGame = game;
+          switchView('detail', { skipHash: true });
+          return;
+        } catch { /* fallback to store */ }
+      }
+    }
+    if (['store', 'library', 'cart', 'publisher'].includes(hash)) {
+      switchView(hash, { skipHash: true });
+    } else if (!hash) {
+      switchView('store', { skipHash: true });
+    }
+  }
+
   function bindEvents() {
-    document.querySelectorAll('header nav .nav-tab').forEach(tab => {
-      tab.addEventListener('click', e => {
-        e.preventDefault();
-        switchView(tab.getAttribute('data-view'));
-      });
+    // Adaptive shortcut badge (⌘K on Apple devices, Ctrl+K elsewhere)
+    const kbdBtn = document.getElementById('nav-search-kbd');
+    if (kbdBtn) {
+      const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+      kbdBtn.textContent = isMac ? '⌘K' : 'Ctrl+K';
+    }
+
+    // Global image error fallback (capture phase since img error doesn't bubble)
+    document.addEventListener('error', e => {
+      const target = e.target;
+      if (target && target.tagName === 'IMG' && !target.dataset.fallbackApplied) {
+        target.dataset.fallbackApplied = '1';
+        target.src = GAME_ARTWORKS.default;
+      }
+    }, true);
+
+    // Unified delegated click handler (CSP-friendly, zero inline onclick)
+    document.addEventListener('click', e => {
+      const navEl = e.target.closest('[data-nav-view]');
+      if (navEl) {
+        if (navEl.tagName === 'A') e.preventDefault();
+        switchView(navEl.getAttribute('data-nav-view'), { moveFocus: true });
+        return;
+      }
+
+      const actionEl = e.target.closest('[data-action]');
+      if (actionEl) {
+        const action = actionEl.getAttribute('data-action');
+        if (action === 'clear-filters') clearStoreFilters();
+        else if (action === 'close-topup') closeTopUpModal();
+        else if (action === 'close-refund') closeRefundModal();
+        else if (action === 'retry-connection') retryConnection();
+        return;
+      }
+
+      const heroIdxEl = e.target.closest('[data-hero-index]');
+      if (heroIdxEl) {
+        setHeroIndex(Number(heroIdxEl.getAttribute('data-hero-index')));
+        return;
+      }
+
+      const addCartEl = e.target.closest('[data-add-cart]');
+      if (addCartEl) {
+        addToCart(Number(addCartEl.getAttribute('data-add-cart')), false);
+        return;
+      }
+
+      const buyNowEl = e.target.closest('[data-buy-now]');
+      if (buyNowEl) {
+        addToCart(Number(buyNowEl.getAttribute('data-buy-now')), true);
+        return;
+      }
+
+      const openLibEl = e.target.closest('[data-open-library]');
+      if (openLibEl) {
+        openLibraryGame(Number(openLibEl.getAttribute('data-open-library')));
+        return;
+      }
+
+      const removeCartEl = e.target.closest('[data-remove-cart]');
+      if (removeCartEl) {
+        removeFromCart(Number(removeCartEl.getAttribute('data-remove-cart')));
+        return;
+      }
+
+      const refundOrderEl = e.target.closest('[data-refund-order]');
+      if (refundOrderEl) {
+        openRefundModalByOrderId(Number(refundOrderEl.getAttribute('data-refund-order')));
+        return;
+      }
+
+      const thumbEl = e.target.closest('[data-select-thumb]');
+      if (thumbEl) {
+        selectDetailThumb(thumbEl, thumbEl.getAttribute('data-select-thumb'));
+        return;
+      }
+
+      const detailEl = e.target.closest('[data-game-detail]');
+      if (detailEl) {
+        openGameDetail(Number(detailEl.getAttribute('data-game-detail')));
+      }
     });
 
-    document.getElementById('nav-cart-btn')?.addEventListener('click', () => switchView('cart'));
+    document.getElementById('nav-cart-btn')?.addEventListener('click', () => switchView('cart', { moveFocus: true }));
     document.getElementById('nav-topup-btn')?.addEventListener('click', openTopUpModal);
     document.getElementById('cart-topup-btn')?.addEventListener('click', openTopUpModal);
     document.getElementById('topup-confirm-btn')?.addEventListener('click', submitTopUp);
+    document.getElementById('refund-confirm-btn')?.addEventListener('click', confirmRefundAction);
     document.getElementById('cart-clear-btn')?.addEventListener('click', clearCart);
     document.getElementById('cart-checkout-btn')?.addEventListener('click', checkoutCart);
 
@@ -1316,8 +1491,10 @@
       btn.addEventListener('click', () => {
         state.subFilterMode = btn.getAttribute('data-mode') || 'all';
         document.querySelectorAll('.sub-filter-btn').forEach(b => {
-          b.classList.toggle('text-accent-discount', b === btn);
-          b.classList.toggle('text-ink-muted', b !== btn);
+          const active = b === btn;
+          b.classList.toggle('text-accent-discount', active);
+          b.classList.toggle('text-ink-muted', !active);
+          b.setAttribute('aria-pressed', String(active));
         });
         renderStore();
       });
@@ -1327,8 +1504,8 @@
     const storeSearch = document.getElementById('game-search-input');
     const navSearch = document.getElementById('nav-search-input');
 
-    storeSearch?.addEventListener('input', e => {
-      state.searchQuery = e.target.value;
+    const triggerLiveSearch = val => {
+      state.searchQuery = val;
       clearTimeout(searchTimer);
       searchTimer = setTimeout(async () => {
         try {
@@ -1338,6 +1515,16 @@
           showToast('Search Failed', err.message, true);
         }
       }, 200);
+    };
+
+    storeSearch?.addEventListener('input', e => {
+      if (navSearch && navSearch.value !== e.target.value) navSearch.value = e.target.value;
+      triggerLiveSearch(e.target.value);
+    });
+
+    navSearch?.addEventListener('input', e => {
+      if (storeSearch && storeSearch.value !== e.target.value) storeSearch.value = e.target.value;
+      if (state.activeView === 'store') triggerLiveSearch(e.target.value);
     });
 
     navSearch?.addEventListener('keydown', async e => {
@@ -1370,6 +1557,8 @@
 
     document.getElementById('gamePublishForm')?.addEventListener('submit', publishGame);
     document.getElementById('catalogFilterInput')?.addEventListener('input', renderPublisher);
+
+    window.addEventListener('hashchange', applyHashNavigation);
 
     // §4.12: backdrop click closes the modal
     ['topup-modal', 'refund-modal'].forEach(id => {
@@ -1432,12 +1621,9 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     bindEvents();
-    const initial = window.location.hash.replace('#', '');
-    if (['store', 'library', 'cart', 'publisher'].includes(initial)) {
-      switchView(initial);
-    }
     renderCatalogSkeleton();
     await detectApiBase();
     await refreshAllData();
+    await applyHashNavigation();
   });
 })();

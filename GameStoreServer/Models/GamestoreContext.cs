@@ -25,8 +25,11 @@ public partial class GamestoreContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseNpgsql(MyConfig.ConnStr);
-        optionsBuilder.UseSnakeCaseNamingConvention();
+        if (!optionsBuilder.IsConfigured)
+        {
+            optionsBuilder.UseNpgsql(MyConfig.ConnStr);
+            optionsBuilder.UseSnakeCaseNamingConvention();
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

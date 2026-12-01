@@ -570,7 +570,7 @@
           <div class="uc-sub">Main Success Scenario:</div>
           <ol>
             <li>Customer เลือกเกมที่ต้องการซื้อและกดสั่งซื้อ (ส่ง <code>gameId</code>)</li>
-            <li>ระบบตรวจสอบว่าบัญชีลูกค้าและเกมมีอยู่จริง</li>
+            <li>ระบบตรวจสอบว่าบัญชีลูกค้าและเกมมีอยู่จริง และผู้ซื้อเป็น <code>customer</code></li>
             <li>ระบบตรวจว่าลูกค้า<strong>ยังไม่มีเกมนี้ในคลัง</strong> และ<strong>ยอดเงินใน Wallet เพียงพอ</strong></li>
             <li>ระบบหักยอดเงินใน <code>wallet_balance</code> ตามราคาเกม</li>
             <li>ระบบเพิ่มเกมลง <code>user_games</code> และสร้างใบเสร็จใน <code>orders</code> (<code>status = 1</code>)</li>
@@ -580,7 +580,8 @@
           <ul>
             <li><strong>3a. ยอดเงินไม่พอ:</strong> คืน <code>400 Bad Request</code> ("Insufficient wallet balance.") และยกเลิกรายการ</li>
             <li><strong>3b. มีเกมนี้อยู่แล้ว:</strong> คืน <code>400 Bad Request</code> ("User already owns this game.")</li>
-            <li><strong>2a. ไม่พบ User หรือ Game:</strong> คืน <code>400 Bad Request</code></li>
+            <li><strong>2a. ไม่พบ User หรือ Game:</strong> คืน <code>404 Not Found</code></li>
+            <li><strong>2b. ผู้ซื้อไม่ใช่ลูกค้า (เช่น Publisher):</strong> คืน <code>400 Bad Request</code> ("Only customers can buy games.")</li>
           </ul>
         </div>
 
@@ -609,7 +610,7 @@
           <div class="uc-sub">Main Success Scenario:</div>
           <ol>
             <li>Customer เลือกคำสั่งซื้อจากคลังเกมและกดขอคืนเงิน (<code>orderId</code>)</li>
-            <li>ระบบตรวจสอบว่าพบ <code>Order</code> ที่มีสถานะ <code>status = 1</code> (Completed)</li>
+            <li>ระบบตรวจสอบว่าพบ <code>Order</code> ที่มีสถานะ <code>status = 1</code> (Completed) และซื้อมาไม่เกิน 14 วัน</li>
             <li>ระบบเปลี่ยนสถานะคำสั่งซื้อเป็น <code>status = 2</code> (Refunded)</li>
             <li>ระบบคืนเงินตามยอดที่ซื้อจริง (<code>purchased_price</code>) กลับเข้า <code>wallet_balance</code></li>
             <li>ระบบลบรายการเกมนั้นออกจากตาราง <code>user_games</code> ของลูกค้า</li>
@@ -618,6 +619,7 @@
           <div class="uc-sub">Extensions (Alternate Flows):</div>
           <ul>
             <li><strong>2a. ไม่พบ Order หรือเคย Refund ไปแล้ว:</strong> คืน <code>400 Bad Request</code> ("Active order not found or already refunded.")</li>
+            <li><strong>2b. ซื้อมาเกิน 14 วัน:</strong> คืน <code>400 Bad Request</code> ("Refund period (14 days) has expired.")</li>
           </ul>
         </div>
       </div>
@@ -749,7 +751,7 @@
           <text x="335" y="438" fill="#334155" font-size="14" font-weight="800">Online Game Store System (VAULT)  [Software System]</text>
 
           <!-- Container 1: Presentation Layer -->
-          <g transform="translate(345, 52)">
+          <g transform="translate(345, 155)">
             <rect x="0" y="0" width="240" height="155" rx="10" fill="#438dd5" stroke="#1e40af" stroke-width="1.5" />
             <text x="120" y="34" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="800">VAULT Web UI</text>
             <text x="120" y="54" text-anchor="middle" fill="#dbeafe" font-size="12" font-weight="600">[Container: HTML5, Tailwind, JS]</text>
@@ -758,13 +760,6 @@
             <text x="120" y="120" text-anchor="middle" fill="#ffffff" font-size="12.5">Top-up, Refund &amp; Publisher Portal.</text>
           </g>
 
-          <g transform="translate(345, 245)">
-            <rect x="0" y="0" width="240" height="135" rx="10" fill="#3b82f6" stroke="#1e40af" stroke-width="1.5" />
-            <text x="120" y="34" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="800">HTTP API Tester</text>
-            <text x="120" y="54" text-anchor="middle" fill="#dbeafe" font-size="12" font-weight="600">[Container: VS .http File]</text>
-            <text x="120" y="84" text-anchor="middle" fill="#ffffff" font-size="12.5">GameStoreServer.http in Visual Studio</text>
-            <text x="120" y="102" text-anchor="middle" fill="#ffffff" font-size="12.5">for direct REST API testing &amp; demo.</text>
-          </g>
 
           <!-- Container 2: Domain Layer (REST API) -->
           <g transform="translate(680, 130)">
@@ -790,18 +785,18 @@
           </g>
 
           <!-- Arrows: Persons -> Clients -->
-          <line x1="246" y1="145" x2="342" y2="128" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
-          <line x1="246" y1="330" x2="342" y2="165" stroke="#334155" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow)" />
-          <line x1="246" y1="348" x2="342" y2="322" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
-          <text x="275" y="124" fill="#334155" font-size="11.5" font-weight="700">Uses</text>
-          <text x="275" y="352" fill="#334155" font-size="11.5" font-weight="700">Uses</text>
+          <line x1="246" y1="145" x2="342" y2="200" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <line x1="246" y1="348" x2="342" y2="270" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="268" y="150" fill="#334155" font-size="11.5" font-weight="700">Uses [Browser]</text>
+          <text x="268" y="345" fill="#334155" font-size="11.5" font-weight="700">Uses [Browser]</text>
 
           <!-- Arrows: Clients -> API -->
-          <line x1="585" y1="138" x2="677" y2="195" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
-          <line x1="585" y1="312" x2="677" y2="265" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
-          <rect x="593" y="198" width="80" height="32" rx="4" fill="#ffffff" stroke="#cbd5e1" />
-          <text x="633" y="213" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">JSON / HTTP</text>
-          <text x="633" y="225" text-anchor="middle" fill="#475569" font-size="10">localhost:5150</text>
+          <line x1="585" y1="232" x2="677" y2="232" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)" />
+          <rect x="591" y="190" width="84" height="32" rx="4" fill="#ffffff" stroke="#cbd5e1" />
+          <text x="633" y="205" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">API calls</text>
+          <text x="633" y="217" text-anchor="middle" fill="#475569" font-size="10">JSON / HTTP</text>
+          <line x1="680" y1="300" x2="588" y2="290" stroke="#334155" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+          <text x="634" y="320" text-anchor="middle" fill="#475569" font-size="10">delivers wwwroot</text>
 
           <!-- Arrow: API -> DB -->
           <line x1="900" y1="232" x2="947" y2="232" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)" />
@@ -811,7 +806,7 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; gap:14px; font-size:13px; color:var(--ink-muted);">
-        <span><strong>Tier 1 (Presentation):</strong> VAULT Web UI &amp; Visual Studio <code>.http</code></span>
+        <span><strong>Tier 1 (Presentation):</strong> VAULT Web UI (ไฟล์ <code>.http</code> เป็นเครื่องมือทดสอบ อยู่นอกระบบ)</span>
         <span><strong>Tier 2 (Domain):</strong> ASP.NET Core 10 REST API (<code>GameStoreController</code>)</span>
         <span><strong>Tier 3 (Data):</strong> EF Core 10 + PostgreSQL (<code>gamestore</code>)</span>
       </div>
@@ -1076,15 +1071,15 @@
             <td><strong>7</strong></td>
             <td><span class="badge badge-post">POST</span></td>
             <td><code>/gamestore/v1/users/{id}:buy</code></td>
-            <td><strong>(Requirement ขั้นต่ำ: ซื้อเกม)</strong> ตรวจว่ายังไม่มีเกมนี้ + เงินพอ → หัก Wallet → เพิ่มเข้า <code>user_games</code> → สร้างใบเสร็จใน <code>orders</code> (<code>status = 1</code>)</td>
+            <td><strong>(Requirement ขั้นต่ำ: ซื้อเกม)</strong> ต้องเป็น <code>customer</code> + ตรวจว่ายังไม่มีเกมนี้ + เงินพอ → หัก Wallet → เพิ่มเข้า <code>user_games</code> → สร้างใบเสร็จใน <code>orders</code> (<code>status = 1</code>)</td>
             <td><code>BuyGameDto</code><br><code>{"gameId": 1}</code></td>
-            <td><code>200 OK</code>: <code>Order</code><br><code>400 Bad Request</code></td>
+            <td><code>200 OK</code>: <code>Order</code><br><code>400</code> / <code>404</code></td>
           </tr>
           <tr>
             <td><strong>8</strong></td>
             <td><span class="badge badge-post">POST</span></td>
             <td><code>/gamestore/v1/orders/{orderId}:refund</code></td>
-            <td><strong>(ส่วนเพิ่มเติม: ขอคืนเงิน)</strong> ตรวจว่า Order มี <code>status == 1</code> → เปลี่ยนเป็น <code>status = 2</code> → คืนเงินเข้า Wallet → ลบเกมออกจาก <code>user_games</code></td>
+            <td><strong>(ส่วนเพิ่มเติม: ขอคืนเงิน)</strong> ตรวจว่า Order มี <code>status == 1</code> และซื้อมาไม่เกิน 14 วัน → เปลี่ยนเป็น <code>status = 2</code> → คืนเงินเข้า Wallet → ลบเกมออกจาก <code>user_games</code></td>
             <td><em>None</em></td>
             <td><code>200 OK</code>: <code>Order</code><br><code>400 Bad Request</code></td>
           </tr>
@@ -1101,7 +1096,7 @@ Content-Type: application/json
 
 // HTTP 200 OK
 {
-  "id": 2, "userId": 2, "gameId": 1,
+  "id": 3, "userId": 2, "gameId": 1,
   "purchasedPrice": 1200.00,
   "purchasedAt": "2026-12-04T13:15:00",
   "status": 1
@@ -1114,6 +1109,8 @@ Content-Type: application/json
             <li><strong>เงินใน Wallet ไม่พอ:</strong> <code>400 Bad Request</code> → <code>"Insufficient wallet balance."</code></li>
             <li><strong>ซื้อเกมที่มีอยู่แล้วในคลัง:</strong> <code>400 Bad Request</code> → <code>"User already owns this game."</code></li>
             <li><strong>ขอคืนเงินซ้ำ / Order ไม่ใช่สถานะ 1:</strong> <code>400 Bad Request</code> → <code>"Active order not found or already refunded."</code></li>
+            <li><strong>ขอคืนเงินหลังซื้อเกิน 14 วัน:</strong> <code>400 Bad Request</code> → <code>"Refund period (14 days) has expired."</code></li>
+            <li><strong>Publisher พยายามซื้อเกม:</strong> <code>400 Bad Request</code> → <code>"Only customers can buy games."</code></li>
             <li><strong>สร้างเกมด้วยรหัส Publisher ไม่ถูกต้อง:</strong> <code>400 Bad Request</code> → <code>"Valid publisher account not found."</code></li>
             <li><strong>หา Game ID หรือ User ID ไม่พบ:</strong> <code>404 Not Found</code></li>
           </ul>

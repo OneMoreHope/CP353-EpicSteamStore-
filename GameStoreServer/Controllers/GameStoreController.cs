@@ -124,9 +124,18 @@ public class GameStoreController : ControllerBase
         var user = context.Users.Find(id);
         var game = context.Games.Find(dto.GameId);
 
-        if (user == null || game == null)
+        if (user == null)
         {
-            return BadRequest("User or Game not found.");
+            return NotFound("User not found.");
+        }
+        if (game == null)
+        {
+            return NotFound("Game not found.");
+        }
+
+        if (user.Role != "customer")
+        {
+            return BadRequest("Only customers can buy games.");
         }
 
         if (context.UserGames.Any(ug => ug.UserId == id && ug.GameId == dto.GameId))
@@ -171,6 +180,12 @@ public class GameStoreController : ControllerBase
         if (order == null)
         {
             return BadRequest("Active order not found or already refunded.");
+        }
+
+        // Refund is allowed only within 14 days after purchase
+        if (order.PurchasedAt.AddDays(14) < DateTime.Now)
+        {
+            return BadRequest("Refund period (14 days) has expired.");
         }
 
         var user = context.Users.Find(order.UserId);

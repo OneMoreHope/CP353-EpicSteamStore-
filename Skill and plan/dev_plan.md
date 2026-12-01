@@ -75,6 +75,11 @@
   3. ระบบลบเกมออกจากคลังของ Customer
   4. ระบบคืนเงินกลับเข้าสู่ Wallet ของ Customer ตามจำนวนที่ซื้อจริง
   5. ระบบแจ้งผลการคืนเงินสำเร็จ
+* **Extensions (Alternate Flows):**
+  * **2a. ซื้อเกมมาแล้วเกิน 14 วัน:**
+    * 2a.1 ระบบแจ้งเตือนว่าพ้นระยะเวลาขอคืนเงิน (14 วัน) แล้ว และยกเลิกรายการ
+  * **2b. รายการนี้ถูกคืนเงินไปแล้ว:**
+    * 2b.1 ระบบแจ้งเตือนว่าไม่พบรายการที่คืนเงินได้ และยกเลิกรายการ
 
 #### Use Case 4: Add New Game (เพิ่มเกมสำหรับขาย)
 * **System:** Online Game Store (OGS)
@@ -128,13 +133,14 @@ workspace "Online Game Store" "C4 Model for SASD Project" {
         publisher = person "Publisher" "A game developer/seller who publishes new games to the store."
 
         gameStoreSystem = softwareSystem "Online Game Store System (VAULT)" "Allows customers to buy games, manage their game library, and publishers to list games." {
-            webClient = container "VAULT Web UI & HTTP Tester" "HTML5, Tailwind CSS, Vanilla JS / VS .http" "Provides browser storefront UI (wwwroot) and Visual Studio .http test client."
+            webClient = container "VAULT Web UI (Single-Page App)" "HTML5, Tailwind CSS, Vanilla JavaScript" "Runs in the user's browser. Provides storefront, library, wallet and publisher screens."
             restApi = container "Game Store REST API" "ASP.NET Core (.NET 10.0)" "Provides store catalog, wallet top-up, purchasing, refund, and library management via JSON/HTTP API (/gamestore/v1/)."
             database = container "Game Store DB" "PostgreSQL" "Stores users, games, user_games libraries, and transaction orders." {
                 tags "Database"
             }
         }
 
+        restApi -> webClient "Delivers static files (wwwroot) to the browser"
         customer -> webClient "Uses [Browser / HTTP]"
         publisher -> webClient "Uses [Browser / HTTP]"
         webClient -> restApi "Makes API calls to [JSON/HTTP]"
@@ -309,8 +315,8 @@ INSERT INTO user_games (user_id, game_id, acquired_at) VALUES
 | **4** | `GET` | `/gamestore/v1/users/{id}` | ดูข้อมูลลูกค้า ยอดเงินคงเหลือใน Wallet และประวัติคำสั่งซื้อ (`Orders`) | *ไม่มี* | `200 OK`: `User` / `404 Not Found` |
 | **5** | `GET` | `/gamestore/v1/users/{id}/games` | **(Requirement ขั้นต่ำ)** ดูรายการเกมทั้งหมดที่ลูกค้าเป็นเจ้าของ (Game List) | *ไม่มี* | `200 OK`: `List<UserGame>` (Include `Game`) / `404 Not Found` |
 | **6** | `POST` | `/gamestore/v1/users/{id}:topup` | จำลองการเติมเงินเข้า Wallet ของลูกค้า (`amount > 0`) | `decimal` (จำนวนเงินที่เติม) | `200 OK`: `User` / `400`, `404` |
-| **7** | `POST` | `/gamestore/v1/users/{id}:buy` | **(Requirement ขั้นต่ำ)** ลูกค้าสั่งซื้อเกม (ตรวจยอดเงิน & การมีอยู่, หัก Wallet, เพิ่ม `user_games`, บันทึก `orders`) | `BuyGameDto` (`gameId`) | `200 OK`: `Order` / `400 Bad Request` |
-| **8** | `POST` | `/gamestore/v1/orders/{orderId}:refund` | **(ส่วนเพิ่มเติม)** ลูกค้าขอคืนเงิน (เปลี่ยน `status` เป็น `2`, ลบจาก `user_games`, คืนเงินเข้า `wallet_balance`) | *ไม่มี* | `200 OK`: `Order` / `400 Bad Request` |
+| **7** | `POST` | `/gamestore/v1/users/{id}:buy` | **(Requirement ขั้นต่ำ)** ลูกค้าสั่งซื้อเกม (ต้องเป็น role `customer`, ตรวจยอดเงิน & การมีอยู่, หัก Wallet, เพิ่ม `user_games`, บันทึก `orders`) | `BuyGameDto` (`gameId`) | `200 OK`: `Order` / `400 Bad Request` / `404 Not Found` |
+| **8** | `POST` | `/gamestore/v1/orders/{orderId}:refund` | **(ส่วนเพิ่มเติม)** ลูกค้าขอคืนเงินภายใน 14 วันหลังซื้อ (เปลี่ยน `status` เป็น `2`, ลบจาก `user_games`, คืนเงินเข้า `wallet_balance`) | *ไม่มี* | `200 OK`: `Order` / `400 Bad Request` |
 
 ---
 

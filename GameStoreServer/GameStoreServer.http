@@ -110,3 +110,23 @@ Content-Type: application/json
 ### E6. Refund an already refunded order -> Expect 400 Bad Request
 POST {{HostAddress}}/gamestore/v1/orders/1:refund
 Accept: application/json
+
+### E7. Refund an order older than 14 days (seed order 2, bought 30 days ago) -> Expect 400 Refund period expired
+POST {{HostAddress}}/gamestore/v1/orders/2:refund
+Accept: application/json
+
+### E8. Publisher (cd_projekt) tries to buy a game -> Expect 400 Only customers can buy games
+POST {{HostAddress}}/gamestore/v1/users/3:buy
+Content-Type: application/json
+
+{
+  "gameId": 4
+}
+
+### E9. Buy a non-existent game -> Expect 404 Game not found
+POST {{HostAddress}}/gamestore/v1/users/2:buy
+Content-Type: application/json
+
+{
+  "gameId": 999
+}

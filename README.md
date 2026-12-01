@@ -115,10 +115,12 @@ INSERT INTO games (title, genre, price, publisher_id) VALUES
 ('Resident Evil 4', 'Horror', 1000.00, 4);
 
 INSERT INTO orders (user_id, game_id, purchased_price, purchased_at, status) VALUES
-(1, 2, 600.00, LOCALTIMESTAMP, 1);
+(1, 2, 600.00, LOCALTIMESTAMP, 1),
+(1, 4, 1000.00, LOCALTIMESTAMP - INTERVAL '30 days', 1);
 
 INSERT INTO user_games (user_id, game_id, acquired_at) VALUES
-(1, 2, LOCALTIMESTAMP);
+(1, 2, LOCALTIMESTAMP),
+(1, 4, LOCALTIMESTAMP - INTERVAL '30 days');
 
 GRANT USAGE ON SCHEMA public TO testuser;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA public TO testuser;

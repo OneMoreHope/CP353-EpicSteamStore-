@@ -17,6 +17,8 @@ public partial class GamestoreContext : DbContext
 
     public virtual DbSet<Game> Games { get; set; }
 
+    public virtual DbSet<GameImage> GameImages { get; set; }
+
     public virtual DbSet<Order> Orders { get; set; }
 
     public virtual DbSet<User> Users { get; set; }
@@ -45,6 +47,21 @@ public partial class GamestoreContext : DbContext
                 .HasConstraintName("games_publisher_id_fkey");
         });
 
+        modelBuilder.Entity<GameImage>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("game_images_pkey");
+
+            entity.Property(e => e.Id).UseIdentityAlwaysColumn();
+            entity.Property(e => e.IsPrimary).HasDefaultValue(false);
+            entity.Property(e => e.SortOrder).HasDefaultValue(0);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("LOCALTIMESTAMP");
+
+            entity.HasOne(d => d.Game).WithMany(p => p.GameImages)
+                .HasForeignKey(d => d.GameId)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("game_images_game_id_fkey");
+        });
+
         modelBuilder.Entity<Order>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("orders_pkey");
@@ -69,6 +86,7 @@ public partial class GamestoreContext : DbContext
             entity.Property(e => e.Role).HasDefaultValueSql("'customer'::character varying");
 
             entity.Property(e => e.WalletBalance).HasDefaultValueSql("0");
+            entity.Property(e => e.PasswordHash).HasDefaultValueSql("''::character varying");
         });
 
         modelBuilder.Entity<UserGame>(entity =>

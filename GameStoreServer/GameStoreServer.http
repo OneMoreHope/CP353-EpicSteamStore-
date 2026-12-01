@@ -20,16 +20,40 @@ Accept: application/json
 GET {{HostAddress}}/gamestore/v1/games/1
 Accept: application/json
 
-### 3. Publisher adds a new game (Bonus: Seller adds game)
+### 3. Publisher adds a new game (Multipart Form-Data, requires >= 1 image)
 POST {{HostAddress}}/gamestore/v1/games
-Content-Type: application/json
+Content-Type: multipart/form-data; boundary=VaultBoundary
 
-{
-  "title": "Elden Ring",
-  "genre": "RPG",
-  "price": 1590.00,
-  "publisherId": 3
-}
+--VaultBoundary
+Content-Disposition: form-data; name="title"
+
+Elden Ring
+--VaultBoundary
+Content-Disposition: form-data; name="genre"
+
+RPG
+--VaultBoundary
+Content-Disposition: form-data; name="price"
+
+1590.00
+--VaultBoundary
+Content-Disposition: form-data; name="publisherId"
+
+3
+--VaultBoundary
+Content-Disposition: form-data; name="files"; filename="cyberpunk.jpg"
+Content-Type: image/jpeg
+
+< ./wwwroot/assets/cyberpunk.jpg
+--VaultBoundary--
+
+### 3b. List & fetch game images stored in PostgreSQL
+GET {{HostAddress}}/gamestore/v1/games/1/images
+Accept: application/json
+
+###
+GET {{HostAddress}}/gamestore/v1/games/1/images/1
+Accept: image/jpeg
 
 ### 4. Get customer profile, wallet balance & order history
 GET {{HostAddress}}/gamestore/v1/users/2

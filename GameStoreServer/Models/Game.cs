@@ -28,6 +28,9 @@ public partial class Game
     public int PublisherId { get; set; }
 
     [InverseProperty("Game")]
+    public virtual ICollection<GameImage> GameImages { get; set; } = new List<GameImage>();
+
+    [InverseProperty("Game")]
     public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
 
     [ForeignKey("PublisherId")]

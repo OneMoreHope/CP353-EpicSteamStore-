@@ -70,15 +70,57 @@
           <span class="font-button text-small sm:text-body-sm whitespace-nowrap"><span class="hidden sm:inline">Cart </span>(<span id="nav-cart-count">0</span>)</span>
         </button>
 
-        <div class="hidden md:flex items-center gap-2 pl-2 border-l border-deep-charcoal">
-          <select aria-label="Active Account Switcher" class="h-9 bg-near-black border border-hairline rounded px-2.5 pr-7 text-pure-white font-code text-body-sm focus:outline-none focus:border-neon-volt focus:ring-0 cursor-pointer" id="user-switcher">
-            <option value="1">gamer_john</option>
-            <option value="2">gamer_mary</option>
-          </select>
-          <div class="relative flex items-center justify-center w-9 h-9 rounded bg-near-black border border-hairline" title="Client Online">
-            <span aria-hidden="true" class="material-symbols-outlined text-[19px] text-silver">account_circle</span>
-            <span aria-hidden="true" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-neon-volt border-2 border-pure-black rounded-full"></span>
-            <span class="sr-only">Online</span>
+        <div class="hidden md:flex items-center gap-2 pl-2 border-l border-deep-charcoal relative" id="nav-account-wrap">
+          <div class="hidden items-center gap-1.5" id="nav-guest-actions">
+            <button class="ch-btn-dark h-9 py-0 px-3 text-small font-button whitespace-nowrap" id="nav-signin-btn" type="button">Sign In</button>
+            <button class="ch-btn-neon h-9 py-0 px-3 text-small font-button whitespace-nowrap" id="nav-register-btn" type="button">Register</button>
+          </div>
+
+          <button aria-expanded="false" aria-haspopup="menu" class="h-9 px-2.5 bg-near-black border border-hairline hover:border-neon-volt rounded flex items-center gap-2 text-pure-white font-code text-body-sm transition-colors" id="nav-account-btn" type="button">
+            <span class="relative flex items-center justify-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-silver">account_circle</span>
+              <span aria-hidden="true" class="absolute -bottom-0.5 -right-0.5 w-2 h-2 bg-neon-volt border border-pure-black rounded-full"></span>
+            </span>
+            <span class="truncate max-w-[120px]" id="nav-account-name">gamer_john</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-silver">expand_more</span>
+          </button>
+
+          <!-- Account Quick Dropdown Menu -->
+          <div class="hidden absolute right-0 top-full mt-1.5 z-50 w-64 ch-card bg-near-black border border-hairline shadow-ch-2 overflow-hidden" id="nav-account-menu" role="menu">
+            <div class="px-3.5 py-2.5 bg-pure-black border-b border-deep-charcoal">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-code text-body-sm font-bold text-pure-white truncate" id="account-menu-username">gamer_john</span>
+                <span class="px-1.5 py-0.5 border border-border-olive bg-olive-dark text-neon-volt ch-overline text-micro rounded" id="account-menu-role">CUSTOMER</span>
+              </div>
+              <div class="font-code text-micro text-silver mt-0.5">Privacy Sandbox Account</div>
+            </div>
+            <div class="p-1.5 space-y-1">
+              <button class="w-full text-left px-2.5 py-1.5 rounded text-body-sm font-button text-pure-white hover:bg-hover-gray hover:text-neon-volt flex items-center gap-2" data-open-auth="login" role="menuitem" type="button">
+                <span aria-hidden="true" class="material-symbols-outlined text-[16px]">login</span>
+                <span>Sign In / Switch Account</span>
+              </button>
+              <button class="w-full text-left px-2.5 py-1.5 rounded text-body-sm font-button text-pure-white hover:bg-hover-gray hover:text-neon-volt flex items-center gap-2" data-open-auth="register" role="menuitem" type="button">
+                <span aria-hidden="true" class="material-symbols-outlined text-[16px]">person_add</span>
+                <span>Create New Account</span>
+              </button>
+              <button class="w-full text-left px-2.5 py-1.5 rounded text-body-sm font-button text-pure-white hover:bg-hover-gray hover:text-neon-volt flex items-center gap-2" id="open-rename-account-btn" role="menuitem" type="button">
+                <span aria-hidden="true" class="material-symbols-outlined text-[16px]">edit</span>
+                <span>Rename Account</span>
+              </button>
+            </div>
+            <div class="px-3 py-1.5 border-t border-deep-charcoal ch-overline text-micro text-silver bg-pure-black">SANDBOX QUICK SWITCH</div>
+            <div class="p-1.5 space-y-1" id="account-menu-demos">
+              <button class="demo-switch-btn w-full text-left px-2.5 py-1.5 rounded font-code text-small text-silver hover:bg-hover-gray hover:text-neon-volt flex items-center justify-between" data-demo-user="1" type="button"><span>gamer_john</span><span class="text-micro text-silver">Customer</span></button>
+              <button class="demo-switch-btn w-full text-left px-2.5 py-1.5 rounded font-code text-small text-silver hover:bg-hover-gray hover:text-neon-volt flex items-center justify-between" data-demo-user="2" type="button"><span>gamer_mary</span><span class="text-micro text-silver">Customer</span></button>
+              <button class="demo-switch-btn w-full text-left px-2.5 py-1.5 rounded font-code text-small text-silver hover:bg-hover-gray hover:text-neon-volt flex items-center justify-between" data-demo-user="3" type="button"><span>cd_projekt</span><span class="text-micro text-neon-volt">Publisher</span></button>
+              <button class="demo-switch-btn w-full text-left px-2.5 py-1.5 rounded font-code text-small text-silver hover:bg-hover-gray hover:text-neon-volt flex items-center justify-between" data-demo-user="4" type="button"><span>capcom_dev</span><span class="text-micro text-neon-volt">Publisher</span></button>
+            </div>
+            <div class="p-1.5 border-t border-deep-charcoal">
+              <button class="w-full text-left px-2.5 py-1.5 rounded text-body-sm font-button text-pale-yellow hover:bg-hover-gray flex items-center gap-2" id="nav-signout-btn" role="menuitem" type="button">
+                <span aria-hidden="true" class="material-symbols-outlined text-[16px]">logout</span>
+                <span>Sign Out</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -91,11 +133,15 @@
         <a class="nav-tab text-center py-2 rounded border border-hairline bg-pure-black text-pure-white ch-overline text-small" data-nav-view="library" data-view="library" href="#library">LIBRARY</a>
         <a class="nav-tab text-center py-2 rounded border border-hairline bg-pure-black text-pure-white ch-overline text-small" data-nav-view="publisher" data-view="publisher" href="#publisher">PUBLISHER</a>
       </nav>
-      <div class="flex items-center justify-between gap-2 pt-2 border-t border-deep-charcoal">
-        <span class="ch-overline text-micro text-silver">ACCOUNT</span>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-deep-charcoal">
         <div class="flex items-center gap-2">
-          <button class="mobile-user-btn ch-btn-dark h-8 py-0 px-2.5 font-code text-small border-neon-volt text-neon-volt" data-user-id="1" type="button">gamer_john</button>
-          <button class="mobile-user-btn ch-btn-dark h-8 py-0 px-2.5 font-code text-small" data-user-id="2" type="button">gamer_mary</button>
+          <span class="ch-overline text-micro text-silver">ACCOUNT:</span>
+          <span class="font-code text-small text-neon-volt font-bold" id="mobile-account-name">gamer_john</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button class="ch-btn-dark h-8 py-0 px-2.5 font-button text-small" data-open-auth="login" type="button">Sign In</button>
+          <button class="ch-btn-neon h-8 py-0 px-2.5 font-button text-small" data-open-auth="register" type="button">Register</button>
+          <button class="ch-btn-dark h-8 py-0 px-2.5 font-button text-small text-pale-yellow" id="mobile-signout-btn" type="button">Sign Out</button>
         </div>
       </div>
     </div>
@@ -110,18 +156,21 @@
 
     <div class="w-full max-w-steam mx-auto px-4 sm:px-6 pt-4 pb-12 space-y-6">
 
-      <!-- Floating Steam Store Sub-Nav Strip + Single Unified Search -->
-      <section aria-label="Store Navigation and Search" class="ch-card px-3 sm:px-4 py-2 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
-        <div class="flex flex-wrap items-center gap-x-3 sm:gap-x-6 gap-y-1.5">
-          <button aria-pressed="true" class="sub-filter-btn ch-overline text-small text-accent-discount flex items-center gap-1 hover:text-neon-volt active:text-pale-yellow whitespace-nowrap" data-mode="all" type="button">
-            <span aria-hidden="true" class="material-symbols-outlined text-[16px]">storefront</span>
-            Your Store
+      <!-- Floating Steam Store Sub-Nav Strip (3 Steam-Style Mega Dropdowns) + Unified Search -->
+      <section aria-label="Store Navigation and Search" class="relative z-40 ch-card px-3 sm:px-4 py-2 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 sm:gap-3" id="store-subnav-bar">
+        <div class="flex flex-wrap items-center gap-x-2 sm:gap-x-4 gap-y-1.5">
+          <button aria-controls="mega-panel-store" aria-expanded="false" class="mega-trigger-btn ch-overline text-small text-accent-discount hover:text-neon-volt active:text-pale-yellow flex items-center gap-1 px-2 py-1 rounded hover:bg-hover-gray/60 transition-colors whitespace-nowrap" data-mega-trigger="store" type="button">
+            <span>Your Store</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-[16px]">expand_more</span>
           </button>
-          <button aria-pressed="false" class="sub-filter-btn ch-overline text-small text-ink-muted hover:text-neon-volt active:text-pale-yellow flex items-center gap-1 whitespace-nowrap" data-mode="under1000" type="button">
-            <span aria-hidden="true" class="material-symbols-outlined text-[16px]">sell</span>
-            Under $1,000
+          <button aria-controls="mega-panel-under1000" aria-expanded="false" class="mega-trigger-btn ch-overline text-small text-pure-white hover:text-neon-volt active:text-pale-yellow flex items-center gap-1 px-2 py-1 rounded hover:bg-hover-gray/60 transition-colors whitespace-nowrap" data-mega-trigger="under1000" type="button">
+            <span>Under $1,000</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-[16px]">expand_more</span>
           </button>
-          <a class="ch-overline text-small text-pure-white hover:text-neon-volt active:text-pale-yellow whitespace-nowrap" href="#catalog-offers-heading">Categories</a>
+          <button aria-controls="mega-panel-categories" aria-expanded="false" class="mega-trigger-btn ch-overline text-small text-pure-white hover:text-neon-volt active:text-pale-yellow flex items-center gap-1 px-2 py-1 rounded hover:bg-hover-gray/60 transition-colors whitespace-nowrap" data-mega-trigger="categories" type="button">
+            <span>Categories</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-[16px]">expand_more</span>
+          </button>
           <span aria-hidden="true" class="hidden xl:inline text-deep-charcoal">|</span>
           <span aria-live="polite" class="hidden xl:inline-flex items-center gap-1.5 font-code text-small text-neon-volt whitespace-nowrap" data-api-status>
             <span aria-hidden="true" class="w-2 h-2 bg-neon-volt rounded-full animate-pulse"></span>
@@ -129,15 +178,34 @@
           </span>
         </div>
 
-        <!-- THE ONLY STORE SEARCH BAR -->
-        <div class="w-full md:w-72 lg:w-80 flex items-center h-9 bg-pure-black border border-hairline focus-within:border-neon-volt rounded px-3 gap-2 transition-colors">
-          <span aria-hidden="true" class="material-symbols-outlined text-silver text-[16px] shrink-0">search</span>
-          <input aria-label="Search the store" class="flex-1 min-w-0 bg-transparent border-0 p-0 text-pure-white placeholder-silver font-body-sm text-body-sm focus:outline-none focus:ring-0" id="nav-search-input" placeholder="Search the store..." type="search" />
-          <button aria-label="Clear search" class="hidden text-silver hover:text-neon-volt active:text-pale-yellow shrink-0" id="nav-search-clear-btn" title="Clear Search" type="button">
-            <span aria-hidden="true" class="material-symbols-outlined text-[15px]">close</span>
-          </button>
-          <button class="hidden sm:inline-flex shrink-0 px-1.5 py-0.5 bg-near-black border border-deep-charcoal rounded text-micro text-silver uppercase tracking-wider font-code hover:text-neon-volt active:text-pale-yellow" id="nav-search-kbd" title="Focus Search (Ctrl+K)" type="button">Ctrl+K</button>
+        <!-- THE ONLY STORE SEARCH BAR + Steam-style live suggestion dropdown -->
+        <div class="relative w-full md:w-72 lg:w-80" id="nav-search-wrap">
+          <div class="w-full flex items-center h-9 bg-pure-black border border-hairline focus-within:border-neon-volt rounded px-3 gap-2 transition-colors">
+            <span aria-hidden="true" class="material-symbols-outlined text-silver text-[16px] shrink-0">search</span>
+            <input aria-autocomplete="list" aria-controls="nav-search-suggest-list" aria-expanded="false" aria-label="Search the store" autocomplete="off" class="flex-1 min-w-0 bg-transparent border-0 p-0 text-pure-white placeholder-silver font-body-sm text-body-sm focus:outline-none focus:ring-0" id="nav-search-input" placeholder="Search the store..." role="combobox" type="search" />
+            <button aria-label="Clear search" class="hidden text-silver hover:text-neon-volt active:text-pale-yellow shrink-0" id="nav-search-clear-btn" title="Clear Search" type="button">
+              <span aria-hidden="true" class="material-symbols-outlined text-[15px]">close</span>
+            </button>
+            <button class="hidden sm:inline-flex shrink-0 px-1.5 py-0.5 bg-near-black border border-deep-charcoal rounded text-micro text-silver uppercase tracking-wider font-code hover:text-neon-volt active:text-pale-yellow" id="nav-search-kbd" title="Focus Search (Ctrl+K)" type="button">Ctrl+K</button>
+          </div>
+
+          <div class="hidden absolute right-0 top-full mt-1.5 z-50 w-full md:w-[26rem] bg-near-black border border-hairline rounded-lg shadow-ch-2 overflow-hidden" id="nav-search-suggest">
+            <div class="px-3 pt-2.5 pb-1.5 ch-overline text-micro text-silver">Search Results</div>
+            <ul aria-label="Matching titles" class="px-1.5 pb-1.5 space-y-1 max-h-[22rem] overflow-y-auto" id="nav-search-suggest-list" role="listbox"></ul>
+            <p class="hidden px-3 pb-3 font-body-sm text-small text-silver" id="nav-search-suggest-empty"></p>
+            <button class="w-full flex items-center justify-between gap-2 px-3 py-2 border-t border-deep-charcoal bg-pure-black font-code text-small text-silver hover:text-neon-volt transition-colors" id="nav-search-suggest-all" type="button">
+              <span class="truncate" id="nav-search-suggest-all-label">See all results</span>
+              <span aria-hidden="true" class="shrink-0 px-1.5 py-0.5 border border-deep-charcoal rounded text-micro">Enter</span>
+            </button>
+          </div>
         </div>
+
+        <!-- STEAM MEGA DROPDOWN 1: YOUR STORE -->
+        <div class="hidden mega-panel absolute left-0 right-0 top-full mt-1.5 z-40 ch-card bg-near-black border border-hairline shadow-ch-2 p-4 sm:p-5" id="mega-panel-store"></div>
+        <!-- STEAM MEGA DROPDOWN 2: UNDER $1,000 & DEALS -->
+        <div class="hidden mega-panel absolute left-0 right-0 top-full mt-1.5 z-40 ch-card bg-near-black border border-hairline shadow-ch-2 p-4 sm:p-5" id="mega-panel-under1000"></div>
+        <!-- STEAM MEGA DROPDOWN 3: CATEGORIES -->
+        <div class="hidden mega-panel absolute left-0 right-0 top-full mt-1.5 z-40 ch-card bg-near-black border border-hairline shadow-ch-2 p-4 sm:p-5" id="mega-panel-categories"></div>
       </section>
 
       <!-- Compact Steam Storefront Title Strip (keeps Hero + Switcher Strip effortlessly above 900px fold) -->
@@ -239,7 +307,7 @@
               <!-- Strict 16:9 Locked Main Artwork -->
               <div class="lg:col-span-7 xl:col-span-8 w-full min-w-0 bg-pure-black border-b lg:border-b-0 lg:border-r border-hairline overflow-hidden relative group">
                 <div class="relative w-full aspect-video overflow-hidden">
-                  <img alt="Featured Game Artwork" class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]" decoding="async" id="hero-spotlight-img" src="assets/cyberpunk.jpg" />
+                  <img alt="Featured Game Artwork" class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]" decoding="async" id="hero-spotlight-img" src="assets/error-illustration.png" />
                 </div>
               </div>
 
@@ -324,7 +392,7 @@
           <!-- 3. STEAM TOP RELEASES / ALL TITLES LIST -->
           <section aria-labelledby="stream-heading" class="space-y-3">
             <div class="flex items-center justify-between border-b border-deep-charcoal pb-2.5">
-              <h2 class="font-inter font-bold text-[18px] sm:text-sub-heading text-pure-white uppercase flex items-center gap-2" id="stream-heading">
+              <h2 class="font-inter font-bold text-[18px] sm:text-sub-heading text-pure-white uppercase flex items-center gap-2 scroll-mt-20" id="stream-heading">
                 <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[20px]">trending_up</span>
                 NEW &amp; TRENDING RELEASES
               </h2>
@@ -828,6 +896,21 @@
   <!-- ========================================================= -->
   <div class="flex-1 flex-col hidden bg-pure-black" id="view-publisher">
     <div class="flex-1 w-full max-w-steam mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
+      <!-- Guard Card for Customer / Guest accounts -->
+      <div class="hidden ch-card p-8 sm:p-12 text-center space-y-4 max-w-xl mx-auto my-8" id="publisher-guard-card">
+        <span aria-hidden="true" class="material-symbols-outlined text-[48px] text-neon-volt">domain_disabled</span>
+        <h1 class="font-inter font-black text-title-md sm:text-[28px] text-pure-white">Publisher Account Required</h1>
+        <p class="font-body-sm text-body-sm text-silver">
+          บัญชีผู้ซื้อ (<span class="font-code text-pure-white" id="publisher-guard-user">Customer</span>) ไม่สามารถเข้าถึงหน้าจัดการเกมได้ กรุณาเข้าสู่ระบบด้วยบัญชี Publisher หรือสร้างบัญชีค่ายเกมใหม่
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+          <button class="ch-btn-green h-10 px-4 font-button text-body-sm" data-open-auth="register" type="button">Create Publisher Account</button>
+          <button class="ch-btn-dark h-10 px-3.5 font-code text-small hover:text-neon-volt" data-demo-user="3" type="button">Demo: cd_projekt</button>
+          <button class="ch-btn-dark h-10 px-3.5 font-code text-small hover:text-neon-volt" data-demo-user="4" type="button">Demo: capcom_dev</button>
+        </div>
+      </div>
+
+      <div class="space-y-8" id="publisher-workspace">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-deep-charcoal pb-5">
         <div>
           <div class="flex items-center gap-2 ch-overline text-small text-silver mb-1.5">
@@ -889,16 +972,47 @@
             </div>
 
             <div class="space-y-1.5">
-              <label class="ch-overline text-small text-silver block" for="gamePublisherSelect">Publisher Account</label>
-              <select class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-body-sm focus:outline-none focus:border-neon-volt focus:ring-0 cursor-pointer" id="gamePublisherSelect">
-                <option selected value="3">Publisher #3 — cd_projekt</option>
-                <option value="4">Publisher #4 — capcom_dev</option>
-              </select>
+              <div class="flex items-center justify-between gap-2">
+                <span class="ch-overline text-small text-silver block">Active Publisher Studio</span>
+                <button class="text-micro font-code text-neon-volt hover:underline cursor-pointer" id="publisher-rename-btn" type="button">Rename Studio</button>
+              </div>
+              <div class="h-10 px-3 bg-pure-black border border-border-olive rounded flex items-center justify-between font-code text-body-sm">
+                <span class="text-neon-volt font-semibold" id="publisher-active-studio">cd_projekt</span>
+                <span class="text-micro text-silver uppercase">OWNED STUDIO LOCK</span>
+              </div>
             </div>
 
-            <div class="space-y-1.5">
-              <label class="ch-overline text-small text-silver block" for="gameArtworkUrl">Cover Artwork URL (Optional)</label>
-              <input class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-code text-small focus:outline-none focus:border-neon-volt focus:ring-0" id="gameArtworkUrl" placeholder="https://..." type="url" />
+            <!-- Create Mode: Multi-Image Upload Required (>= 1) -->
+            <div class="space-y-2" id="publish-upload-section">
+              <div class="flex items-center justify-between gap-2">
+                <label class="ch-overline text-small text-silver block" for="gameImagesInput">Game Images * (Upload 1 or more)</label>
+                <button class="hidden text-small font-code text-silver hover:text-pale-yellow underline" id="publish-clear-files-btn" type="button">Clear images</button>
+              </div>
+              <input accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" id="gameImagesInput" multiple type="file" />
+              <div class="p-3 bg-pure-black border border-dashed border-hairline rounded space-y-2.5" id="publish-dropzone">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label class="ch-btn-dark h-9 px-3 font-button text-small cursor-pointer inline-flex items-center gap-1.5" for="gameImagesInput" id="publish-select-files-label">
+                    <span aria-hidden="true" class="material-symbols-outlined text-[16px]">upload_file</span>
+                    <span>Select Images</span>
+                  </label>
+                  <span class="font-code text-micro text-silver">JPG, PNG, WebP, GIF • max 5 MB/file</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="publish-queued-grid"></div>
+              </div>
+            </div>
+
+            <!-- Edit Mode: PostgreSQL Image Gallery Manager (Insert / Update / Delete) -->
+            <div class="hidden space-y-2" id="edit-images-section">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="ch-overline text-small text-silver">DATABASE IMAGES (<span id="edit-db-images-count">0</span>)</span>
+                <label class="ch-btn-green h-8 px-3 font-button text-small cursor-pointer inline-flex items-center gap-1" for="editAddImagesInput">
+                  <span aria-hidden="true" class="material-symbols-outlined text-[16px]">add_photo_alternate</span>
+                  <span>+ Upload Images</span>
+                </label>
+                <input accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" id="editAddImagesInput" multiple type="file" />
+                <input accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" id="editReplaceImageInput" type="file" />
+              </div>
+              <div class="p-2.5 bg-pure-black border border-hairline rounded space-y-2" id="edit-db-images-grid"></div>
             </div>
 
             <div class="space-y-1.5">
@@ -941,7 +1055,13 @@
 
         <section aria-labelledby="direct-catalog-heading" class="lg:col-span-7 ch-card overflow-hidden">
           <div class="p-4 sm:p-5 border-b border-deep-charcoal flex flex-wrap items-center justify-between gap-3 bg-pure-black">
-            <h2 class="font-inter font-bold text-sub-heading text-pure-white" id="direct-catalog-heading">Live Catalog Inventory</h2>
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="font-inter font-bold text-sub-heading text-pure-white" id="direct-catalog-heading">Live Catalog Inventory</h2>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-near-black border border-hairline text-small font-code text-pure-white cursor-pointer select-none">
+                <input checked class="rounded border-hairline bg-pure-black text-forest-green focus:ring-neon-volt cursor-pointer" id="publisher-own-only" type="checkbox" />
+                <span>My Studio Only</span>
+              </label>
+            </div>
             <div class="relative w-full sm:w-auto">
               <span aria-hidden="true" class="material-symbols-outlined absolute left-2.5 top-2.5 text-silver text-[16px]">filter_list</span>
               <input aria-label="Filter catalog" class="h-10 w-full sm:w-56 pl-9 pr-8 bg-near-black border border-hairline rounded text-pure-white font-body-sm text-body-sm placeholder-silver focus:outline-none focus:border-neon-volt focus:ring-0" id="catalogFilterInput" placeholder="Filter by title or SKU..." type="search" />
@@ -954,18 +1074,19 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-hairline bg-pure-black text-silver ch-overline text-small">
-                  <th class="py-3 px-3 sm:px-4 hidden sm:table-cell" scope="col">ID</th>
-                  <th class="py-3 px-3" scope="col">Title</th>
-                  <th class="py-3 px-3 hidden md:table-cell" scope="col">Genre</th>
-                  <th class="py-3 px-3 hidden lg:table-cell" scope="col">Publisher</th>
-                  <th class="py-3 px-3 hidden sm:table-cell" scope="col">Price</th>
-                  <th class="py-3 px-3 sm:px-4 text-right" scope="col">Action</th>
+                  <th class="py-3 px-2.5 sm:px-3 hidden sm:table-cell" scope="col">ID</th>
+                  <th class="py-3 px-2.5" scope="col">Title</th>
+                  <th class="py-3 px-2.5 hidden md:table-cell" scope="col">Genre</th>
+                  <th class="py-3 px-2.5 hidden lg:table-cell" scope="col">Publisher</th>
+                  <th class="py-3 px-2.5 hidden sm:table-cell" scope="col">Price</th>
+                  <th class="py-3 px-2.5 sm:px-3 text-right" scope="col">Action</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-deep-charcoal" id="catalogTableBody"></tbody>
             </table>
           </div>
         </section>
+      </div>
       </div>
     </div>
   </div>
@@ -1024,6 +1145,42 @@
           <button class="ch-btn-neon h-10 font-button text-body-sm" data-mutation id="topup-confirm-btn" type="button">Add Funds</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- RENAME ACCOUNT / PUBLISHER STUDIO MODAL                   -->
+  <!-- ========================================================= -->
+  <div aria-labelledby="rename-modal-title" aria-modal="true" class="fixed inset-0 z-50 items-center justify-center bg-pure-black/85 p-4 hidden" id="rename-account-modal" role="dialog">
+    <div class="w-full max-w-md ch-card overflow-hidden">
+      <div class="px-5 py-4 bg-pure-black border-b border-deep-charcoal flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[20px]">badge</span>
+          <span class="font-inter font-bold text-feature-title text-pure-white uppercase" id="rename-modal-title">เปลี่ยนชื่อบัญชี / ค่ายเกม</span>
+        </div>
+        <button aria-label="Close" class="ch-btn-dark w-8 h-8 p-0 flex items-center justify-center" data-action="close-rename-account" type="button">
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <form class="p-5 space-y-4" id="renameAccountForm" novalidate>
+        <div class="p-3 bg-pure-black border border-hairline rounded flex items-center justify-between">
+          <span class="ch-overline text-small text-silver">Current Name</span>
+          <span class="font-code text-body-sm font-bold text-neon-volt" id="rename-current-label">-</span>
+        </div>
+        <div class="space-y-1.5">
+          <label class="ch-overline text-small text-silver block" for="rename-new-username">New Username / Studio Name *</label>
+          <input aria-describedby="rename-error-msg" class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-code text-body-sm focus:outline-none focus:border-neon-volt focus:ring-0" id="rename-new-username" maxlength="100" minlength="2" placeholder="กรอกชื่อใหม่ที่ยังไม่ซ้ำในระบบ" required type="text" />
+        </div>
+        <p class="font-caption text-micro text-silver">หากเป็นบัญชี Publisher ชื่อค่ายบนร้านค้าและเกมที่เผยแพร่ทั้งหมดจะเปลี่ยนตามชื่อบัญชีใหม่อัตโนมัติ (ต้องไม่ซ้ำกับชื่ออื่นในฐานข้อมูล)</p>
+        <p aria-live="polite" class="hidden font-caption text-small text-pale-yellow" id="rename-error-msg"></p>
+        <div class="flex justify-end gap-3 pt-1">
+          <button class="ch-btn-ghost h-10 px-5 font-button text-body-sm" data-action="close-rename-account" type="button">Cancel</button>
+          <button class="ch-btn-neon h-10 px-5 font-button text-body-sm flex items-center gap-1.5" id="rename-submit-btn" type="submit">
+            <span aria-hidden="true" class="material-symbols-outlined text-[17px]">save</span>
+            <span>Save Name</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1110,16 +1267,281 @@
         </button>
       </div>
       <div class="p-5 space-y-4">
-        <p class="font-body-sm text-body-sm text-silver">
+        <p class="font-body-sm text-body-sm text-silver" id="delete-modal-message">
           Permanently remove <strong class="text-pure-white" id="delete-modal-game-title">Game</strong> from the storefront catalog? Titles with existing customer orders are protected and cannot be deleted.
         </p>
         <div class="flex justify-end gap-3 pt-1">
           <button class="ch-btn-ghost h-10 px-5 font-button text-body-sm" data-action="close-delete-game" type="button">Cancel</button>
           <button class="ch-btn-neon h-10 font-button text-body-sm flex items-center gap-1.5" data-mutation id="delete-game-confirm-btn" type="button">
             <span aria-hidden="true" class="material-symbols-outlined text-[18px]">delete</span>
-            <span>Delete Listing</span>
+            <span id="delete-modal-confirm-label">Delete Listing</span>
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PRIVACY-FIRST SPLIT AUTH MODAL (LOGIN / REGISTER / RESET) -->
+  <!-- ========================================================= -->
+  <div aria-labelledby="auth-modal-heading" aria-modal="true" class="fixed inset-0 z-50 items-center justify-center bg-pure-black/90 p-3 sm:p-6 hidden overflow-y-auto" id="auth-modal" role="dialog">
+    <div class="w-full max-w-4xl ch-card overflow-hidden grid grid-cols-1 lg:grid-cols-12 my-auto shadow-ch-2">
+      <!-- Left Info Panel (Brand, Features, Privacy Promise) -->
+      <div class="lg:col-span-5 bg-pure-black border-b lg:border-b-0 lg:border-r border-deep-charcoal p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div class="space-y-6">
+          <div class="flex items-center gap-2.5">
+            <span aria-hidden="true" class="w-4 h-4 bg-neon-volt rounded-sm inline-block"></span>
+            <div>
+              <div class="font-inter font-black text-title-md leading-none text-pure-white tracking-tight">VAULT</div>
+              <div class="ch-overline text-micro text-neon-volt mt-0.5">DIGITAL STORE SANDBOX</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h2 class="font-inter font-black text-[22px] sm:text-[26px] leading-tight text-pure-white" id="auth-left-title">เข้าสู่คลังเกมดิจิทัลของคุณ</h2>
+            <p class="font-body-sm text-body-sm text-silver leading-relaxed" id="auth-left-desc">
+              เชื่อมต่อร้านค้าเกม, Wallet จำลอง และการจัดการคลังเกมในบัญชีส่วนตัวแบบ Sandbox โดยไม่เก็บอีเมลหรือข้อมูลระบุตัวตนใดๆ
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-start gap-3 p-3 bg-near-black border border-deep-charcoal rounded-lg">
+              <div class="w-9 h-9 rounded bg-forest-green/30 border border-forest-green flex items-center justify-center shrink-0">
+                <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[18px]">shield_lock</span>
+              </div>
+              <div class="min-w-0">
+                <div class="font-inter font-semibold text-body-sm text-pure-white">Zero-Email Privacy First</div>
+                <p class="font-caption text-small text-silver">ใช้เฉพาะ Username และ Password (เช่น 1234) เพื่อปกป้องความเป็นส่วนตัว</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 p-3 bg-near-black border border-deep-charcoal rounded-lg">
+              <div class="w-9 h-9 rounded bg-forest-green/30 border border-forest-green flex items-center justify-center shrink-0">
+                <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[18px]">account_balance_wallet</span>
+              </div>
+              <div class="min-w-0">
+                <div class="font-inter font-semibold text-body-sm text-pure-white">Virtual Wallet &amp; 14D Refund</div>
+                <p class="font-caption text-small text-silver">จำลองการเติมเงิน ซื้อเกม และขอคืนเงินอัตโนมัติลงฐานข้อมูลจริง</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 p-3 bg-near-black border border-deep-charcoal rounded-lg">
+              <div class="w-9 h-9 rounded bg-forest-green/30 border border-forest-green flex items-center justify-center shrink-0">
+                <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[18px]">database</span>
+              </div>
+              <div class="min-w-0">
+                <div class="font-inter font-semibold text-body-sm text-pure-white">PostgreSQL Image Vault</div>
+                <p class="font-caption text-small text-silver">รองรับบัญชีผู้ซื้อและผู้จัดจำหน่าย เก็บเกมและรูปภาพลงฐานข้อมูลครบวงจร</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-deep-charcoal flex items-center justify-between text-small font-code text-silver">
+          <span class="flex items-center gap-1.5">
+            <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[15px]">verified_user</span>
+            <span>Local Privacy Sandbox</span>
+          </span>
+          <span>VAULT v2.0</span>
+        </div>
+      </div>
+
+      <!-- Right Interactive Auth Form Column -->
+      <div class="lg:col-span-7 bg-near-black p-6 sm:p-8 flex flex-col justify-between relative">
+        <button aria-label="Close authentication modal" class="ch-btn-dark w-8 h-8 p-0 flex items-center justify-center absolute top-4 right-4" data-action="close-auth" type="button">
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+
+        <!-- PANEL A: SIGN IN (LOGIN) -->
+        <form class="space-y-4 my-auto" id="authLoginForm" novalidate>
+          <div class="space-y-1 pr-10">
+            <h3 class="font-inter font-black text-[22px] sm:text-[26px] text-pure-white" id="auth-modal-heading">เข้าสู่ระบบ</h3>
+            <p class="font-body-sm text-body-sm text-silver">กรอก Username และรหัสผ่านเพื่อใช้งานร้านค้า คลังเกม และกระเป๋าเงิน</p>
+          </div>
+
+          <!-- Sandbox Demo Auto-fill Box -->
+          <div class="p-3.5 rounded-lg bg-forest-green/20 border border-forest-green space-y-2.5" id="auth-demo-box">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[20px] shrink-0">science</span>
+                <div class="min-w-0">
+                  <div class="font-inter font-semibold text-body-sm text-pure-white">บัญชีทดสอบ Sandbox (Demo)</div>
+                  <div class="font-caption text-micro text-silver">คลิกเพื่อกรอกข้อมูลบัญชีตัวอย่างอัตโนมัติ (รหัสผ่าน 1234)</div>
+                </div>
+              </div>
+              <button class="ch-btn-green h-8 py-0 px-3 font-button text-small shrink-0" id="auth-demo-fill-btn" type="button">กรอกอัตโนมัติ</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-forest-green/40">
+              <span class="font-code text-micro text-silver mr-1">เลือกบัญชีตัวอย่าง:</span>
+              <button class="auth-demo-preset ch-btn-dark h-7 py-0 px-2 font-code text-micro border-neon-volt text-neon-volt" data-demo-name="gamer_john" type="button">gamer_john</button>
+              <button class="auth-demo-preset ch-btn-dark h-7 py-0 px-2 font-code text-micro" data-demo-name="gamer_mary" type="button">gamer_mary</button>
+              <button class="auth-demo-preset ch-btn-dark h-7 py-0 px-2 font-code text-micro" data-demo-name="cd_projekt" type="button">cd_projekt (Publisher)</button>
+              <button class="auth-demo-preset ch-btn-dark h-7 py-0 px-2 font-code text-micro" data-demo-name="capcom_dev" type="button">capcom_dev (Publisher)</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="ch-overline text-small text-silver block" for="login-username">USERNAME (ชื่อผู้ใช้)</label>
+            <div class="relative">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 top-2.5 text-silver text-[18px]">person</span>
+              <input autocomplete="username" class="w-full h-10 pl-10 pr-3 bg-pure-black border border-hairline rounded text-pure-white font-code text-body-sm placeholder-silver focus:outline-none focus:border-neon-volt focus:ring-0" id="login-username" placeholder="เช่น gamer_john" required type="text" />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="ch-overline text-small text-silver block" for="login-password">PASSWORD (รหัสผ่าน)</label>
+              <button class="font-code text-small text-neon-volt hover:underline" id="auth-goto-reset-btn" type="button">ลืมรหัสผ่าน?</button>
+            </div>
+            <div class="relative">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 top-2.5 text-silver text-[18px]">key</span>
+              <input autocomplete="current-password" class="w-full h-10 pl-10 pr-10 bg-pure-black border border-hairline rounded text-pure-white font-code text-body-sm placeholder-silver focus:outline-none focus:border-neon-volt focus:ring-0" id="login-password" placeholder="••••" required type="password" />
+              <button aria-label="Toggle password visibility" class="toggle-eye-btn absolute right-2.5 top-2 text-silver hover:text-neon-volt p-0.5" data-eye-target="login-password" type="button">
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px]">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 cursor-pointer select-none font-body-sm text-small text-silver">
+            <input checked class="rounded border-hairline bg-pure-black text-forest-green focus:ring-neon-volt cursor-pointer" id="login-remember-check" type="checkbox" />
+            <span>จดจำการเข้าสู่ระบบไว้ในอุปกรณ์นี้</span>
+          </label>
+
+          <p aria-live="polite" class="hidden font-code text-small text-pale-yellow" id="login-error-msg" role="alert"></p>
+
+          <button class="ch-btn-green w-full h-11 font-button text-button flex items-center justify-center gap-2" data-mutation id="login-submit-btn" type="submit">
+            <span>เข้าสู่ระบบ</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+
+          <div class="pt-3 border-t border-deep-charcoal text-center font-body-sm text-small text-silver">
+            ยังไม่มีบัญชีใช้งาน VAULT?
+            <button class="text-neon-volt font-semibold hover:underline ml-1" id="auth-goto-register-btn" type="button">สร้างบัญชีใหม่ (Register)</button>
+          </div>
+        </form>
+
+        <!-- PANEL B: REGISTER (PRIVACY-FIRST: USERNAME + PASSWORD + CONFIRM PASSWORD ONLY) -->
+        <form class="hidden space-y-4 my-auto" id="authRegisterForm" novalidate>
+          <div class="space-y-1 pr-10">
+            <h3 class="font-inter font-black text-[22px] sm:text-[26px] text-pure-white">สร้างบัญชีผู้ใช้ใหม่</h3>
+            <p class="font-body-sm text-body-sm text-silver">เก็บเฉพาะ Username และ Password เท่านั้น — ไม่เก็บอีเมลหรือข้อมูลส่วนตัว</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="ch-overline text-small text-silver block" for="reg-username">USERNAME (ชื่อผู้ใช้) *</label>
+            <div class="relative">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 top-2.5 text-silver text-[18px]">badge</span>
+              <input autocomplete="username" class="w-full h-10 pl-10 pr-3 bg-pure-black border border-hairline rounded text-pure-white font-code text-body-sm placeholder-silver focus:outline-none focus:border-neon-volt focus:ring-0" id="reg-username" maxlength="100" placeholder="เช่น player_one" required type="text" />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <span class="ch-overline text-small text-silver block">ACCOUNT TYPE (ประเภทบัญชี) *</span>
+            <input id="reg-role" type="hidden" value="customer" />
+            <div class="grid grid-cols-2 gap-2" id="reg-role-group">
+              <button aria-pressed="true" class="reg-role-btn ch-btn-dark h-10 py-0 px-3 font-button text-small border-neon-volt text-neon-volt flex items-center justify-center gap-1.5" data-reg-role="customer" type="button">
+                <span aria-hidden="true" class="material-symbols-outlined text-[16px]">person</span>
+                <span>Customer (ผู้ซื้อ)</span>
+              </button>
+              <button aria-pressed="false" class="reg-role-btn ch-btn-dark h-10 py-0 px-3 font-button text-small flex items-center justify-center gap-1.5" data-reg-role="publisher" type="button">
+                <span aria-hidden="true" class="material-symbols-outlined text-[16px]">storefront</span>
+                <span>Publisher (ค่ายเกม)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="ch-overline text-small text-silver block" for="reg-password">PASSWORD (รหัสผ่าน) *</label>
+            <div class="relative">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 top-2.5 text-silver text-[18px]">lock</span>
+              <input autocomplete="new-password" class="w-full h-10 pl-10 pr-10 bg-pure-black border border-hairline rounded text-pure-white font-code text-body-sm placeholder-silver focus:outline-none focus:border-neon-volt focus:ring-0" id="reg-password" placeholder="อย่างน้อย 4 ตัวอักษร (เช่น 1234)" required type="password" />
+              <button aria-label="Toggle password visibility" class="toggle-eye-btn absolute right-2.5 top-2 text-silver hover:text-neon-volt p-0.5" data-eye-target="reg-password" type="button">
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px]">visibility</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 pt-0.5">
+              <div class="flex-1 h-1.5 rounded-full bg-pure-black border border-deep-charcoal overflow-hidden">
+                <div class="h-full w-0 bg-neon-volt transition-all duration-200" id="reg-strength-bar"></div>
+              </div>
+              <span class="font-code text-micro text-silver shrink-0" id="reg-strength-label">ขั้นต่ำ 4 ตัว (เช่น 1234)</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="ch-overline text-small text-silver block" for="reg-confirm">CONFIRM PASSWORD (ยืนยันรหัสผ่าน) *</label>
+            <div class="relative">
+              <span aria-hidden="true" class="material-symbols-outlined absolute left-3 top-2.5 text-silver text-[18px]">verified</span>
+              <input autocomplete="new-password" class="w-full h-10 pl-10 pr-10 bg-pure-black border border-hairline rounded text-pure-white font-code text-body-sm placeholder-silver focus:outline-none focus:border-neon-volt focus:ring-0" id="reg-confirm" placeholder="กรอกรหัสผ่านอีกครั้ง" required type="password" />
+              <button aria-label="Toggle confirm password visibility" class="toggle-eye-btn absolute right-2.5 top-2 text-silver hover:text-neon-volt p-0.5" data-eye-target="reg-confirm" type="button">
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px]">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="flex items-start gap-2.5 cursor-pointer select-none font-body-sm text-small text-silver">
+              <input checked class="mt-0.5 rounded border-hairline bg-pure-black text-forest-green focus:ring-neon-volt cursor-pointer" id="reg-terms-check" type="checkbox" />
+              <span>
+                ฉันเข้าใจและยอมรับการใช้งาน
+                <button class="text-neon-volt hover:underline font-semibold" id="auth-privacy-toggle" type="button">นโยบายความเป็นส่วนตัวแบบ Sandbox (ไม่เก็บอีเมล)</button>
+              </span>
+            </label>
+            <div class="hidden p-2.5 bg-pure-black border border-deep-charcoal rounded font-caption text-small text-silver" id="auth-privacy-box">
+              ระบบนี้เป็นโปรเจกต์ทดสอบภายใน: ไม่มีการขออีเมล ชื่อจริง หรือข้อมูลทางการเงินจริง รหัสผ่านถูกเข้ารหัสด้วย PBKDF2-SHA256 ใน PostgreSQL และได้รับยอดเริ่มต้นจำลอง $500.00 ทันที
+            </div>
+          </div>
+
+          <p aria-live="polite" class="hidden font-code text-small text-pale-yellow" id="reg-error-msg" role="alert"></p>
+
+          <button class="ch-btn-green w-full h-11 font-button text-button flex items-center justify-center gap-2" data-mutation id="reg-submit-btn" type="submit">
+            <span>สร้างบัญชีและเริ่มต้นใช้งาน</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+
+          <div class="pt-3 border-t border-deep-charcoal text-center font-body-sm text-small text-silver">
+            มีบัญชีอยู่แล้ว?
+            <button class="text-neon-volt font-semibold hover:underline ml-1" id="auth-goto-login-btn" type="button">เข้าสู่ระบบ (Sign In)</button>
+          </div>
+        </form>
+
+        <!-- PANEL C: LOCAL SANDBOX PASSWORD RESET -->
+        <form class="hidden space-y-4 my-auto" id="authResetForm" novalidate>
+          <div class="space-y-1 pr-10">
+            <h3 class="font-inter font-black text-[22px] sm:text-[26px] text-pure-white">รีเซ็ตรหัสผ่าน (Sandbox)</h3>
+            <p class="font-body-sm text-body-sm text-silver">ตั้งรหัสผ่านใหม่โดยใช้ Username ที่ลงทะเบียนไว้ (ไม่ต้องยืนยันอีเมล)</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="ch-overline text-small text-silver block" for="reset-username">USERNAME (ชื่อผู้ใช้) *</label>
+            <input class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-code text-body-sm placeholder-silver focus:outline-none focus:border-neon-volt focus:ring-0" id="reset-username" placeholder="เช่น gamer_john" required type="text" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="ch-overline text-small text-silver block" for="reset-password">NEW PASSWORD *</label>
+            <div class="relative">
+              <input class="w-full h-10 pl-3 pr-10 bg-pure-black border border-hairline rounded text-pure-white font-code text-body-sm placeholder-silver focus:outline-none focus:border-neon-volt focus:ring-0" id="reset-password" placeholder="อย่างน้อย 4 ตัวอักษร (เช่น 1234)" required type="password" />
+              <button aria-label="Toggle reset password visibility" class="toggle-eye-btn absolute right-2.5 top-2 text-silver hover:text-neon-volt p-0.5" data-eye-target="reset-password" type="button">
+                <span aria-hidden="true" class="material-symbols-outlined text-[18px]">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="ch-overline text-small text-silver block" for="reset-confirm">CONFIRM NEW PASSWORD *</label>
+            <input class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-code text-body-sm placeholder-silver focus:outline-none focus:border-neon-volt focus:ring-0" id="reset-confirm" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง" required type="password" />
+          </div>
+
+          <p aria-live="polite" class="hidden font-code text-small text-pale-yellow" id="reset-error-msg" role="alert"></p>
+
+          <button class="ch-btn-neon w-full h-11 font-button text-button flex items-center justify-center gap-2" data-mutation id="reset-submit-btn" type="submit">
+            <span>บันทึกรหัสผ่านใหม่</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-[18px]">check</span>
+          </button>
+
+          <div class="pt-3 border-t border-deep-charcoal text-center font-body-sm text-small text-silver">
+            <button class="text-neon-volt font-semibold hover:underline" id="auth-reset-back-btn" type="button">← กลับไปหน้าเข้าสู่ระบบ</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

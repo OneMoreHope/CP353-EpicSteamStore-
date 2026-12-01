@@ -13,7 +13,8 @@ CREATE TABLE "users" (
     "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     "username" varchar(100) NOT NULL,
     "role" varchar(20) NOT NULL DEFAULT 'customer',
-    "wallet_balance" money NOT NULL DEFAULT 0
+    "wallet_balance" money NOT NULL DEFAULT 0,
+    "password_hash" varchar(255) NOT NULL DEFAULT ''
 );
 
 CREATE TABLE "games" (
@@ -40,6 +41,19 @@ CREATE TABLE "orders" (
     "purchased_at" timestamp NOT NULL,
     "status" integer NOT NULL DEFAULT 1
 );
+
+CREATE TABLE "game_images" (
+    "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    "game_id" integer NOT NULL REFERENCES "games" ("id") ON DELETE CASCADE,
+    "file_name" varchar(255) NOT NULL,
+    "content_type" varchar(100) NOT NULL,
+    "image_data" bytea NOT NULL,
+    "is_primary" boolean NOT NULL DEFAULT false,
+    "sort_order" integer NOT NULL DEFAULT 0,
+    "created_at" timestamp NOT NULL DEFAULT LOCALTIMESTAMP
+);
+
+CREATE INDEX "idx_game_images_game_id" ON "game_images" ("game_id", "sort_order", "id");
 
 -- Insert Test Data
 INSERT INTO users (username, role, wallet_balance) VALUES

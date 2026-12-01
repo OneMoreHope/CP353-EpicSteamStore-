@@ -102,6 +102,17 @@ CREATE TABLE "orders" (
     "status" integer NOT NULL DEFAULT 1
 );
 
+CREATE TABLE "game_images" (
+    "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    "game_id" integer NOT NULL REFERENCES "games" ("id") ON DELETE CASCADE,
+    "file_name" varchar(255) NOT NULL,
+    "content_type" varchar(100) NOT NULL,
+    "image_data" bytea NOT NULL,
+    "is_primary" boolean NOT NULL DEFAULT false,
+    "sort_order" integer NOT NULL DEFAULT 0,
+    "created_at" timestamp NOT NULL DEFAULT LOCALTIMESTAMP
+);
+
 INSERT INTO users (username, role, wallet_balance) VALUES
 ('gamer_john', 'customer', 1500.00),
 ('gamer_mary', 'customer', 500.00),
@@ -172,7 +183,15 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO testuser;
 | :--- | :--- | :--- |
 | `GET` | `/gamestore/v1/games` | ดึงรายการเกมทั้งหมด (รองรับ `?genre=` และ `?search=`) |
 | `GET` | `/gamestore/v1/games/{id}` | ดูรายละเอียดเกมตาม ID |
-| `POST` | `/gamestore/v1/games` | เพิ่มเกมใหม่เข้าสู่ร้านค้า (`GameCreateDto`) |
+| `POST` | `/gamestore/v1/games` | เพิ่มเกมใหม่เข้าสู่ร้านค้าแบบ `multipart/form-data` (บังคับอัปโหลดรูปอย่างน้อย 1 รูปลง DB) |
+| `PUT` | `/gamestore/v1/games/{id}` | แก้ไขข้อมูลชื่อ แนวเกม และราคาเกม |
+| `DELETE` | `/gamestore/v1/games/{id}` | ลบเกมที่ยังไม่มีประวัติการซื้อออกจากระบบ |
+| `GET` | `/gamestore/v1/games/{gameId}/images` | ดึงรายการเมทาดาต้ารูปภาพทั้งหมดของเกม |
+| `GET` | `/gamestore/v1/games/{gameId}/images/{imageId}` | ดึงไฟล์รูปภาพ (`bytea`) จากฐานข้อมูล PostgreSQL |
+| `POST` | `/gamestore/v1/games/{gameId}/images` | อัปโหลด (Insert) รูปภาพเพิ่มหลายภาพเข้าตาราง `game_images` |
+| `PUT` | `/gamestore/v1/games/{gameId}/images/{imageId}` | เปลี่ยนไฟล์รูปภาพเดิมในฐานข้อมูล (Update / Replace `bytea`) |
+| `PUT` | `/gamestore/v1/games/{gameId}/images/{imageId}/primary` | ตั้งรูปภาพที่เลือกเป็นภาพปกหลัก (`is_primary`) |
+| `DELETE` | `/gamestore/v1/games/{gameId}/images/{imageId}` | ลบรูปภาพออกจากฐานข้อมูล PostgreSQL (`game_images`) |
 | `GET` | `/gamestore/v1/users/{id}` | ดูข้อมูลผู้ใช้ ยอดเงิน Wallet และประวัติ Order |
 | `GET` | `/gamestore/v1/users/{id}/games` | ดูรายการเกมทั้งหมดที่ผู้ใช้เป็นเจ้าของ |
 | `POST` | `/gamestore/v1/users/{id}:topup` | เติมเงินเข้า Wallet (`decimal` ใน Request Body) |

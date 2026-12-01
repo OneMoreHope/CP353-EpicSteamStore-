@@ -3,35 +3,45 @@
 
   let resolvedBaseUrl = '';
 
-  const GAME_ARTWORKS = {
-    'cyberpunk': 'assets/cyberpunk.jpg',
-    'witcher': 'assets/witcher.jpg',
-    'monster': 'assets/monster.jpg',
-    'resident': 'assets/resident.jpg',
-    'rpg': 'assets/fantasy-shot.jpg',
-    'action': 'assets/action-shot.jpg',
-    'horror': 'assets/horror-shot.jpg',
-    'sci-fi': 'assets/cyberpunk-shot.jpg',
-    'strategy': 'assets/fantasy-shot.jpg',
-    'sports': 'assets/action-shot.jpg',
-    'default': 'assets/cyberpunk-shot.jpg'
-  };
-
-  const GALLERY_STRIPS = [
-    'assets/cyberpunk-shot.jpg',
-    'assets/fantasy-shot.jpg',
-    'assets/action-shot.jpg',
-    'assets/horror-shot.jpg',
-    'assets/witcher.jpg'
-  ];
+  const FALLBACK_IMAGE = 'assets/error-illustration.png';
 
   const PUBLISHER_NAMES = {
     3: 'cd_projekt',
     4: 'capcom_dev'
   };
 
+  function getPublisherName(g) {
+    return g?.publisherName || PUBLISHER_NAMES[g?.publisherId] || `Publisher #${g?.publisherId || '?'}`;
+  }
+
+  function isPublisherUser() {
+    return Boolean(state.user && String(state.user.role || '').toLowerCase() === 'publisher');
+  }
+
+  function getInitialUserId() {
+    const raw = localStorage.getItem('vault_user_id') ?? sessionStorage.getItem('vault_user_id');
+    if (raw === 'guest') return null;
+    const parsed = parseInt(raw || '1', 10);
+    return isNaN(parsed) || parsed <= 0 ? 1 : parsed;
+  }
+
+  function persistUserId(userId, remember = true) {
+    if (!userId) {
+      localStorage.setItem('vault_user_id', 'guest');
+      sessionStorage.removeItem('vault_user_id');
+      return;
+    }
+    if (remember) {
+      localStorage.setItem('vault_user_id', String(userId));
+      sessionStorage.removeItem('vault_user_id');
+    } else {
+      sessionStorage.setItem('vault_user_id', String(userId));
+      localStorage.removeItem('vault_user_id');
+    }
+  }
+
   const state = {
-    userId: parseInt(localStorage.getItem('vault_user_id') || '1', 10),
+    userId: getInitialUserId(),
     user: null,
     games: [],
     allGames: [],
@@ -50,23 +60,16 @@
     selectedLibGameId: null,
     runningGameId: null,
     editingGameId: null,
+    queuedFiles: [],
+    queuedPrimaryIndex: 0,
+    replacingImageId: null,
+    activeMegaMenu: null,
+    selectedDemoName: 'gamer_john',
     deleteTarget: null,
     refundTarget: null,
     flashGameId: null,
     apiOnline: false
   };
-
-  function getCustomCovers() {
-    try { return JSON.parse(localStorage.getItem('vault_custom_covers') || '{}'); }
-    catch { return {}; }
-  }
-
-  function saveCustomCover(title, url) {
-    if (!title || !url) return;
-    const covers = getCustomCovers();
-    covers[title.toLowerCase()] = url;
-    localStorage.setItem('vault_custom_covers', JSON.stringify(covers));
-  }
 
   function getCustomDescriptions() {
     try { return JSON.parse(localStorage.getItem('vault_custom_descriptions') || '{}'); }
@@ -80,45 +83,31 @@
     localStorage.setItem('vault_custom_descriptions', JSON.stringify(map));
   }
 
+  function getOrderedGameImages(game) {
+    const imgs = Array.isArray(game?.gameImages) ? game.gameImages : [];
+    return [...imgs].sort((a, b) =>
+      Number(Boolean(b.isPrimary)) - Number(Boolean(a.isPrimary))
+      || (Number(a.sortOrder || 0) - Number(b.sortOrder || 0))
+      || (Number(a.id || 0) - Number(b.id || 0))
+    );
+  }
+
+  function resolveImageUrl(img) {
+    if (!img || !img.url) return FALLBACK_IMAGE;
+    const raw = String(img.url);
+    const sep = raw.includes('?') ? '&' : '?';
+    const ver = img.createdAt ? encodeURIComponent(String(img.createdAt)) : String(img.id || 0);
+    return `${resolvedBaseUrl}${raw}${sep}v=${ver}`;
+  }
+
   function getGameArtwork(game) {
-    if (!game) return GAME_ARTWORKS.default;
-    const customCovers = getCustomCovers();
-    const titleLower = String(game.title || '').toLowerCase();
-    if (customCovers[titleLower]) return customCovers[titleLower];
-    for (const key of Object.keys(GAME_ARTWORKS)) {
-      if (titleLower.includes(key)) return GAME_ARTWORKS[key];
-    }
-    const genreLower = String(game.genre || '').toLowerCase();
-    for (const key of Object.keys(GAME_ARTWORKS)) {
-      if (genreLower.includes(key)) return GAME_ARTWORKS[key];
-    }
-    return GAME_ARTWORKS.default;
+    const ordered = getOrderedGameImages(game);
+    return ordered.length > 0 ? resolveImageUrl(ordered[0]) : FALLBACK_IMAGE;
   }
 
   function getGameGallery(game) {
-    const primary = getGameArtwork(game);
-    const title = String(game?.title || '').toLowerCase();
-    const genre = String(game?.genre || '').toLowerCase();
-    let pool;
-    // Match title themes strictly so Cyberpunk/Sci-Fi never mixes medieval/horror shots
-    if (title.includes('cyberpunk') || genre.includes('sci-fi')) {
-      pool = [GAME_ARTWORKS['sci-fi'], 'assets/cyberpunk-shot-2.jpg', 'assets/cyberpunk-shot-3.jpg', GAME_ARTWORKS.cyberpunk];
-      return [...new Set([primary, ...pool])].slice(0, 4);
-    }
-    if (title.includes('resident') || genre.includes('horror')) {
-      pool = [GAME_ARTWORKS.horror, GAME_ARTWORKS.resident, GAME_ARTWORKS.witcher, GAME_ARTWORKS.rpg];
-      return [...new Set([primary, ...pool])].slice(0, 4);
-    }
-    if (title.includes('monster') || genre.includes('action')) {
-      pool = [GAME_ARTWORKS.action, GAME_ARTWORKS.monster, GAME_ARTWORKS['sci-fi'], GAME_ARTWORKS.rpg];
-      return [...new Set([primary, ...pool])].slice(0, 4);
-    }
-    if (genre.includes('rpg') || title.includes('witcher') || title.includes('elden')) {
-      pool = [GAME_ARTWORKS.rpg, GAME_ARTWORKS.witcher, GAME_ARTWORKS.horror, GAME_ARTWORKS.action];
-      return [...new Set([primary, ...pool])].slice(0, 4);
-    }
-    pool = [...GALLERY_STRIPS];
-    return [...new Set([primary, ...pool])].slice(0, 4);
+    const ordered = getOrderedGameImages(game);
+    return ordered.length > 0 ? ordered.map(resolveImageUrl) : [FALLBACK_IMAGE];
   }
 
   function getGameDescription(game) {
@@ -225,7 +214,9 @@
   }
 
   async function apiFetch(path, options = {}) {
-    const res = await fetch(`${resolvedBaseUrl}/gamestore/v1${path}`, options);
+    const headers = new Headers(options.headers || {});
+    if (state.userId) headers.set('X-User-Id', String(state.userId));
+    const res = await fetch(`${resolvedBaseUrl}/gamestore/v1${path}`, { ...options, headers });
     const ct = res.headers.get('content-type') || '';
     const payload = ct.includes('application/json') ? await res.json() : await res.text();
     if (!res.ok) {
@@ -392,13 +383,21 @@
 
   // Data Loading
   async function loadUser(userId = state.userId) {
+    if (!userId) {
+      state.userId = null;
+      state.user = null;
+      return null;
+    }
     state.userId = Number(userId);
-    localStorage.setItem('vault_user_id', String(state.userId));
     state.user = await apiFetch(`/users/${state.userId}`);
     return state.user;
   }
 
   async function loadUserGames(userId = state.userId) {
+    if (!userId) {
+      state.userGames = [];
+      return [];
+    }
     const data = await apiFetch(`/users/${userId}/games`);
     state.userGames = Array.isArray(data) ? data : [];
     return state.userGames;
@@ -425,11 +424,12 @@
       if (state.allGames.length === 0 && (state.activeGenre || state.searchQuery)) {
         state.allGames = await apiFetch('/games');
       }
-      // Remove any already-owned games from cart
-      const ownedSet = new Set(state.userGames.map(ug => ug.gameId));
-      const allIds = new Set((state.allGames.length ? state.allGames : state.games).map(g => g.id));
-      state.cartIds = state.cartIds.filter(id => allIds.has(id) && !ownedSet.has(id));
-      saveCart();
+      if (state.userId) {
+        const ownedSet = new Set(state.userGames.map(ug => ug.gameId));
+        const allIds = new Set((state.allGames.length ? state.allGames : state.games).map(g => g.id));
+        state.cartIds = state.cartIds.filter(id => allIds.has(id) && !ownedSet.has(id));
+        saveCart();
+      }
 
       setApiStatusBadge(true);
       renderAll();
@@ -446,6 +446,11 @@
   }
 
   function addToCart(gameId, goToCart = false) {
+    if (!state.userId) {
+      showToast('Sign In Required', 'Please sign in or create an account to purchase games.', true);
+      openAuthModal('login');
+      return;
+    }
     const id = Number(gameId);
     const ownedSet = new Set(state.userGames.map(ug => ug.gameId));
     if (ownedSet.has(id)) {
@@ -481,22 +486,47 @@
     renderActiveView();
   }
 
-  // Rendering: Navbar
+  // Rendering: Navbar & Account Session Pill
   function renderNavbar() {
     const walletEl = document.getElementById('nav-wallet-balance');
-    const switcher = document.getElementById('user-switcher');
+    const guestEl = document.getElementById('nav-guest-actions');
+    const acctBtn = document.getElementById('nav-account-btn');
+    const acctNameEl = document.getElementById('nav-account-name');
+    const menuUserEl = document.getElementById('account-menu-username');
+    const menuRoleEl = document.getElementById('account-menu-role');
+    const mobNameEl = document.getElementById('mobile-account-name');
+    const mobSignoutEl = document.getElementById('mobile-signout-btn');
     const cartCountEl = document.getElementById('nav-cart-count');
     const cartBtn = document.getElementById('nav-cart-btn');
-    const hasCartItems = state.cartIds.length > 0;
+    const hasCartItems = Boolean(state.userId && state.cartIds.length > 0);
 
-    if (state.user && walletEl) walletEl.textContent = formatCurrency(state.user.walletBalance);
-    if (switcher) switcher.value = String(state.userId);
-    document.querySelectorAll('.mobile-user-btn').forEach(btn => {
-      const active = Number(btn.getAttribute('data-user-id')) === state.userId;
-      btn.classList.toggle('border-neon-volt', active);
-      btn.classList.toggle('text-neon-volt', active);
+    if (walletEl) walletEl.textContent = state.user ? formatCurrency(state.user.walletBalance) : 'Sign In';
+
+    const signedIn = Boolean(state.user);
+    if (guestEl) {
+      guestEl.classList.toggle('hidden', signedIn);
+      guestEl.classList.toggle('flex', !signedIn);
+    }
+    if (acctBtn) {
+      acctBtn.classList.toggle('hidden', !signedIn);
+      acctBtn.classList.toggle('flex', signedIn);
+    }
+    if (signedIn && state.user) {
+      if (acctNameEl) acctNameEl.textContent = state.user.username;
+      if (menuUserEl) menuUserEl.textContent = state.user.username;
+      if (menuRoleEl) menuRoleEl.textContent = String(state.user.role || 'customer').toUpperCase();
+      if (mobNameEl) mobNameEl.textContent = state.user.username;
+    } else if (mobNameEl) {
+      mobNameEl.textContent = 'Guest';
+    }
+    if (mobSignoutEl) mobSignoutEl.classList.toggle('hidden', !signedIn);
+
+    const isPub = isPublisherUser();
+    document.querySelectorAll('[data-nav-view="publisher"], [data-view="publisher"]').forEach(el => {
+      el.classList.toggle('hidden', !isPub);
     });
-    if (cartCountEl) cartCountEl.textContent = String(state.cartIds.length);
+
+    if (cartCountEl) cartCountEl.textContent = String(signedIn ? state.cartIds.length : 0);
     if (cartBtn) {
       cartBtn.classList.toggle('ch-btn-green', hasCartItems);
       cartBtn.classList.toggle('ch-btn-dark', !hasCartItems);
@@ -553,7 +583,7 @@
       }
       if (heroDesc) heroDesc.textContent = getGameDescription(hero);
       if (heroPrice) heroPrice.textContent = formatCurrency(hero.price);
-      if (heroSku) heroSku.textContent = `${PUBLISHER_NAMES[hero.publisherId] || 'Indie Studio'} • Digital Edition`;
+      if (heroSku) heroSku.textContent = `${getPublisherName(hero)} • Digital Edition`;
       if (heroBuy) {
         const isOwned = ownedIds.has(hero.id);
         heroBuy.innerHTML = `<span aria-hidden="true" class="material-symbols-outlined text-[16px]">${isOwned ? 'play_arrow' : 'shopping_cart'}</span><span>${isOwned ? 'In Library' : 'Buy Now'}</span>`;
@@ -563,14 +593,18 @@
 
       if (heroMiniThumbs) {
         const gallery = getGameGallery(hero);
-        const altShots = gallery.filter(s => s !== heroArt);
-        const miniGallery = (altShots.length >= 4 ? altShots : gallery).slice(0, 4);
         heroMiniThumbs.dataset.defaultSrc = heroArt;
-        heroMiniThumbs.innerHTML = miniGallery.map((src, i) => `
-          <button type="button" data-hero-preview="${escapeHtml(src)}" aria-label="Preview screenshot ${i + 1} for ${escapeHtml(hero.title)}" class="relative w-full aspect-video bg-pure-black border border-hairline hover:border-neon-volt rounded overflow-hidden cursor-pointer transition-colors focus:outline-none focus:border-neon-volt">
-            <img class="absolute inset-0 w-full h-full object-cover object-center" loading="lazy" decoding="async" src="${escapeHtml(src)}" alt="" />
-          </button>
-        `).join('');
+        if (gallery.length >= 2) {
+          const miniGallery = gallery.slice(0, 4);
+          heroMiniThumbs.innerHTML = miniGallery.map((src, i) => `
+            <button type="button" data-hero-preview="${escapeHtml(src)}" aria-label="Preview screenshot ${i + 1} for ${escapeHtml(hero.title)}" class="relative w-full aspect-video bg-pure-black border border-hairline hover:border-neon-volt rounded overflow-hidden cursor-pointer transition-colors focus:outline-none focus:border-neon-volt">
+              <img class="absolute inset-0 w-full h-full object-cover object-center" loading="lazy" decoding="async" src="${escapeHtml(src)}" alt="" />
+            </button>
+          `).join('');
+        } else {
+          const dbCount = (hero.gameImages || []).length;
+          heroMiniThumbs.innerHTML = `<div class="col-span-2 px-3 py-2 bg-pure-black border border-deep-charcoal rounded font-code text-small text-silver">${dbCount === 1 ? '1 primary cover image stored in database.' : 'No images uploaded — displaying fallback artwork.'}</div>`;
+        }
       }
 
       const cycleItems = allGames;
@@ -616,10 +650,19 @@
     let games = [...state.games];
     if (state.subFilterMode === 'under1000') {
       games = games.filter(g => Number(g.price) < 1000);
+    } else if (state.subFilterMode === 'unowned') {
+      games = games.filter(g => !ownedIds.has(g.id));
+    } else if (state.subFilterMode === 'affordable') {
+      const bal = Number(state.user?.walletBalance || 0);
+      games = games.filter(g => Number(g.price) <= bal);
     }
     if (state.sortBy === 'price-asc') games.sort((a, b) => Number(a.price) - Number(b.price));
     else if (state.sortBy === 'price-desc') games.sort((a, b) => Number(b.price) - Number(a.price));
     else if (state.sortBy === 'title') games.sort((a, b) => String(a.title).localeCompare(String(b.title)));
+    const sortEl = document.getElementById('store-sort-select');
+    if (sortEl && sortEl.value !== state.sortBy) sortEl.value = state.sortBy;
+
+    renderMegaPanels();
 
     const countEl = document.getElementById('store-games-count');
     if (countEl) countEl.textContent = `${games.length} TITLE${games.length === 1 ? '' : 'S'}`;
@@ -643,7 +686,7 @@
         gridEl.innerHTML = games.map(g => {
           const isOwned = ownedIds.has(g.id);
           const isInCart = inCart.has(g.id);
-          const pub = PUBLISHER_NAMES[g.publisherId] || `Publisher #${g.publisherId}`;
+          const pub = getPublisherName(g);
           let footer;
           if (isOwned) {
             footer = `
@@ -686,7 +729,7 @@
         ? '<div class="p-6 text-center font-body-sm text-silver">No catalog entries match the active filter.</div>'
         : games.map((g, idx) => {
           const isOwned = ownedIds.has(g.id);
-          const pub = PUBLISHER_NAMES[g.publisherId] || `Publisher #${g.publisherId}`;
+          const pub = getPublisherName(g);
           return `
             <button type="button" data-game-detail="${g.id}" class="w-full text-left px-3.5 sm:px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 bg-pure-black hover:bg-near-black transition-colors cursor-pointer group">
               <span class="flex items-center gap-3 min-w-0 flex-1 basis-[210px]">
@@ -776,7 +819,7 @@
     const g = state.detailGame;
     if (!g || state.detailLoading) return;
     const owned = state.userGames.some(ug => ug.gameId === g.id);
-    const pub = PUBLISHER_NAMES[g.publisherId] || `Publisher #${g.publisherId}`;
+    const pub = getPublisherName(g);
     const art = getGameArtwork(g);
 
     const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
@@ -814,11 +857,10 @@
     const mainImg = document.getElementById('detail-main-img');
     const capImg = document.getElementById('detail-capsule-img');
     const gallery = getGameGallery(g);
-    const altShots = gallery.filter(src => src !== art);
-    const detailSlides = (altShots.length ? [...altShots, art] : gallery).slice(0, 5);
+    const detailSlides = gallery.slice(0, 5);
     if (mainImg) {
       delete mainImg.dataset.fallbackApplied;
-      mainImg.src = detailSlides[0] || art;
+      mainImg.src = detailSlides[0] || FALLBACK_IMAGE;
     }
     if (capImg) {
       delete capImg.dataset.fallbackApplied;
@@ -827,11 +869,17 @@
 
     const strip = document.getElementById('detail-thumb-strip');
     if (strip) {
-      strip.innerHTML = detailSlides.map((src, idx) => `
-        <button aria-pressed="${idx === 0}" class="thumb-btn relative w-full aspect-video bg-near-black ${idx === 0 ? 'border-2 border-accent-discount' : 'border border-hairline hover:border-hairline-strong'} rounded overflow-hidden transition-all focus:outline-none" data-select-thumb="${escapeHtml(src)}" type="button">
-          <img class="absolute inset-0 w-full h-full object-cover object-center" loading="lazy" decoding="async" src="${src}" alt="Preview ${idx + 1}" />
-        </button>
-      `).join('');
+      if (detailSlides.length > 1) {
+        strip.classList.remove('hidden');
+        strip.innerHTML = detailSlides.map((src, idx) => `
+          <button aria-pressed="${idx === 0}" class="thumb-btn relative w-full aspect-video bg-near-black ${idx === 0 ? 'border-2 border-accent-discount' : 'border border-hairline hover:border-hairline-strong'} rounded overflow-hidden transition-all focus:outline-none" data-select-thumb="${escapeHtml(src)}" type="button">
+            <img class="absolute inset-0 w-full h-full object-cover object-center" loading="lazy" decoding="async" src="${escapeHtml(src)}" alt="Preview ${idx + 1}" />
+          </button>
+        `).join('');
+      } else {
+        strip.innerHTML = '';
+        strip.classList.add('hidden');
+      }
     }
 
     const specs = getGameSpecs(g);
@@ -905,7 +953,26 @@
 
     if (badge) badge.textContent = `${items.length} ITEM${items.length === 1 ? '' : 'S'}`;
     if (heading) heading.textContent = `${items.length} Item${items.length === 1 ? '' : 's'} Selected`;
-    if (termUser && state.user) termUser.textContent = `Account: ${state.user.username}`;
+    if (termUser) termUser.textContent = state.user ? `Account: ${state.user.username}` : 'Guest Session';
+
+    if (!state.userId) {
+      if (subEl) subEl.textContent = '$0.00';
+      if (totEl) totEl.textContent = '$0.00';
+      if (availEl) availEl.textContent = '$0.00';
+      if (remEl) remEl.textContent = '$0.00';
+      if (buyBtn) buyBtn.disabled = true;
+      if (container) {
+        container.innerHTML = `
+          <div class="p-10 text-center space-y-3">
+            <span aria-hidden="true" class="material-symbols-outlined text-[40px] text-neon-volt">lock_person</span>
+            <div class="font-basier font-semibold text-title-sm text-pure-white">Sign in to use your Shopping Cart</div>
+            <p class="font-body-sm text-body-sm text-silver">Sign in with a Sandbox Demo account or create your own private account.</p>
+            <button data-open-auth="login" class="ch-btn-green inline-flex items-center font-button text-body-sm" type="button">Sign In / Register</button>
+          </div>
+        `;
+      }
+      return;
+    }
 
     const total = items.reduce((sum, g) => sum + Number(g.price || 0), 0);
     const balance = Number(state.user?.walletBalance || 0);
@@ -956,7 +1023,7 @@
     }
 
     container.innerHTML = items.map(g => {
-      const pub = PUBLISHER_NAMES[g.publisherId] || `Publisher #${g.publisherId}`;
+      const pub = getPublisherName(g);
       return `
         <article class="p-4 sm:p-5 flex gap-3.5 sm:gap-4 items-center justify-between hover:bg-pure-black/60 transition-colors duration-150">
           <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
@@ -1194,8 +1261,31 @@
       }).join('');
     }
 
+    if (!state.userId) {
+      if (sidebar) sidebar.innerHTML = '<div class="p-4 text-body-sm font-caption text-silver">Sign in to access your Library.</div>';
+      if (emptyState) {
+        emptyState.innerHTML = `
+          <span aria-hidden="true" class="material-symbols-outlined text-[42px] text-neon-volt">lock_person</span>
+          <div class="font-basier font-semibold text-title-sm text-pure-white">Sign in to view your Library</div>
+          <p class="font-body-sm text-body-sm text-silver max-w-md mx-auto">Sign in with a Sandbox Demo account or create your own private account to unlock and play owned titles.</p>
+          <button class="ch-btn-green inline-flex items-center font-button text-body-sm" data-open-auth="login" type="button">Sign In / Register</button>
+        `;
+        emptyState.classList.remove('hidden');
+      }
+      if (activePane) activePane.classList.add('hidden');
+      return;
+    }
+
     if (userGames.length === 0) {
-      if (emptyState) emptyState.classList.remove('hidden');
+      if (emptyState) {
+        emptyState.innerHTML = `
+          <span aria-hidden="true" class="material-symbols-outlined text-[42px] text-silver">inventory_2</span>
+          <div class="font-basier font-semibold text-title-sm text-pure-white">Your library is empty</div>
+          <p class="font-body-sm text-body-sm text-silver">Purchase any title from the VAULT Storefront to unlock instant download &amp; refunds.</p>
+          <button class="ch-btn-green inline-flex items-center font-button text-body-sm" data-nav-view="store" type="button">Browse Store</button>
+        `;
+        emptyState.classList.remove('hidden');
+      }
       if (activePane) activePane.classList.add('hidden');
       return;
     }
@@ -1316,28 +1406,60 @@
 
   // Rendering: View 5 - Publisher Portal
   function renderPublisher() {
-    const games = state.allGames.length ? state.allGames : state.games;
+    const guardEl = document.getElementById('publisher-guard-card');
+    const workEl = document.getElementById('publisher-workspace');
+    const guardUserEl = document.getElementById('publisher-guard-user');
+    const studioEl = document.getElementById('publisher-active-studio');
+    const ownOnlyEl = document.getElementById('publisher-own-only');
+
+    const isPub = isPublisherUser();
+    guardEl?.classList.toggle('hidden', isPub);
+    workEl?.classList.toggle('hidden', !isPub);
+    if (!isPub) {
+      if (guardUserEl) guardUserEl.textContent = state.user ? `${state.user.username} (Customer)` : 'Guest';
+      return;
+    }
+
+    if (studioEl && state.user) studioEl.textContent = `${state.user.username} (Studio #${state.user.id})`;
+
+    const allGames = state.allGames.length ? state.allGames : state.games;
+    const ownGames = allGames.filter(g => g.publisherId === state.userId);
+    const ownOnly = ownOnlyEl ? ownOnlyEl.checked : true;
+    const baseList = ownOnly ? ownGames : allGames;
+
     const filterTerm = (document.getElementById('catalogFilterInput')?.value || '').toLowerCase().trim();
-    const filtered = games.filter(g =>
+    const filtered = baseList.filter(g =>
       !filterTerm ||
       String(g.title || '').toLowerCase().includes(filterTerm) ||
       String(g.genre || '').toLowerCase().includes(filterTerm) ||
+      getPublisherName(g).toLowerCase().includes(filterTerm) ||
       String(g.id).includes(filterTerm)
     );
 
-    const totalSum = games.reduce((acc, g) => acc + Number(g.price || 0), 0);
+    const totalSum = ownGames.reduce((acc, g) => acc + Number(g.price || 0), 0);
     const valEl = document.getElementById('seller-catalog-value');
     const cntEl = document.getElementById('seller-sku-count');
     if (valEl) valEl.textContent = formatCurrency(totalSum);
-    if (cntEl) cntEl.textContent = `${games.length} SKUs`;
+    if (cntEl) cntEl.textContent = `${ownGames.length} SKU${ownGames.length === 1 ? '' : 's'}`;
 
     const tbody = document.getElementById('catalogTableBody');
     if (!tbody) return;
-    // §4.11 live catalog table: ID, title, genre tag, publisher, price; new row flashes a neon left bar ~2s
     tbody.innerHTML = filtered.map(g => {
-      const pub = PUBLISHER_NAMES[g.publisherId] || `Publisher #${g.publisherId}`;
+      const pub = getPublisherName(g);
+      const isMine = g.publisherId === state.userId;
       const isNew = state.flashGameId === g.id;
       const isEditing = state.editingGameId === g.id;
+      const imgCount = Array.isArray(g.gameImages) ? g.gameImages.length : 0;
+      const actionsHtml = isMine
+        ? `
+          <button data-game-detail="${g.id}" class="ch-btn-dark h-7 sm:h-8 py-0 px-2 text-small" title="View Store Page" type="button">View</button>
+          <button data-edit-game="${g.id}" class="ch-btn-dark h-7 sm:h-8 py-0 px-2 text-small hover:text-neon-volt" title="Edit Listing" type="button">Edit</button>
+          <button data-mutation data-delete-game="${g.id}" class="ch-btn-dark h-7 sm:h-8 w-7 sm:w-8 p-0 flex items-center justify-center text-silver hover:text-pale-yellow" aria-label="Delete ${escapeHtml(g.title)}" title="Remove Listing" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[15px]">delete</span></button>
+        `
+        : `
+          <button data-game-detail="${g.id}" class="ch-btn-dark h-7 sm:h-8 py-0 px-2 text-small" title="View Store Page" type="button">View</button>
+          <span class="px-2 py-1 rounded border border-deep-charcoal bg-pure-black font-code text-micro text-silver whitespace-nowrap">Read-only</span>
+        `;
       return `
         <tr class="hover:bg-pure-black/70 transition-colors ${isEditing ? 'bg-olive-dark/60' : ''}">
           <td class="py-3 px-3 sm:px-4 font-code text-body-sm text-silver border-l-2 ${isNew || isEditing ? 'border-neon-volt' : 'border-transparent'} hidden sm:table-cell">#${g.id}</td>
@@ -1348,6 +1470,7 @@
               </div>
               <div class="min-w-0">
                 <div class="font-inter font-semibold text-body-sm sm:text-body-md text-pure-white truncate">${escapeHtml(g.title)}</div>
+                <div class="font-code text-micro ${imgCount === 0 ? 'text-pale-yellow' : 'text-silver'}">${imgCount === 0 ? '0 imgs (fallback)' : `${imgCount} DB img${imgCount === 1 ? '' : 's'}`}</div>
                 <div class="md:hidden flex items-center gap-1.5 mt-0.5 text-small font-code text-silver">
                   <span class="px-1.5 py-0.5 border border-hairline bg-pure-black rounded text-micro">${escapeHtml(g.genre)}</span>
                   <span class="truncate">${escapeHtml(pub)}</span>
@@ -1358,24 +1481,607 @@
           <td class="py-3 px-3 hidden md:table-cell">
             <span class="px-2 py-0.5 border border-hairline bg-pure-black text-silver ch-overline text-micro rounded">${escapeHtml(g.genre)}</span>
           </td>
-          <td class="py-3 px-3 hidden lg:table-cell">
-            <div class="font-code text-small text-pure-white">${escapeHtml(pub)}</div>
-            <span class="ch-overline text-micro text-neon-volt">PUBLISHER #${g.publisherId}</span>
+          <td class="py-3 px-2.5 hidden lg:table-cell whitespace-nowrap">
+            <div class="font-code text-small ${isMine ? 'text-neon-volt' : 'text-silver'}">${escapeHtml(pub)}</div>
           </td>
-          <td class="py-3 px-3 font-code text-body-sm sm:text-body-md text-pure-white font-bold whitespace-nowrap hidden sm:table-cell">${formatCurrency(g.price)}</td>
-          <td class="py-3 px-3 sm:px-4 text-right">
+          <td class="py-3 px-2.5 font-code text-body-sm text-pure-white font-bold whitespace-nowrap hidden sm:table-cell">${formatCurrency(g.price)}</td>
+          <td class="py-3 px-2.5 sm:px-3 text-right">
             <div class="flex flex-col sm:flex-row sm:justify-end items-end sm:items-center gap-1.5">
               <span class="sm:hidden font-code text-small text-pure-white font-bold whitespace-nowrap">${formatCurrency(g.price)}</span>
-              <div class="flex items-center gap-1">
-                <button data-game-detail="${g.id}" class="ch-btn-dark h-7 sm:h-8 py-0 px-2 text-small" title="View Store Page" type="button">View</button>
-                <button data-edit-game="${g.id}" class="ch-btn-dark h-7 sm:h-8 py-0 px-2 text-small hover:text-neon-volt" title="Edit Listing" type="button">Edit</button>
-                <button data-mutation data-delete-game="${g.id}" class="ch-btn-dark h-7 sm:h-8 w-7 sm:w-8 p-0 flex items-center justify-center text-silver hover:text-pale-yellow" aria-label="Delete ${escapeHtml(g.title)}" title="Remove Listing" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[15px]">delete</span></button>
-              </div>
+              <div class="flex items-center gap-1">${actionsHtml}</div>
             </div>
           </td>
         </tr>
       `;
-    }).join('') || `<tr><td colspan="6" class="py-8 text-center space-y-2 text-silver font-body-sm"><div>No matching games found.</div><button type="button" data-action="clear-catalog-filter" class="ch-btn-ghost h-8 px-3 text-small">Reset filter</button></td></tr>`;
+    }).join('') || `<tr><td colspan="6" class="py-8 text-center space-y-2 text-silver font-body-sm"><div>${ownOnly && ownGames.length === 0 ? 'Your studio has not published any games yet.' : 'No matching games found.'}</div>${filterTerm ? '<button type="button" data-action="clear-catalog-filter" class="ch-btn-ghost h-8 px-3 text-small">Reset filter</button>' : ''}</td></tr>`;
+
+    if (state.editingGameId) {
+      const editingGame = allGames.find(g => g.id === state.editingGameId && g.publisherId === state.userId);
+      if (editingGame) {
+        renderEditImagesManager(editingGame);
+        updatePublishPreview();
+      } else {
+        cancelEditGame();
+      }
+    }
+  }
+
+  // =========================================================
+  // STEAM-STYLE 3 MEGA DROPDOWN PANELS
+  // =========================================================
+  function closeMegaMenus() {
+    state.activeMegaMenu = null;
+    document.querySelectorAll('.mega-panel').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('[data-mega-trigger]').forEach(btn => {
+      btn.setAttribute('aria-expanded', 'false');
+      const key = btn.getAttribute('data-mega-trigger');
+      const highlight = key === 'under1000' && state.subFilterMode === 'under1000';
+      btn.classList.toggle('bg-hover-gray/70', false);
+      btn.classList.toggle('text-neon-volt', highlight);
+    });
+  }
+
+  function openMegaMenu(key) {
+    if (state.activeMegaMenu === key) {
+      closeMegaMenus();
+      return;
+    }
+    state.activeMegaMenu = key;
+    renderMegaPanels();
+    document.querySelectorAll('.mega-panel').forEach(p => {
+      p.classList.toggle('hidden', p.id !== `mega-panel-${key}`);
+    });
+    document.querySelectorAll('[data-mega-trigger]').forEach(btn => {
+      const active = btn.getAttribute('data-mega-trigger') === key;
+      btn.setAttribute('aria-expanded', String(active));
+      btn.classList.toggle('bg-hover-gray/70', active);
+    });
+  }
+
+  function renderMegaPanels() {
+    const allGames = state.allGames.length ? state.allGames : state.games;
+    const ownedIds = new Set(state.userGames.map(ug => ug.gameId));
+    const sortedByPrice = [...allGames].sort((a, b) => Number(a.price) - Number(b.price));
+    const under1000Games = sortedByPrice.filter(g => Number(g.price) < 1000);
+    const walletBal = Number(state.user?.walletBalance || 0);
+
+    const genreCounts = new Map();
+    const genreCovers = new Map();
+    allGames.forEach(g => {
+      if (!g.genre) return;
+      genreCounts.set(g.genre, (genreCounts.get(g.genre) || 0) + 1);
+      if (!genreCovers.has(g.genre)) genreCovers.set(g.genre, getGameArtwork(g));
+    });
+    const genres = [...genreCounts.keys()].sort((a, b) => a.localeCompare(b));
+
+    // 1. YOUR STORE MEGA PANEL
+    const storePanel = document.getElementById('mega-panel-store');
+    if (storePanel) {
+      const topPick = allGames[state.heroIndex] || allGames[0];
+      const budgetPick = under1000Games[0] || sortedByPrice[0];
+      const topCover = topPick ? getGameArtwork(topPick) : FALLBACK_IMAGE;
+      const budgetCover = budgetPick ? getGameArtwork(budgetPick) : FALLBACK_IMAGE;
+
+      storePanel.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+          <div class="md:col-span-3 space-y-1">
+            <div class="ch-overline text-micro text-neon-volt pb-1.5 border-b border-deep-charcoal">BROWSE VAULT</div>
+            <button type="button" data-mega-act="home" class="w-full text-left px-2.5 py-2 rounded hover:bg-hover-gray transition-colors group">
+              <div class="font-inter font-semibold text-body-sm text-pure-white group-hover:text-neon-volt">Store Home</div>
+              <div class="font-caption text-micro text-silver">Featured hero &amp; full game shelf</div>
+            </button>
+            <button type="button" data-mega-act="trending" class="w-full text-left px-2.5 py-2 rounded hover:bg-hover-gray transition-colors group">
+              <div class="font-inter font-semibold text-body-sm text-pure-white group-hover:text-neon-volt">New &amp; Trending</div>
+              <div class="font-caption text-micro text-silver">Latest releases stored in PostgreSQL</div>
+            </button>
+            <button type="button" data-mega-act="unowned" class="w-full text-left px-2.5 py-2 rounded hover:bg-hover-gray transition-colors group">
+              <div class="font-inter font-semibold text-body-sm text-pure-white group-hover:text-neon-volt">Unowned Titles</div>
+              <div class="font-caption text-micro text-silver">Show only games not yet in Library</div>
+            </button>
+            <button type="button" data-mega-act="sort-asc" class="w-full text-left px-2.5 py-2 rounded hover:bg-hover-gray transition-colors group">
+              <div class="font-inter font-semibold text-body-sm text-pure-white group-hover:text-neon-volt">Lowest Price First</div>
+              <div class="font-caption text-micro text-silver">Sort catalog from lowest to highest</div>
+            </button>
+          </div>
+
+          <div class="md:col-span-5 grid grid-cols-1 gap-3">
+            <button type="button" data-mega-act="all-prices" class="relative h-24 rounded-lg overflow-hidden border border-hairline hover:border-neon-volt text-left group transition-colors">
+              <img src="${escapeHtml(topCover)}" alt="" class="absolute inset-0 w-full h-full object-cover object-center opacity-55 group-hover:scale-[1.03] transition-transform duration-200" />
+              <div class="relative z-10 h-full px-4 flex items-center justify-between bg-pure-black/55">
+                <div>
+                  <span class="ch-overline text-micro text-neon-volt block">FEATURED SPOTLIGHT</span>
+                  <span class="font-inter font-bold text-body-md text-pure-white">${escapeHtml(topPick ? topPick.title : 'Browse All Games')}</span>
+                </div>
+                <span class="px-3 py-1 bg-pure-black/90 border border-hairline rounded font-button text-small text-pure-white group-hover:border-neon-volt group-hover:text-neon-volt">All Games →</span>
+              </div>
+            </button>
+
+            <button type="button" data-mega-act="under1000" class="relative h-24 rounded-lg overflow-hidden border border-hairline hover:border-neon-volt text-left group transition-colors">
+              <img src="${escapeHtml(budgetCover)}" alt="" class="absolute inset-0 w-full h-full object-cover object-center opacity-55 group-hover:scale-[1.03] transition-transform duration-200" />
+              <div class="relative z-10 h-full px-4 flex items-center justify-between bg-pure-black/55">
+                <div>
+                  <span class="ch-overline text-micro text-neon-volt block">DEALS &amp; BUDGET</span>
+                  <span class="font-inter font-bold text-body-md text-pure-white">Titles Under $1,000 (${under1000Games.length})</span>
+                </div>
+                <span class="px-3 py-1 bg-forest-green border border-dark-forest rounded font-button text-small text-pure-white">Filter Deals →</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="md:col-span-4 grid grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <div class="ch-overline text-micro text-silver pb-1 border-b border-deep-charcoal">GENRE SHORTCUTS</div>
+              ${genres.slice(0, 5).map(g => `
+                <button type="button" data-mega-act="filter-genre" data-mega-val="${escapeHtml(g)}" class="w-full text-left px-2 py-1 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt flex items-center justify-between transition-colors">
+                  <span class="truncate">${escapeHtml(g)}</span>
+                  <span class="font-code text-micro text-silver">${genreCounts.get(g)}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="space-y-1.5">
+              <div class="ch-overline text-micro text-silver pb-1 border-b border-deep-charcoal">YOUR ACCOUNT</div>
+              <button type="button" data-mega-act="open-library" class="w-full text-left px-2 py-1 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">My Library (${state.userGames.length})</button>
+              <button type="button" data-mega-act="open-cart" class="w-full text-left px-2 py-1 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">Shopping Cart (${state.userId ? state.cartIds.length : 0})</button>
+              <button type="button" data-mega-act="topup" class="w-full text-left px-2 py-1 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">Top Up Wallet</button>
+              <button type="button" data-mega-act="open-auth" class="w-full text-left px-2 py-1 rounded text-body-sm text-neon-volt hover:bg-hover-gray transition-colors">${state.user ? 'Switch Account' : 'Sign In / Register'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. UNDER $1,000 & PICKS MEGA PANEL
+    const dealsPanel = document.getElementById('mega-panel-under1000');
+    if (dealsPanel) {
+      const showcasePicks = (under1000Games.length ? under1000Games : sortedByPrice).slice(0, 3);
+      const affordableCount = sortedByPrice.filter(g => Number(g.price) <= walletBal).length;
+
+      dealsPanel.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-5 space-y-2">
+            <div class="ch-overline text-micro text-neon-volt">BUDGET &amp; VALUE HIGHLIGHTS</div>
+            <div class="space-y-1.5">
+              ${showcasePicks.map(g => {
+                const owned = ownedIds.has(g.id);
+                return `
+                  <button type="button" data-mega-act="open-detail" data-mega-val="${g.id}" class="w-full text-left p-2 rounded bg-pure-black border border-hairline hover:border-neon-volt flex items-center gap-3 group transition-colors">
+                    <span class="relative w-24 aspect-video rounded overflow-hidden bg-near-black border border-deep-charcoal shrink-0">
+                      <img src="${getGameArtwork(g)}" alt="" class="absolute inset-0 w-full h-full object-cover object-center" />
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-inter font-semibold text-body-sm text-pure-white truncate group-hover:text-neon-volt">${escapeHtml(g.title)}</span>
+                      <span class="flex items-center gap-2 mt-1">
+                        ${owned
+                          ? '<span class="px-1.5 py-0.5 bg-forest-green border border-dark-forest text-pure-white ch-overline text-micro rounded">OWNED</span>'
+                          : `<span class="font-code text-small font-bold ${Number(g.price) < 1000 ? 'text-neon-volt' : 'text-pure-white'}">${formatCurrency(g.price)}</span>`}
+                        <span class="ch-overline text-micro text-silver">${escapeHtml(g.genre)}</span>
+                      </span>
+                    </span>
+                  </button>
+                `;
+              }).join('') || '<div class="p-4 bg-pure-black border border-deep-charcoal rounded text-small text-silver">No catalog games available.</div>'}
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 p-4 rounded-lg bg-pure-black border border-hairline flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2 text-neon-volt">
+                <span aria-hidden="true" class="material-symbols-outlined text-[22px]">sell</span>
+                <span class="ch-overline text-small">UNDER $1,000 STOREFRONT</span>
+              </div>
+              <h3 class="font-inter font-bold text-feature-title text-pure-white">Curated Budget Catalog</h3>
+              <p class="font-body-sm text-small text-silver">
+                Currently <strong class="text-neon-volt">${under1000Games.length}</strong> title(s) under $1,000 and
+                <strong class="text-pure-white">${affordableCount}</strong> within your wallet (${state.user ? formatCurrency(walletBal) : 'Guest'}).
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-mega-act="under1000" class="ch-btn-green h-9 py-0 px-3.5 font-button text-small">Explore Under $1,000 →</button>
+              <button type="button" data-mega-act="all-prices" class="ch-btn-dark h-9 py-0 px-3 font-button text-small">All Prices</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 space-y-1.5">
+            <div class="ch-overline text-micro text-silver pb-1 border-b border-deep-charcoal">PRICE &amp; DISCOVERY</div>
+            <button type="button" data-mega-act="under1000" class="w-full text-left px-2.5 py-1.5 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">All Titles Under $1,000</button>
+            <button type="button" data-mega-act="affordable" class="w-full text-left px-2.5 py-1.5 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">Affordable With My Wallet</button>
+            <button type="button" data-mega-act="unowned" class="w-full text-left px-2.5 py-1.5 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">Games Not Yet Owned</button>
+            <button type="button" data-mega-act="sort-asc" class="w-full text-left px-2.5 py-1.5 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">Sort: Price Low → High</button>
+            <button type="button" data-mega-act="topup" class="w-full text-left px-2.5 py-1.5 rounded text-body-sm text-neon-volt hover:bg-hover-gray transition-colors">+ Top Up Wallet</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 3. CATEGORIES MEGA PANEL
+    const catPanel = document.getElementById('mega-panel-categories');
+    if (catPanel) {
+      const tileGenres = ['', ...genres].slice(0, 6);
+      catPanel.innerHTML = `
+        <div class="space-y-4">
+          <div>
+            <div class="ch-overline text-micro text-neon-volt mb-2.5">POPULAR GENRE CATEGORIES</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              ${tileGenres.map(g => {
+                const label = g || 'All Games';
+                const cover = g ? (genreCovers.get(g) || FALLBACK_IMAGE) : (allGames[0] ? getGameArtwork(allGames[0]) : FALLBACK_IMAGE);
+                const selected = (state.activeGenre || '').toLowerCase() === g.toLowerCase();
+                return `
+                  <button type="button" data-mega-act="filter-genre" data-mega-val="${escapeHtml(g)}" class="relative aspect-video rounded-lg overflow-hidden border ${selected ? 'border-neon-volt' : 'border-hairline hover:border-neon-volt'} group transition-colors">
+                    <img src="${escapeHtml(cover)}" alt="" class="absolute inset-0 w-full h-full object-cover object-center opacity-70 group-hover:scale-[1.05] transition-transform duration-200" />
+                    <span class="relative z-10 flex items-center justify-center w-full h-full bg-pure-black/50 px-2">
+                      <span class="px-2.5 py-1 rounded bg-pure-black/90 border border-hairline text-pure-white ch-overline text-micro group-hover:text-neon-volt">${escapeHtml(label)}</span>
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-deep-charcoal">
+            <span class="ch-overline text-micro text-silver mr-1">QUICK FILTERS:</span>
+            <button type="button" data-mega-act="all-prices" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">All Prices</button>
+            <button type="button" data-mega-act="under1000" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">Under $1,000</button>
+            <button type="button" data-mega-act="affordable" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">Within Wallet</button>
+            <button type="button" data-mega-act="unowned" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">Unowned Only</button>
+            <button type="button" data-mega-act="sort-asc" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">Price Low → High</button>
+            <button type="button" data-mega-act="sort-desc" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">Price High → Low</button>
+            <button type="button" data-mega-act="sort-title" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">Title A → Z</button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-deep-charcoal">
+            <div class="space-y-1">
+              <div class="ch-overline text-micro text-silver">ALL GENRES IN DB</div>
+              ${genres.map(g => `
+                <button type="button" data-mega-act="filter-genre" data-mega-val="${escapeHtml(g)}" class="w-full text-left text-body-sm text-pure-white hover:text-neon-volt flex items-center justify-between py-0.5">
+                  <span>${escapeHtml(g)}</span>
+                  <span class="font-code text-micro text-silver">(${genreCounts.get(g)})</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="space-y-1">
+              <div class="ch-overline text-micro text-silver">STORE TOOLS</div>
+              <button type="button" data-mega-act="home" class="block w-full text-left text-body-sm text-pure-white hover:text-neon-volt py-0.5">Featured Showcase</button>
+              <button type="button" data-mega-act="trending" class="block w-full text-left text-body-sm text-pure-white hover:text-neon-volt py-0.5">New &amp; Trending List</button>
+              ${isPublisherUser() ? `<button type="button" data-mega-act="open-publisher" class="block w-full text-left text-body-sm text-neon-volt hover:underline py-0.5">Publisher Console →</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  async function handleMegaAction(act, val = '') {
+    closeMegaMenus();
+    if (act === 'home') {
+      await clearStoreFilters();
+      return;
+    }
+    if (act === 'trending') {
+      state.subFilterMode = 'all';
+      await applyGenreFilter('');
+      document.getElementById('stream-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (act === 'all-prices') {
+      state.subFilterMode = 'all';
+      renderStore();
+      document.getElementById('catalog-offers-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (act === 'under1000' || act === 'unowned' || act === 'affordable') {
+      state.subFilterMode = act;
+      renderStore();
+      document.getElementById('catalog-offers-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (act === 'sort-asc') {
+      state.sortBy = 'price-asc';
+      renderStore();
+      document.getElementById('catalog-offers-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (act === 'sort-desc') {
+      state.sortBy = 'price-desc';
+      renderStore();
+      document.getElementById('catalog-offers-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (act === 'sort-title') {
+      state.sortBy = 'title';
+      renderStore();
+      document.getElementById('catalog-offers-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (act === 'filter-genre') {
+      await applyGenreFilter(val);
+      document.getElementById('catalog-offers-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (act === 'open-detail' && val) {
+      openGameDetail(Number(val));
+      return;
+    }
+    if (act === 'open-library') { switchView('library', { moveFocus: true }); return; }
+    if (act === 'open-cart') { switchView('cart', { moveFocus: true }); return; }
+    if (act === 'open-publisher') { switchView('publisher', { moveFocus: true }); return; }
+    if (act === 'topup') { openTopUpModal(); return; }
+    if (act === 'open-auth') { openAuthModal('login'); }
+  }
+
+  // =========================================================
+  // PRIVACY-FIRST AUTHENTICATION (LOGIN / REGISTER / RESET)
+  // =========================================================
+  function closeAccountMenu() {
+    document.getElementById('nav-account-menu')?.classList.add('hidden');
+    document.getElementById('nav-account-btn')?.setAttribute('aria-expanded', 'false');
+  }
+
+  function switchAuthTab(tab = 'login') {
+    const loginF = document.getElementById('authLoginForm');
+    const regF = document.getElementById('authRegisterForm');
+    const resetF = document.getElementById('authResetForm');
+    const leftTitle = document.getElementById('auth-left-title');
+    const leftDesc = document.getElementById('auth-left-desc');
+
+    loginF?.classList.toggle('hidden', tab !== 'login');
+    regF?.classList.toggle('hidden', tab !== 'register');
+    resetF?.classList.toggle('hidden', tab !== 'reset');
+
+    if (leftTitle && leftDesc) {
+      if (tab === 'register') {
+        leftTitle.textContent = 'สร้างบัญชีผู้ใช้งานแบบ Sandbox';
+        leftDesc.textContent = 'ลงทะเบียนทันทีโดยไม่ต้องกรอกอีเมล ชื่อจริง หรือเบอร์โทร พร้อมยอดเงินทดสอบ $500.00';
+      } else if (tab === 'reset') {
+        leftTitle.textContent = 'รีเซ็ตรหัสผ่านในเครื่อง Sandbox';
+        leftDesc.textContent = 'เปลี่ยนรหัสผ่านด้วย Username ได้โดยตรง เพื่อความปลอดภัยและความเป็นส่วนตัว';
+      } else {
+        leftTitle.textContent = 'เข้าสู่คลังเกมดิจิทัลของคุณ';
+        leftDesc.textContent = 'เชื่อมต่อร้านค้าเกม, Wallet จำลอง และการจัดการคลังเกมในบัญชีส่วนตัวแบบ Sandbox โดยไม่เก็บอีเมล';
+      }
+    }
+
+    setInlineError(document.getElementById('login-error-msg'), [document.getElementById('login-username'), document.getElementById('login-password')], '');
+    setInlineError(document.getElementById('reg-error-msg'), [document.getElementById('reg-username'), document.getElementById('reg-password'), document.getElementById('reg-confirm')], '');
+    setInlineError(document.getElementById('reset-error-msg'), [document.getElementById('reset-username'), document.getElementById('reset-password'), document.getElementById('reset-confirm')], '');
+  }
+
+  function openAuthModal(tab = 'login') {
+    closeAccountMenu();
+    closeMegaMenus();
+    document.getElementById('mobile-nav-drawer')?.classList.add('hidden');
+    document.getElementById('mobile-menu-btn')?.setAttribute('aria-expanded', 'false');
+    switchAuthTab(tab);
+    const focusSel = tab === 'register' ? '#reg-username' : (tab === 'reset' ? '#reset-username' : '#login-username');
+    openModal('auth-modal', focusSel);
+  }
+
+  function closeAuthModal() {
+    closeModal('auth-modal');
+  }
+
+  function selectDemoPreset(username, autofillInputs = false) {
+    state.selectedDemoName = username || 'gamer_john';
+    document.querySelectorAll('.auth-demo-preset').forEach(btn => {
+      const on = btn.getAttribute('data-demo-name') === state.selectedDemoName;
+      btn.classList.toggle('border-neon-volt', on);
+      btn.classList.toggle('text-neon-volt', on);
+    });
+    if (autofillInputs) {
+      const uEl = document.getElementById('login-username');
+      const pEl = document.getElementById('login-password');
+      if (uEl) uEl.value = state.selectedDemoName;
+      if (pEl) pEl.value = '1234';
+      setInlineError(document.getElementById('login-error-msg'), [uEl, pEl], '');
+      showToast('Demo Autofilled', `Filled credentials for ${state.selectedDemoName} (password: 1234).`);
+    }
+  }
+
+  function updateRegPasswordStrength() {
+    const pw = document.getElementById('reg-password')?.value || '';
+    const bar = document.getElementById('reg-strength-bar');
+    const lbl = document.getElementById('reg-strength-label');
+    if (!bar || !lbl) return;
+
+    if (pw.length === 0) {
+      bar.style.width = '0%';
+      bar.className = 'h-full w-0 bg-neon-volt transition-all duration-200';
+      lbl.textContent = 'ขั้นต่ำ 4 ตัว (เช่น 1234)';
+      lbl.className = 'font-code text-micro text-silver shrink-0';
+    } else if (pw.length < 4) {
+      bar.style.width = '25%';
+      bar.className = 'h-full bg-pale-yellow transition-all duration-200';
+      lbl.textContent = 'สั้นเกินไป (ขั้นต่ำ 4 ตัวอักษร)';
+      lbl.className = 'font-code text-micro text-pale-yellow shrink-0';
+    } else if (pw.length < 8) {
+      bar.style.width = '50%';
+      bar.className = 'h-full bg-neon-volt transition-all duration-200';
+      lbl.textContent = 'พร้อมใช้งาน (Sandbox Basic)';
+      lbl.className = 'font-code text-micro text-neon-volt shrink-0';
+    } else {
+      const hasMix = /[a-zA-Z]/.test(pw) && /\d/.test(pw);
+      bar.style.width = hasMix ? '100%' : '75%';
+      bar.className = 'h-full bg-forest-green transition-all duration-200';
+      lbl.textContent = hasMix ? 'ความปลอดภัยสูง' : 'ความปลอดภัยปานกลาง';
+      lbl.className = 'font-code text-micro text-neon-volt shrink-0';
+    }
+  }
+
+  async function submitLogin(e) {
+    if (e) e.preventDefault();
+    const uEl = document.getElementById('login-username');
+    const pEl = document.getElementById('login-password');
+    const remEl = document.getElementById('login-remember-check');
+    const errEl = document.getElementById('login-error-msg');
+    const btn = document.getElementById('login-submit-btn');
+
+    const username = (uEl?.value || '').trim();
+    const password = pEl?.value || '';
+    if (!username || !password) {
+      setInlineError(errEl, [!username ? uEl : null, !password ? pEl : null].filter(Boolean), 'กรุณากรอก Username และ Password');
+      (!username ? uEl : pEl)?.focus();
+      return;
+    }
+    setInlineError(errEl, [uEl, pEl], '');
+    setBusy(btn, true);
+    try {
+      const user = await apiFetch('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      persistUserId(user.id, Boolean(remEl?.checked));
+      state.userId = user.id;
+      state.selectedLibGameId = null;
+      state.runningGameId = null;
+      if (pEl) pEl.value = '';
+      closeAuthModal();
+      await refreshAllData();
+      showToast('Welcome Back', `Signed in as ${user.username}.`);
+    } catch (err) {
+      setInlineError(errEl, [uEl, pEl], err.message || 'Invalid username or password.');
+      showToast('Sign In Failed', err.message, true);
+    } finally {
+      setBusy(btn, false);
+    }
+  }
+
+  async function submitRegister(e) {
+    if (e) e.preventDefault();
+    const uEl = document.getElementById('reg-username');
+    const pEl = document.getElementById('reg-password');
+    const cEl = document.getElementById('reg-confirm');
+    const termsEl = document.getElementById('reg-terms-check');
+    const errEl = document.getElementById('reg-error-msg');
+    const btn = document.getElementById('reg-submit-btn');
+
+    const username = (uEl?.value || '').trim();
+    const password = pEl?.value || '';
+    const confirmPassword = cEl?.value || '';
+
+    if (username.length < 2) {
+      setInlineError(errEl, [uEl], 'Username ต้องมีอย่างน้อย 2 ตัวอักษร');
+      uEl?.focus();
+      return;
+    }
+    if (password.length < 4) {
+      setInlineError(errEl, [pEl], 'Password ต้องมีอย่างน้อย 4 ตัวอักษร (เช่น 1234)');
+      pEl?.focus();
+      return;
+    }
+    if (password !== confirmPassword) {
+      setInlineError(errEl, [pEl, cEl], 'Password และ Confirm Password ไม่ตรงกัน');
+      cEl?.focus();
+      return;
+    }
+    if (termsEl && !termsEl.checked) {
+      setInlineError(errEl, [], 'กรุณาติ๊กยอมรับนโยบายความเป็นส่วนตัวแบบ Sandbox');
+      termsEl.focus();
+      return;
+    }
+    const role = document.getElementById('reg-role')?.value || 'customer';
+    setInlineError(errEl, [uEl, pEl, cEl], '');
+    setBusy(btn, true);
+    try {
+      const created = await apiFetch('/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, confirmPassword, role })
+      });
+      persistUserId(created.id, true);
+      state.userId = created.id;
+      state.selectedLibGameId = null;
+      state.runningGameId = null;
+      if (uEl) uEl.value = '';
+      if (pEl) pEl.value = '';
+      if (cEl) cEl.value = '';
+      updateRegPasswordStrength();
+      closeAuthModal();
+      await refreshAllData();
+      if (created.role === 'publisher') {
+        switchView('publisher');
+        showToast('Publisher Studio Ready', `Welcome ${created.username}! You can now publish & manage your studio games.`);
+      } else {
+        showToast('Account Created', `Welcome ${created.username}! Starter balance: ${formatCurrency(created.walletBalance)}.`);
+      }
+    } catch (err) {
+      setInlineError(errEl, [uEl], err.message || 'Registration failed.');
+      showToast('Registration Failed', err.message, true);
+    } finally {
+      setBusy(btn, false);
+    }
+  }
+
+  async function submitResetPassword(e) {
+    if (e) e.preventDefault();
+    const uEl = document.getElementById('reset-username');
+    const pEl = document.getElementById('reset-password');
+    const cEl = document.getElementById('reset-confirm');
+    const errEl = document.getElementById('reset-error-msg');
+    const btn = document.getElementById('reset-submit-btn');
+
+    const username = (uEl?.value || '').trim();
+    const newPassword = pEl?.value || '';
+    const confirmPassword = cEl?.value || '';
+
+    if (!username) {
+      setInlineError(errEl, [uEl], 'กรุณากรอก Username ที่ต้องการเปลี่ยนรหัสผ่าน');
+      uEl?.focus();
+      return;
+    }
+    if (newPassword.length < 4) {
+      setInlineError(errEl, [pEl], 'รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร');
+      pEl?.focus();
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setInlineError(errEl, [pEl, cEl], 'รหัสผ่านใหม่และการยืนยันไม่ตรงกัน');
+      cEl?.focus();
+      return;
+    }
+
+    setInlineError(errEl, [uEl, pEl, cEl], '');
+    setBusy(btn, true);
+    try {
+      const res = await apiFetch('/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, newPassword, confirmPassword })
+      });
+      if (pEl) pEl.value = '';
+      if (cEl) cEl.value = '';
+      switchAuthTab('login');
+      const loginU = document.getElementById('login-username');
+      if (loginU) loginU.value = res.username || username;
+      document.getElementById('login-password')?.focus();
+      showToast('Password Updated', `Password changed for ${res.username}. Sign in with your new password.`);
+    } catch (err) {
+      setInlineError(errEl, [uEl], err.message || 'Unable to reset password.');
+    } finally {
+      setBusy(btn, false);
+    }
+  }
+
+  async function signOutUser() {
+    closeAccountMenu();
+    persistUserId(null);
+    state.userId = null;
+    state.user = null;
+    state.userGames = [];
+    state.selectedLibGameId = null;
+    state.runningGameId = null;
+    await refreshAllData();
+    showToast('Signed Out', 'You are now browsing as Guest.');
+  }
+
+  async function switchDemoUser(userId) {
+    closeAccountMenu();
+    persistUserId(Number(userId), true);
+    state.userId = Number(userId);
+    state.selectedLibGameId = null;
+    state.runningGameId = null;
+    await refreshAllData();
+    showToast('Account Switched', `Active account: ${state.user?.username || 'User #' + userId}`);
   }
 
   function renderActiveView(viewName = state.activeView) {
@@ -1387,6 +2093,9 @@
   }
 
   function renderAll() {
+    if (state.detailGame) {
+      state.detailGame = (state.allGames.length ? state.allGames : state.games).find(g => g.id === state.detailGame.id) || state.detailGame;
+    }
     renderNavbar();
     renderGenrePills();
     syncGenreControls();
@@ -1418,11 +2127,16 @@
     modalReturnFocus = null;
   }
   function openModalId() {
-    return ['topup-modal', 'refund-modal', 'checkout-modal', 'delete-game-modal'].find(id => !document.getElementById(id)?.classList.contains('hidden'));
+    return ['topup-modal', 'rename-account-modal', 'refund-modal', 'checkout-modal', 'delete-game-modal', 'auth-modal'].find(id => !document.getElementById(id)?.classList.contains('hidden'));
   }
 
   // Top-Up Modal (Endpoint 6)
   function openTopUpModal() {
+    if (!state.userId) {
+      showToast('Sign In Required', 'Please sign in first to top up your wallet.', true);
+      openAuthModal('login');
+      return;
+    }
     const curEl = document.getElementById('topup-current-balance');
     const input = document.getElementById('topup-amount-input');
     const errEl = document.getElementById('topup-error-msg');
@@ -1433,6 +2147,58 @@
 
   function closeTopUpModal() {
     closeModal('topup-modal');
+  }
+
+  function openRenameModal() {
+    if (!state.userId || !state.user) {
+      showToast('Sign In Required', 'Please sign in first to rename your account.', true);
+      openAuthModal('login');
+      return;
+    }
+    document.getElementById('nav-account-menu')?.classList.add('hidden');
+    const curEl = document.getElementById('rename-current-label');
+    const input = document.getElementById('rename-new-username');
+    const errEl = document.getElementById('rename-error-msg');
+    if (curEl) curEl.textContent = `${state.user.username} (${state.user.role || 'customer'})`;
+    if (input) input.value = state.user.username || '';
+    setInlineError(errEl, [input], '');
+    openModal('rename-account-modal', '#rename-new-username');
+  }
+
+  function closeRenameModal() {
+    closeModal('rename-account-modal');
+  }
+
+  async function submitRenameAccount(e) {
+    if (e) e.preventDefault();
+    if (!state.userId) return;
+    const input = document.getElementById('rename-new-username');
+    const errEl = document.getElementById('rename-error-msg');
+    const btn = document.getElementById('rename-submit-btn');
+    const newUsername = (input?.value || '').trim();
+    if (newUsername.length < 2 || newUsername.length > 100) {
+      setInlineError(errEl, [input], 'Username must be between 2 and 100 characters.');
+      input?.focus();
+      return;
+    }
+    setInlineError(errEl, [input], '');
+    setBusy(btn, true);
+    try {
+      const updated = await apiFetch('/auth/username', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newUsername })
+      });
+      state.user = updated;
+      closeRenameModal();
+      await refreshAllData();
+      showToast('Account Renamed', `Updated name to ${updated.username}.`);
+    } catch (err) {
+      setInlineError(errEl, [input], err.message || 'Could not rename account.');
+      showToast('Rename Failed', err.message, true);
+    } finally {
+      setBusy(btn, false);
+    }
   }
 
   async function submitTopUp() {
@@ -1521,7 +2287,6 @@
     const title = (document.getElementById('gameTitleInput')?.value || '').trim();
     const genre = (document.getElementById('gameGenreSelect')?.value || 'RPG').trim();
     const priceVal = parseFloat(document.getElementById('gamePriceInput')?.value || '0');
-    const coverRaw = (document.getElementById('gameArtworkUrl')?.value || '').trim();
 
     const prevTitle = document.getElementById('publish-preview-title');
     const prevGenre = document.getElementById('publish-preview-genre');
@@ -1533,14 +2298,165 @@
     if (prevPrice) prevPrice.textContent = !isNaN(priceVal) && priceVal > 0 ? formatCurrency(priceVal) : '$0.00';
     if (prevImg) {
       delete prevImg.dataset.fallbackApplied;
-      let validCover = '';
-      if (coverRaw) {
-        try {
-          const parsed = new URL(coverRaw);
-          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') validCover = parsed.href;
-        } catch { /* fallback to genre artwork */ }
+      if (state.editingGameId) {
+        const games = state.allGames.length ? state.allGames : state.games;
+        const editingGame = games.find(g => g.id === state.editingGameId);
+        prevImg.src = editingGame ? getGameArtwork(editingGame) : FALLBACK_IMAGE;
+      } else {
+        const coverItem = state.queuedFiles[state.queuedPrimaryIndex] || state.queuedFiles[0];
+        prevImg.src = coverItem ? coverItem.previewUrl : FALLBACK_IMAGE;
       }
-      prevImg.src = validCover || getGameArtwork({ title, genre });
+    }
+  }
+
+  function renderPublishQueue() {
+    const grid = document.getElementById('publish-queued-grid');
+    const clearBtn = document.getElementById('publish-clear-files-btn');
+    const dropzone = document.getElementById('publish-dropzone');
+    if (clearBtn) clearBtn.classList.toggle('hidden', state.queuedFiles.length === 0);
+    if (dropzone && state.queuedFiles.length > 0) dropzone.classList.remove('border-accent-danger');
+    if (!grid) return;
+
+    if (state.queuedFiles.length === 0) {
+      grid.innerHTML = '<div class="col-span-full flex items-center gap-3 p-2 rounded bg-near-black border border-deep-charcoal"><img src="assets/error-illustration.png" alt="Fallback preview" class="w-16 aspect-video object-cover rounded border border-hairline shrink-0" /><span class="font-code text-micro text-silver">No images selected yet (at least 1 required to publish).</span></div>';
+      return;
+    }
+
+    grid.innerHTML = state.queuedFiles.map((item, idx) => {
+      const isPrimary = idx === state.queuedPrimaryIndex;
+      return `
+        <div class="bg-near-black border ${isPrimary ? 'border-neon-volt' : 'border-hairline'} rounded overflow-hidden flex flex-col">
+          <div class="relative w-full aspect-video bg-pure-black overflow-hidden">
+            <img src="${escapeHtml(item.previewUrl)}" alt="${escapeHtml(item.file.name)}" class="absolute inset-0 w-full h-full object-cover object-center" />
+            ${isPrimary ? '<span class="absolute top-1 left-1 px-1.5 py-0.5 bg-olive-dark border border-neon-volt text-neon-volt ch-overline text-micro rounded">COVER</span>' : ''}
+            <button type="button" data-remove-queued="${idx}" aria-label="Remove ${escapeHtml(item.file.name)}" class="absolute top-1 right-1 w-6 h-6 rounded bg-pure-black/90 border border-hairline text-silver hover:text-pale-yellow flex items-center justify-center text-small font-code">×</button>
+          </div>
+          <div class="p-1.5 flex items-center justify-between gap-1">
+            <span class="font-code text-micro text-silver truncate">${escapeHtml(item.file.name)}</span>
+            ${isPrimary ? '' : `<button type="button" data-set-queued-primary="${idx}" class="text-micro font-code text-neon-volt hover:underline shrink-0">Cover</button>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function clearQueuedPublishFiles() {
+    state.queuedFiles.forEach(item => {
+      try { URL.revokeObjectURL(item.previewUrl); } catch { /* ignore */ }
+    });
+    state.queuedFiles = [];
+    state.queuedPrimaryIndex = 0;
+    const input = document.getElementById('gameImagesInput');
+    if (input) input.value = '';
+    renderPublishQueue();
+    updatePublishPreview();
+  }
+
+  function addQueuedPublishFiles(fileList) {
+    const incoming = [...(fileList || [])];
+    if (incoming.length === 0) return;
+    const validExt = /\.(jpe?g|png|webp|gif)$/i;
+    const rejected = [];
+    for (const file of incoming) {
+      const isImg = (file.type && file.type.startsWith('image/')) || validExt.test(file.name);
+      if (!isImg || file.size <= 0 || file.size > 5 * 1024 * 1024) {
+        rejected.push(file.name || 'file');
+        continue;
+      }
+      state.queuedFiles.push({ file, previewUrl: URL.createObjectURL(file) });
+    }
+    if (state.queuedPrimaryIndex >= state.queuedFiles.length) state.queuedPrimaryIndex = 0;
+    if (rejected.length > 0) {
+      showToast('Skipped Invalid File(s)', `${rejected.join(', ')} (only JPG/PNG/WebP/GIF up to 5 MB).`, true);
+    }
+    setInlineError(document.getElementById('publish-error-msg'), [], '');
+    renderPublishQueue();
+    updatePublishPreview();
+  }
+
+  function renderEditImagesManager(game) {
+    const grid = document.getElementById('edit-db-images-grid');
+    const countEl = document.getElementById('edit-db-images-count');
+    const ordered = getOrderedGameImages(game);
+    if (countEl) countEl.textContent = String(ordered.length);
+    if (!grid) return;
+
+    if (ordered.length === 0) {
+      grid.innerHTML = `
+        <div class="flex items-center gap-3 p-2.5 rounded bg-near-black border border-hairline">
+          <img src="${FALLBACK_IMAGE}" alt="Empty fallback illustration" class="w-20 aspect-video object-cover rounded border border-hairline shrink-0" />
+          <p class="font-code text-small text-pale-yellow">0 images in database — storefront currently displays fallback <code>error-illustration.png</code>. Click <strong>+ Upload Images</strong> above to add artwork.</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        ${ordered.map(img => `
+          <div class="bg-near-black border ${img.isPrimary ? 'border-neon-volt' : 'border-hairline'} rounded overflow-hidden flex flex-col">
+            <div class="relative w-full aspect-video bg-pure-black overflow-hidden">
+              <img src="${resolveImageUrl(img)}" alt="${escapeHtml(img.fileName)}" class="absolute inset-0 w-full h-full object-cover object-center" />
+              ${img.isPrimary ? '<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 bg-olive-dark border border-neon-volt text-neon-volt ch-overline text-micro rounded">COVER</span>' : ''}
+            </div>
+            <div class="p-2 space-y-2">
+              <div class="font-code text-micro text-silver truncate" title="${escapeHtml(img.fileName)}">#${img.id} • ${escapeHtml(img.fileName)}</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-set-primary-image="${img.id}" ${img.isPrimary ? 'disabled' : ''} title="${img.isPrimary ? 'Active Cover Image' : 'Set as Cover Image'}" class="ch-btn-dark h-7 py-0 px-1.5 text-micro whitespace-nowrap inline-flex items-center justify-center ${img.isPrimary ? 'border-neon-volt text-neon-volt opacity-75 cursor-default' : 'hover:text-neon-volt'}">${img.isPrimary ? 'Active' : 'Cover'}</button>
+                <button type="button" data-replace-image="${img.id}" class="ch-btn-dark h-7 py-0 px-1.5 text-micro whitespace-nowrap inline-flex items-center justify-center hover:text-neon-volt">Replace</button>
+                <button type="button" data-delete-image="${img.id}" class="ch-btn-dark h-7 py-0 px-1.5 text-micro whitespace-nowrap inline-flex items-center justify-center text-silver hover:text-pale-yellow" aria-label="Delete ${escapeHtml(img.fileName)}">Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  async function uploadMoreImagesForGame(fileList) {
+    if (!state.editingGameId) return;
+    const files = [...(fileList || [])];
+    if (files.length === 0) return;
+
+    const fd = new FormData();
+    files.forEach(f => fd.append('files', f));
+    try {
+      await apiFetch(`/games/${state.editingGameId}/images`, { method: 'POST', body: fd });
+      await refreshAllData();
+      showToast('Images Uploaded', `Inserted ${files.length} image(s) into PostgreSQL.`);
+    } catch (err) {
+      showToast('Upload Failed', err.message, true);
+    } finally {
+      const addInput = document.getElementById('editAddImagesInput');
+      if (addInput) addInput.value = '';
+    }
+  }
+
+  async function replaceGameImageFile(imageId, file) {
+    if (!state.editingGameId || !imageId || !file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      await apiFetch(`/games/${state.editingGameId}/images/${imageId}`, { method: 'PUT', body: fd });
+      await refreshAllData();
+      showToast('Image Updated', `Replaced image #${imageId} in PostgreSQL.`);
+    } catch (err) {
+      showToast('Replace Failed', err.message, true);
+    } finally {
+      state.replacingImageId = null;
+      const repInput = document.getElementById('editReplaceImageInput');
+      if (repInput) repInput.value = '';
+    }
+  }
+
+  async function setPrimaryGameImage(imageId) {
+    if (!state.editingGameId || !imageId) return;
+    try {
+      await apiFetch(`/games/${state.editingGameId}/images/${imageId}/primary`, { method: 'PUT' });
+      await refreshAllData();
+      showToast('Cover Updated', 'Primary store artwork updated in database.');
+    } catch (err) {
+      showToast('Update Failed', err.message, true);
     }
   }
 
@@ -1548,36 +2464,39 @@
     const games = state.allGames.length ? state.allGames : state.games;
     const game = games.find(g => g.id === Number(gameId));
     if (!game) return;
+    if (!isPublisherUser() || game.publisherId !== state.userId) {
+      showToast('Access Denied', 'You can only edit games published by your own studio.', true);
+      return;
+    }
     state.editingGameId = game.id;
 
     const titleEl = document.getElementById('gameTitleInput');
     const genreEl = document.getElementById('gameGenreSelect');
     const priceEl = document.getElementById('gamePriceInput');
-    const pubEl = document.getElementById('gamePublisherSelect');
-    const coverEl = document.getElementById('gameArtworkUrl');
     const descEl = document.getElementById('gameDescriptionInput');
     const bannerEl = document.getElementById('publish-edit-banner');
     const labelEl = document.getElementById('publish-edit-label');
     const headingEl = document.getElementById('publish-form-heading');
     const submitLabel = document.querySelector('#sellerSubmitBtn span:first-child');
+    const uploadSec = document.getElementById('publish-upload-section');
+    const editSec = document.getElementById('edit-images-section');
 
     if (titleEl) titleEl.value = game.title || '';
     if (genreEl) genreEl.value = game.genre || 'RPG';
     if (priceEl) priceEl.value = Number(game.price || 0).toFixed(2);
-    if (pubEl) {
-      pubEl.value = String(game.publisherId || 3);
-      pubEl.disabled = true;
-    }
-    if (coverEl) coverEl.value = getCustomCovers()[String(game.title || '').toLowerCase()] || '';
     if (descEl) descEl.value = getCustomDescriptions()[String(game.title || '').toLowerCase()] || '';
     if (labelEl) labelEl.textContent = `Editing Catalog ID #${game.id} — ${game.title}`;
     if (bannerEl) {
       bannerEl.classList.remove('hidden');
       bannerEl.classList.add('flex');
     }
+    if (uploadSec) uploadSec.classList.add('hidden');
+    if (editSec) editSec.classList.remove('hidden');
     if (headingEl) headingEl.textContent = `Edit "${game.title}"`;
     if (submitLabel) submitLabel.textContent = 'Save Changes';
 
+    setInlineError(document.getElementById('publish-error-msg'), [titleEl, priceEl], '');
+    renderEditImagesManager(game);
     updatePublishPreview();
     renderPublisher();
     titleEl?.focus();
@@ -1585,26 +2504,28 @@
 
   function cancelEditGame() {
     state.editingGameId = null;
+    state.replacingImageId = null;
     const titleEl = document.getElementById('gameTitleInput');
     const priceEl = document.getElementById('gamePriceInput');
-    const pubEl = document.getElementById('gamePublisherSelect');
-    const coverEl = document.getElementById('gameArtworkUrl');
     const descEl = document.getElementById('gameDescriptionInput');
     const bannerEl = document.getElementById('publish-edit-banner');
     const headingEl = document.getElementById('publish-form-heading');
     const submitLabel = document.querySelector('#sellerSubmitBtn span:first-child');
+    const uploadSec = document.getElementById('publish-upload-section');
+    const editSec = document.getElementById('edit-images-section');
 
     if (titleEl) titleEl.value = '';
     if (priceEl) priceEl.value = '';
-    if (pubEl) pubEl.disabled = false;
-    if (coverEl) coverEl.value = '';
     if (descEl) descEl.value = '';
     if (bannerEl) {
       bannerEl.classList.add('hidden');
       bannerEl.classList.remove('flex');
     }
+    if (uploadSec) uploadSec.classList.remove('hidden');
+    if (editSec) editSec.classList.add('hidden');
     if (headingEl) headingEl.textContent = 'Publish New Game';
     if (submitLabel) submitLabel.textContent = 'Publish to Storefront';
+    clearQueuedPublishFiles();
     updatePublishPreview();
     renderPublisher();
   }
@@ -1613,9 +2534,32 @@
     const games = state.allGames.length ? state.allGames : state.games;
     const game = games.find(g => g.id === Number(gameId));
     if (!game) return;
-    state.deleteTarget = game;
-    const titleEl = document.getElementById('delete-modal-game-title');
-    if (titleEl) titleEl.textContent = game.title;
+    state.deleteTarget = { kind: 'game', game };
+    const titleHeading = document.getElementById('delete-modal-title');
+    const msgEl = document.getElementById('delete-modal-message');
+    const confirmLbl = document.getElementById('delete-modal-confirm-label');
+    if (titleHeading) titleHeading.textContent = 'Remove Catalog Listing';
+    if (msgEl) {
+      msgEl.innerHTML = `Permanently remove <strong class="text-pure-white">${escapeHtml(game.title)}</strong> and all its images from the catalog? Titles with existing customer orders are protected and cannot be deleted.`;
+    }
+    if (confirmLbl) confirmLbl.textContent = 'Delete Listing';
+    openModal('delete-game-modal', '#delete-game-confirm-btn');
+  }
+
+  function openDeleteImageModal(gameId, imageId) {
+    const games = state.allGames.length ? state.allGames : state.games;
+    const game = games.find(g => g.id === Number(gameId));
+    const img = (game?.gameImages || []).find(i => i.id === Number(imageId));
+    if (!game || !img) return;
+    state.deleteTarget = { kind: 'image', gameId: game.id, imageId: img.id, fileName: img.fileName };
+    const titleHeading = document.getElementById('delete-modal-title');
+    const msgEl = document.getElementById('delete-modal-message');
+    const confirmLbl = document.getElementById('delete-modal-confirm-label');
+    if (titleHeading) titleHeading.textContent = 'Delete Image from Database';
+    if (msgEl) {
+      msgEl.innerHTML = `Permanently delete <strong class="text-pure-white">${escapeHtml(img.fileName)}</strong> from PostgreSQL? If this game has 0 images left, <code>error-illustration.png</code> will be shown.`;
+    }
+    if (confirmLbl) confirmLbl.textContent = 'Delete Image';
     openModal('delete-game-modal', '#delete-game-confirm-btn');
   }
 
@@ -1630,16 +2574,24 @@
     const btn = document.getElementById('delete-game-confirm-btn');
     setBusy(btn, true);
     try {
-      await apiFetch(`/games/${target.id}`, { method: 'DELETE' });
-      closeDeleteGameModal();
-      if (state.editingGameId === target.id) cancelEditGame();
-      state.cartIds = state.cartIds.filter(id => id !== target.id);
-      saveCart();
-      await refreshAllData();
-      showToast('Listing Removed', `${target.title} removed from catalog.`);
+      if (target.kind === 'image') {
+        await apiFetch(`/games/${target.gameId}/images/${target.imageId}`, { method: 'DELETE' });
+        closeDeleteGameModal();
+        await refreshAllData();
+        showToast('Image Deleted', `${target.fileName} removed from PostgreSQL.`);
+      } else {
+        const g = target.game;
+        await apiFetch(`/games/${g.id}`, { method: 'DELETE' });
+        closeDeleteGameModal();
+        if (state.editingGameId === g.id) cancelEditGame();
+        state.cartIds = state.cartIds.filter(id => id !== g.id);
+        saveCart();
+        await refreshAllData();
+        showToast('Listing Removed', `${g.title} removed from catalog.`);
+      }
     } catch (err) {
       closeDeleteGameModal();
-      showToast('Cannot Delete Listing', err.message, true);
+      showToast('Delete Failed', err.message, true);
     } finally {
       setBusy(btn, false);
     }
@@ -1651,24 +2603,31 @@
     const titleEl = document.getElementById('gameTitleInput');
     const genreEl = document.getElementById('gameGenreSelect');
     const priceEl = document.getElementById('gamePriceInput');
-    const pubEl = document.getElementById('gamePublisherSelect');
-    const coverEl = document.getElementById('gameArtworkUrl');
     const descEl = document.getElementById('gameDescriptionInput');
+    const dropzoneEl = document.getElementById('publish-dropzone');
     const submitBtn = document.getElementById('sellerSubmitBtn');
     const noteEl = document.getElementById('publishNotification');
     const errEl = document.getElementById('publish-error-msg');
 
+    if (!isPublisherUser()) {
+      showToast('Publisher Required', 'Sign in with a Publisher account to publish or edit games.', true);
+      return;
+    }
+
     const title = (titleEl?.value || '').trim();
     const genre = (genreEl?.value || 'RPG').trim();
     const price = parseFloat(priceEl?.value || '0');
-    const publisherId = parseInt(pubEl?.value || '3', 10);
+    const publisherId = Number(state.userId);
+    const isEditing = Boolean(state.editingGameId);
 
-    // §4.11 client-side validation: title required, price > 0 (§4.9 error = danger border)
     const titleBad = !title;
     const priceBad = isNaN(price) || price <= 0;
+    const filesBad = !isEditing && state.queuedFiles.length === 0;
+
     setInlineError(errEl, titleBad ? [titleEl] : [], titleBad ? 'Game title is required.' : '');
     if (!titleBad) {
-      setInlineError(errEl, priceBad ? [priceEl] : [], priceBad ? 'Price must be greater than $0.00.' : '');
+      if (priceBad) setInlineError(errEl, [priceEl], 'Price must be greater than $0.00.');
+      else if (filesBad) setInlineError(errEl, [], 'Upload at least 1 game image before publishing.');
     } else if (priceBad) {
       priceEl?.classList.add('border-accent-danger');
       priceEl?.setAttribute('aria-invalid', 'true');
@@ -1676,9 +2635,16 @@
       priceEl?.classList.remove('border-accent-danger');
       priceEl?.removeAttribute('aria-invalid');
     }
-    if (titleBad || priceBad) {
-      showToast('Validation Error', titleBad ? 'Game title is required.' : 'Price must be greater than 0.', true);
-      (titleBad ? titleEl : priceEl)?.focus();
+    if (dropzoneEl) dropzoneEl.classList.toggle('border-accent-danger', filesBad);
+
+    if (titleBad || priceBad || filesBad) {
+      const msg = titleBad
+        ? 'Game title is required.'
+        : (priceBad ? 'Price must be greater than 0.' : 'Please upload at least 1 game image.');
+      showToast('Validation Error', msg, true);
+      if (titleBad) titleEl?.focus();
+      else if (priceBad) priceEl?.focus();
+      else document.getElementById('publish-select-files-label')?.focus();
       return;
     }
     setInlineError(errEl, [titleEl, priceEl], '');
@@ -1686,28 +2652,24 @@
     setBusy(submitBtn, true);
 
     try {
-      const isEditing = Boolean(state.editingGameId);
-      const saved = isEditing
-        ? await apiFetch(`/games/${state.editingGameId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title, genre, price })
-          })
-        : await apiFetch('/games', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title, genre, price, publisherId })
-          });
-
-      const rawCover = (coverEl?.value || '').trim();
-      if (rawCover) {
-        try {
-          const parsed = new URL(rawCover);
-          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-            saveCustomCover(saved.title, parsed.href);
-          }
-        } catch { /* ignore invalid artwork URL */ }
+      let saved;
+      if (isEditing) {
+        saved = await apiFetch(`/games/${state.editingGameId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, genre, price })
+        });
+      } else {
+        const fd = new FormData();
+        fd.append('title', title);
+        fd.append('genre', genre);
+        fd.append('price', String(price));
+        fd.append('publisherId', String(publisherId));
+        fd.append('primaryIndex', String(state.queuedPrimaryIndex || 0));
+        state.queuedFiles.forEach(item => fd.append('files', item.file));
+        saved = await apiFetch('/games', { method: 'POST', body: fd });
       }
+
       const rawDesc = (descEl?.value || '').trim();
       if (rawDesc) saveCustomDescription(saved.title, rawDesc);
 
@@ -1836,15 +2798,11 @@
     state.activeGenre = '';
     state.searchQuery = '';
     state.subFilterMode = 'all';
+    state.sortBy = 'featured';
     const navSearch = document.getElementById('nav-search-input');
     if (navSearch) navSearch.value = '';
     syncSearchClearBtn();
-    document.querySelectorAll('.sub-filter-btn').forEach(b => {
-      const isAll = (b.getAttribute('data-mode') || 'all') === 'all';
-      b.classList.toggle('text-accent-discount', isAll);
-      b.classList.toggle('text-ink-muted', !isAll);
-      b.setAttribute('aria-pressed', String(isAll));
-    });
+    closeMegaMenus();
     applyGenreFilter('');
   }
 
@@ -1884,7 +2842,7 @@
       const target = e.target;
       if (target && target.tagName === 'IMG' && !target.dataset.fallbackApplied) {
         target.dataset.fallbackApplied = '1';
-        target.src = GAME_ARTWORKS.default;
+        target.src = FALLBACK_IMAGE;
       }
     }, true);
 
@@ -1913,7 +2871,33 @@
         else if (action === 'close-refund') closeRefundModal();
         else if (action === 'close-checkout') closeCheckoutModal();
         else if (action === 'close-delete-game') closeDeleteGameModal();
+        else if (action === 'close-auth') closeAuthModal();
+        else if (action === 'close-rename-account') closeRenameModal();
         else if (action === 'retry-connection') retryConnection();
+        return;
+      }
+
+      const openAuthEl = e.target.closest('[data-open-auth]');
+      if (openAuthEl) {
+        openAuthModal(openAuthEl.getAttribute('data-open-auth') || 'login');
+        return;
+      }
+
+      const demoSwitchEl = e.target.closest('[data-demo-user]');
+      if (demoSwitchEl) {
+        switchDemoUser(Number(demoSwitchEl.getAttribute('data-demo-user')));
+        return;
+      }
+
+      const megaTrigEl = e.target.closest('[data-mega-trigger]');
+      if (megaTrigEl) {
+        openMegaMenu(megaTrigEl.getAttribute('data-mega-trigger'));
+        return;
+      }
+
+      const megaActEl = e.target.closest('[data-mega-act]');
+      if (megaActEl) {
+        handleMegaAction(megaActEl.getAttribute('data-mega-act'), megaActEl.getAttribute('data-mega-val') || '');
         return;
       }
 
@@ -1926,6 +2910,47 @@
       const deleteGameEl = e.target.closest('[data-delete-game]');
       if (deleteGameEl) {
         openDeleteGameModal(Number(deleteGameEl.getAttribute('data-delete-game')));
+        return;
+      }
+
+      const removeQueuedEl = e.target.closest('[data-remove-queued]');
+      if (removeQueuedEl) {
+        const idx = Number(removeQueuedEl.getAttribute('data-remove-queued'));
+        const removed = state.queuedFiles.splice(idx, 1)[0];
+        if (removed) {
+          try { URL.revokeObjectURL(removed.previewUrl); } catch { /* ignore */ }
+        }
+        if (state.queuedPrimaryIndex >= state.queuedFiles.length) state.queuedPrimaryIndex = 0;
+        else if (idx < state.queuedPrimaryIndex) state.queuedPrimaryIndex--;
+        renderPublishQueue();
+        updatePublishPreview();
+        return;
+      }
+
+      const setQueuedPrimaryEl = e.target.closest('[data-set-queued-primary]');
+      if (setQueuedPrimaryEl) {
+        state.queuedPrimaryIndex = Number(setQueuedPrimaryEl.getAttribute('data-set-queued-primary')) || 0;
+        renderPublishQueue();
+        updatePublishPreview();
+        return;
+      }
+
+      const setPrimaryImgEl = e.target.closest('[data-set-primary-image]');
+      if (setPrimaryImgEl) {
+        setPrimaryGameImage(Number(setPrimaryImgEl.getAttribute('data-set-primary-image')));
+        return;
+      }
+
+      const replaceImgEl = e.target.closest('[data-replace-image]');
+      if (replaceImgEl) {
+        state.replacingImageId = Number(replaceImgEl.getAttribute('data-replace-image'));
+        document.getElementById('editReplaceImageInput')?.click();
+        return;
+      }
+
+      const deleteImgEl = e.target.closest('[data-delete-image]');
+      if (deleteImgEl && state.editingGameId) {
+        openDeleteImageModal(state.editingGameId, Number(deleteImgEl.getAttribute('data-delete-image')));
         return;
       }
 
@@ -1980,6 +3005,9 @@
     document.getElementById('nav-cart-btn')?.addEventListener('click', () => switchView('cart', { moveFocus: true }));
     document.getElementById('nav-topup-btn')?.addEventListener('click', openTopUpModal);
     document.getElementById('cart-topup-btn')?.addEventListener('click', openTopUpModal);
+    document.getElementById('open-rename-account-btn')?.addEventListener('click', openRenameModal);
+    document.getElementById('publisher-rename-btn')?.addEventListener('click', openRenameModal);
+    document.getElementById('renameAccountForm')?.addEventListener('submit', submitRenameAccount);
     document.getElementById('topup-confirm-btn')?.addEventListener('click', submitTopUp);
     document.getElementById('refund-confirm-btn')?.addEventListener('click', confirmRefundAction);
     document.getElementById('checkout-confirm-btn')?.addEventListener('click', checkoutCart);
@@ -1996,11 +3024,70 @@
       });
     });
 
-    document.getElementById('user-switcher')?.addEventListener('change', async e => {
-      state.userId = Number(e.target.value);
-      state.selectedLibGameId = null;
-      await refreshAllData();
-      showToast('Account Switched', `Active user: ${state.user?.username || 'User #' + state.userId}`);
+    document.getElementById('nav-account-btn')?.addEventListener('click', e => {
+      e.stopPropagation();
+      const menu = document.getElementById('nav-account-menu');
+      const open = menu?.classList.toggle('hidden') === false;
+      document.getElementById('nav-account-btn')?.setAttribute('aria-expanded', String(open));
+      closeMegaMenus();
+    });
+    document.getElementById('nav-signin-btn')?.addEventListener('click', () => openAuthModal('login'));
+    document.getElementById('nav-register-btn')?.addEventListener('click', () => openAuthModal('register'));
+    document.getElementById('nav-signout-btn')?.addEventListener('click', signOutUser);
+    document.getElementById('mobile-signout-btn')?.addEventListener('click', () => {
+      document.getElementById('mobile-nav-drawer')?.classList.add('hidden');
+      signOutUser();
+    });
+
+    // Auth Modal Forms & Controls
+    document.getElementById('authLoginForm')?.addEventListener('submit', submitLogin);
+    document.getElementById('authRegisterForm')?.addEventListener('submit', submitRegister);
+    document.getElementById('authResetForm')?.addEventListener('submit', submitResetPassword);
+    document.getElementById('auth-goto-register-btn')?.addEventListener('click', () => switchAuthTab('register'));
+    document.getElementById('auth-goto-login-btn')?.addEventListener('click', () => switchAuthTab('login'));
+    document.getElementById('auth-goto-reset-btn')?.addEventListener('click', () => switchAuthTab('reset'));
+    document.getElementById('auth-reset-back-btn')?.addEventListener('click', () => switchAuthTab('login'));
+    document.getElementById('auth-demo-fill-btn')?.addEventListener('click', () => selectDemoPreset(state.selectedDemoName, true));
+    document.querySelectorAll('.auth-demo-preset').forEach(btn => {
+      btn.addEventListener('click', () => selectDemoPreset(btn.getAttribute('data-demo-name') || 'gamer_john', true));
+    });
+    document.getElementById('reg-password')?.addEventListener('input', updateRegPasswordStrength);
+    document.querySelectorAll('.reg-role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.getAttribute('data-reg-role') || 'customer';
+        const roleInput = document.getElementById('reg-role');
+        if (roleInput) roleInput.value = chosen;
+        document.querySelectorAll('.reg-role-btn').forEach(b => {
+          const active = b.getAttribute('data-reg-role') === chosen;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('border-neon-volt', active);
+          b.classList.toggle('text-neon-volt', active);
+        });
+      });
+    });
+    document.getElementById('publisher-own-only')?.addEventListener('change', renderPublisher);
+    document.getElementById('auth-privacy-toggle')?.addEventListener('click', () => {
+      document.getElementById('auth-privacy-box')?.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.toggle-eye-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.getAttribute('data-eye-target') || '');
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        const ic = btn.querySelector('.material-symbols-outlined');
+        if (ic) ic.textContent = show ? 'visibility_off' : 'visibility';
+      });
+    });
+
+    // Click outside closes open Steam Mega Dropdowns or Account Menu cleanly
+    document.addEventListener('click', e => {
+      if (state.activeMegaMenu && !e.target.closest('#store-subnav-bar')) {
+        closeMegaMenus();
+      }
+      if (!e.target.closest('#nav-account-wrap')) {
+        closeAccountMenu();
+      }
     });
 
     document.querySelectorAll('#filter-container .filter-btn').forEach(btn => {
@@ -2014,19 +3101,6 @@
 
     document.querySelectorAll('.tag-filter-btn').forEach(btn => {
       btn.addEventListener('click', () => applyGenreFilter(btn.getAttribute('data-genre') || ''));
-    });
-
-    document.querySelectorAll('.sub-filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.subFilterMode = btn.getAttribute('data-mode') || 'all';
-        document.querySelectorAll('.sub-filter-btn').forEach(b => {
-          const active = (b.getAttribute('data-mode') || 'all') === state.subFilterMode;
-          b.classList.toggle('text-accent-discount', active);
-          b.classList.toggle('text-ink-muted', !active);
-          b.setAttribute('aria-pressed', String(active));
-        });
-        renderStore();
-      });
     });
 
     let searchTimer = null;
@@ -2046,9 +3120,128 @@
       }
     };
 
+    // Steam-style live suggestion dropdown (client-side match on the loaded catalog, max 5 rows)
+    const suggestBox = document.getElementById('nav-search-suggest');
+    const suggestList = document.getElementById('nav-search-suggest-list');
+    const suggestEmpty = document.getElementById('nav-search-suggest-empty');
+    const suggestAllBtn = document.getElementById('nav-search-suggest-all');
+    const suggestAllLabel = document.getElementById('nav-search-suggest-all-label');
+    let suggestItems = [];
+    let suggestActive = -1;
+
+    const isSuggestOpen = () => Boolean(suggestBox && !suggestBox.classList.contains('hidden'));
+
+    const closeSuggest = () => {
+      if (!suggestBox) return;
+      suggestBox.classList.add('hidden');
+      if (suggestList) suggestList.innerHTML = '';
+      suggestItems = [];
+      suggestActive = -1;
+      navSearch?.setAttribute('aria-expanded', 'false');
+      navSearch?.removeAttribute('aria-activedescendant');
+    };
+
+    const highlightMatch = (title, q) => {
+      const text = String(title || '');
+      const idx = text.toLowerCase().indexOf(q.toLowerCase());
+      if (!q || idx < 0) return escapeHtml(text);
+      return escapeHtml(text.slice(0, idx))
+        + `<mark class="bg-transparent text-neon-volt">${escapeHtml(text.slice(idx, idx + q.length))}</mark>`
+        + escapeHtml(text.slice(idx + q.length));
+    };
+
+    const renderSuggest = (raw) => {
+      if (!suggestBox || !suggestList) return;
+      const q = String(raw || '').trim();
+      if (!q) { closeSuggest(); return; }
+
+      const ql = q.toLowerCase();
+      const pool = state.allGames.length ? state.allGames : state.games;
+      suggestItems = pool
+        .filter(g => String(g.title || '').toLowerCase().includes(ql))
+        .sort((a, b) => {
+          const aStart = String(a.title).toLowerCase().startsWith(ql) ? 0 : 1;
+          const bStart = String(b.title).toLowerCase().startsWith(ql) ? 0 : 1;
+          return aStart - bStart || String(a.title).localeCompare(String(b.title));
+        })
+        .slice(0, 5);
+      suggestActive = -1;
+      navSearch?.removeAttribute('aria-activedescendant');
+
+      const ownedIds = new Set(state.userGames.map(ug => ug.gameId));
+      suggestList.innerHTML = suggestItems.map((g, i) => `
+        <li role="option" id="nav-suggest-opt-${i}" aria-selected="false" data-suggest-index="${i}" class="flex items-center gap-3 p-1.5 rounded bg-pure-black border border-transparent hover:bg-hover-gray aria-selected:bg-hover-gray aria-selected:border-neon-volt cursor-pointer transition-colors">
+          <span class="relative w-24 sm:w-28 aspect-video rounded overflow-hidden bg-near-black border border-deep-charcoal shrink-0">
+            <img class="absolute inset-0 w-full h-full object-cover object-center" loading="lazy" decoding="async" src="${getGameArtwork(g)}" alt="" />
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block font-inter font-semibold text-body-sm text-pure-white truncate">${highlightMatch(g.title, q)}</span>
+            <span class="flex items-center gap-2 mt-1">
+              ${ownedIds.has(g.id)
+                ? '<span class="px-1.5 py-0.5 bg-forest-green border border-dark-forest text-pure-white ch-overline text-micro rounded">OWNED</span>'
+                : `<span class="font-code text-small font-bold text-pure-white">${formatCurrency(g.price)}</span>`}
+              <span class="ch-overline text-micro text-silver truncate">${escapeHtml(g.genre)}</span>
+            </span>
+          </span>
+        </li>
+      `).join('');
+
+      suggestList.classList.toggle('hidden', suggestItems.length === 0);
+      if (suggestEmpty) {
+        suggestEmpty.textContent = suggestItems.length ? '' : `No titles match "${q}"`;
+        suggestEmpty.classList.toggle('hidden', suggestItems.length > 0);
+      }
+      if (suggestAllLabel) suggestAllLabel.textContent = `See all results for "${q}"`;
+
+      suggestBox.classList.remove('hidden');
+      navSearch?.setAttribute('aria-expanded', 'true');
+    };
+
+    const setSuggestActive = (i) => {
+      const opts = suggestList ? [...suggestList.querySelectorAll('[data-suggest-index]')] : [];
+      if (opts.length === 0) return;
+      suggestActive = (i + opts.length) % opts.length;
+      opts.forEach((el, idx) => el.setAttribute('aria-selected', String(idx === suggestActive)));
+      navSearch?.setAttribute('aria-activedescendant', opts[suggestActive].id);
+      opts[suggestActive].scrollIntoView({ block: 'nearest' });
+    };
+
+    const pickSuggest = (i) => {
+      const g = suggestItems[i];
+      if (!g) return;
+      closeSuggest();
+      navSearch?.blur();
+      openGameDetail(g.id);
+    };
+
+    // Keep focus in the input while clicking inside the dropdown so blur doesn't close it first
+    suggestBox?.addEventListener('mousedown', e => e.preventDefault());
+    suggestList?.addEventListener('click', e => {
+      const opt = e.target.closest('[data-suggest-index]');
+      if (opt) pickSuggest(Number(opt.getAttribute('data-suggest-index')));
+    });
+    suggestList?.addEventListener('mousemove', e => {
+      const opt = e.target.closest('[data-suggest-index]');
+      if (opt && Number(opt.getAttribute('data-suggest-index')) !== suggestActive) {
+        setSuggestActive(Number(opt.getAttribute('data-suggest-index')));
+      }
+    });
+    suggestAllBtn?.addEventListener('click', () => {
+      closeSuggest();
+      clearTimeout(searchTimer);
+      runUnifiedSearch(navSearch?.value || '', true);
+      document.getElementById('catalog-offers-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    navSearch?.addEventListener('focus', () => {
+      if ((navSearch.value || '').trim()) renderSuggest(navSearch.value);
+    });
+    navSearch?.addEventListener('blur', closeSuggest);
+
     navSearch?.addEventListener('input', e => {
       const val = e.target.value;
       syncSearchClearBtn();
+      renderSuggest(val);
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => {
         if (state.activeView === 'store' || val.trim().length > 0) {
@@ -2058,10 +3251,25 @@
     });
 
     navSearch?.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!isSuggestOpen()) renderSuggest(navSearch.value);
+        if (!suggestItems.length) return;
         e.preventDefault();
+        setSuggestActive(e.key === 'ArrowDown' ? suggestActive + 1 : (suggestActive < 0 ? suggestItems.length - 1 : suggestActive - 1));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (isSuggestOpen() && suggestActive >= 0) {
+          pickSuggest(suggestActive);
+          return;
+        }
+        closeSuggest();
         clearTimeout(searchTimer);
         runUnifiedSearch(navSearch.value, true);
+      } else if (e.key === 'Escape' && isSuggestOpen()) {
+        // First Esc only closes the dropdown; a second Esc lets the native search field clear itself
+        e.preventDefault();
+        e.stopPropagation();
+        closeSuggest();
       }
     });
 
@@ -2069,6 +3277,7 @@
       if (!navSearch) return;
       navSearch.value = '';
       syncSearchClearBtn();
+      closeSuggest();
       clearTimeout(searchTimer);
       runUnifiedSearch('', false);
       navSearch.focus();
@@ -2139,18 +3348,6 @@
       const open = mobileDrawer.classList.toggle('hidden') === false;
       mobileMenuBtn.setAttribute('aria-expanded', String(open));
     });
-    document.querySelectorAll('.mobile-user-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const switcher = document.getElementById('user-switcher');
-        const uid = btn.getAttribute('data-user-id');
-        if (switcher && uid) {
-          switcher.value = uid;
-          switcher.dispatchEvent(new Event('change'));
-        }
-        mobileDrawer?.classList.add('hidden');
-        mobileMenuBtn?.setAttribute('aria-expanded', 'false');
-      });
-    });
 
     const wireClearableSearch = (inputId, clearBtnId, onChange) => {
       const inputEl = document.getElementById(inputId);
@@ -2171,37 +3368,62 @@
     document.getElementById('library-sort')?.addEventListener('change', renderLibrary);
 
     document.getElementById('gamePublishForm')?.addEventListener('submit', publishGame);
-    ['gameTitleInput', 'gameGenreSelect', 'gamePriceInput', 'gameArtworkUrl'].forEach(id => {
+    document.getElementById('gameImagesInput')?.addEventListener('change', e => addQueuedPublishFiles(e.target.files));
+    const dropzone = document.getElementById('publish-dropzone');
+    dropzone?.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('border-neon-volt'); });
+    dropzone?.addEventListener('dragleave', () => dropzone.classList.remove('border-neon-volt'));
+    dropzone?.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('border-neon-volt');
+      if (e.dataTransfer?.files?.length) addQueuedPublishFiles(e.dataTransfer.files);
+    });
+    document.getElementById('publish-clear-files-btn')?.addEventListener('click', clearQueuedPublishFiles);
+    document.getElementById('editAddImagesInput')?.addEventListener('change', e => uploadMoreImagesForGame(e.target.files));
+    document.getElementById('editReplaceImageInput')?.addEventListener('change', e => {
+      const f = e.target.files?.[0];
+      if (f && state.replacingImageId) replaceGameImageFile(state.replacingImageId, f);
+    });
+    ['gameTitleInput', 'gameGenreSelect', 'gamePriceInput'].forEach(id => {
       document.getElementById(id)?.addEventListener('input', updatePublishPreview);
       document.getElementById(id)?.addEventListener('change', updatePublishPreview);
     });
+    renderPublishQueue();
     updatePublishPreview();
     wireClearableSearch('catalogFilterInput', 'catalog-filter-clear-btn', renderPublisher);
 
     window.addEventListener('hashchange', applyHashNavigation);
 
     // §4.12: backdrop click closes modals
-    ['topup-modal', 'refund-modal', 'checkout-modal', 'delete-game-modal'].forEach(id => {
+    ['topup-modal', 'refund-modal', 'checkout-modal', 'delete-game-modal', 'auth-modal'].forEach(id => {
       document.getElementById(id)?.addEventListener('mousedown', e => {
         if (e.target === e.currentTarget) closeModal(id);
       });
     });
 
-    // §8 keyboard: Ctrl/⌘+K focuses unified search, Esc closes modals/drawer, Tab stays inside an open modal
+    // §8 keyboard: Ctrl/⌘+K focuses unified search, Esc closes modals/menus/drawer, Tab stays inside an open modal
     document.addEventListener('keydown', e => {
       const openId = openModalId();
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        closeMegaMenus();
+        closeAccountMenu();
         if (state.activeView !== 'store') switchView('store');
         navSearch?.focus();
         navSearch?.select();
         return;
       }
       if (!openId) {
-        if (e.key === 'Escape' && mobileDrawer && !mobileDrawer.classList.contains('hidden')) {
-          mobileDrawer.classList.add('hidden');
-          mobileMenuBtn?.setAttribute('aria-expanded', 'false');
-          mobileMenuBtn?.focus();
+        if (e.key === 'Escape') {
+          if (state.activeMegaMenu) {
+            closeMegaMenus();
+            return;
+          }
+          closeAccountMenu();
+          if (mobileDrawer && !mobileDrawer.classList.contains('hidden')) {
+            mobileDrawer.classList.add('hidden');
+            mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+            mobileMenuBtn?.focus();
+          }
         }
         return;
       }

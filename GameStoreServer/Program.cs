@@ -41,6 +41,8 @@ public class Program
 
         var app = builder.Build();
 
+        SeedGameImages(app);
+
         if (app.Environment.IsDevelopment())
         {
             app.MapOpenApi();
@@ -68,6 +70,72 @@ public class Program
         app.UseAuthorization();
         app.MapControllers();
         app.Run();
+    }
+
+    private static void SeedGameImages(WebApplication app)
+    {
+        var assetsDir = Path.Combine(app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"), "assets");
+        if (!Directory.Exists(assetsDir)) return;
+
+        var titleToPrefix = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Cyberpunk 2077"] = "cyberpunk",
+            ["The Witcher 3"] = "twc",
+            ["Monster Hunter Wilds"] = "mhw",
+            ["Resident Evil 4"] = "re4"
+        };
+
+        var extToMime = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            [".jpg"] = "image/jpeg",
+            [".jpeg"] = "image/jpeg",
+            [".png"] = "image/png",
+            [".webp"] = "image/webp",
+            [".gif"] = "image/gif"
+        };
+
+        try
+        {
+            using var scope = app.Services.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<GamestoreContext>();
+            var games = context.Games.ToList();
+            var added = false;
+
+            foreach (var game in games)
+            {
+                if (!titleToPrefix.TryGetValue(game.Title, out var prefix)) continue;
+                if (context.GameImages.Any(i => i.GameId == game.Id)) continue;
+
+                var files = Directory.GetFiles(assetsDir, $"{prefix}*.*")
+                    .Where(f => extToMime.ContainsKey(Path.GetExtension(f)))
+                    .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                var now = DateTime.Now;
+                for (var idx = 0; idx < files.Count; idx++)
+                {
+                    var filePath = files[idx];
+                    var ext = Path.GetExtension(filePath);
+                    context.GameImages.Add(new GameImage
+                    {
+                        GameId = game.Id,
+                        FileName = Path.GetFileName(filePath),
+                        ContentType = extToMime[ext],
+                        ImageData = File.ReadAllBytes(filePath),
+                        IsPrimary = idx == 0,
+                        SortOrder = idx,
+                        CreatedAt = now
+                    });
+                    added = true;
+                }
+            }
+
+            if (added) context.SaveChanges();
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogWarning(ex, "Skipped automatic game image seeding.");
+        }
     }
 }
 

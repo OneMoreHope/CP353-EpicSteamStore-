@@ -75,15 +75,48 @@
   3. ระบบลบเกมออกจากคลังของ Customer
   4. ระบบคืนเงินกลับเข้าสู่ Wallet ของ Customer ตามจำนวนที่ซื้อจริง
   5. ระบบแจ้งผลการคืนเงินสำเร็จ
+* **Extensions (Alternate Flows):**
+  * **2a. ซื้อเกมมาแล้วเกิน 14 วัน:**
+    * 2a.1 ระบบแจ้งเตือนว่าพ้นระยะเวลาขอคืนเงิน (14 วัน) แล้ว และยกเลิกรายการ
+  * **2b. รายการนี้ถูกคืนเงินไปแล้ว:**
+    * 2b.1 ระบบแจ้งเตือนว่าไม่พบรายการที่คืนเงินได้ และยกเลิกรายการ
 
 #### Use Case 4: Add New Game (เพิ่มเกมสำหรับขาย)
 * **System:** Online Game Store (OGS)
 * **Primary Actor:** Publisher
 * **Goal Level:** Sea Level
 * **Main Success Scenario:**
-  1. Publisher กรอกข้อมูลเกมใหม่ (ชื่อเกม, หมวดหมู่, ราคา) และส่งข้อมูลเข้าสู่ระบบ
-  2. ระบบบันทึกข้อมูลเกมใหม่ลงในฐานข้อมูล
-  3. ระบบแจ้งผลการเพิ่มเกมสำเร็จ
+  1. Publisher กรอกข้อมูลเกมใหม่ (ชื่อเกม, หมวดหมู่, ราคา, รหัสผู้จัดจำหน่าย) และส่งข้อมูลเข้าสู่ระบบ
+  2. ระบบตรวจสอบว่าชื่อเกมและหมวดหมู่ไม่ว่าง ราคาไม่ติดลบ และเป็นบัญชี Publisher ที่มีอยู่จริง
+  3. ระบบบันทึกข้อมูลเกมใหม่ลงในฐานข้อมูล
+  4. ระบบแจ้งผลการเพิ่มเกมสำเร็จ
+* **Extensions (Alternate Flows):**
+  * **2a. ข้อมูลไม่ครบ ราคาติดลบ หรือไม่ใช่บัญชี Publisher:**
+    * 2a.1 ระบบปฏิเสธคำขอ (`400 Bad Request`) พร้อมแจ้งข้อความผิดพลาด
+
+#### Use Case 5: Browse & Search Games (ค้นหาและดูรายละเอียดเกม)
+* **System:** Online Game Store (OGS)
+* **Primary Actor:** Customer
+* **Goal Level:** Sea Level
+* **Main Success Scenario:**
+  1. Customer เปิดหน้าร้านค้า และเลือกกรองตามหมวดหมู่ (`genre`) หรือพิมพ์คำค้นหาชื่อเกม (`search`)
+  2. ระบบค้นหารายการเกมที่ตรงเงื่อนไขจากฐานข้อมูลและส่งกลับให้ Customer
+  3. Customer เลือกดูรายละเอียดของเกมตามรหัสเกม (`id`)
+* **Extensions (Alternate Flows):**
+  * **3a. ไม่พบรหัสเกมที่ระบุ:**
+    * 3a.1 ระบบแจ้งว่าไม่พบเกม (`404 Not Found`)
+
+#### Use Case 6: Top-up Wallet (เติมเงินเข้ากระเป๋าจำลอง)
+* **System:** Online Game Store (OGS)
+* **Primary Actor:** Customer
+* **Goal Level:** Sea Level
+* **Main Success Scenario:**
+  1. Customer ระบุจำนวนเงินที่ต้องการเติมเข้า Wallet
+  2. ระบบตรวจสอบว่าบัญชีผู้ใช้งานมีอยู่จริงและจำนวนเงินมากกว่า 0
+  3. ระบบบวกยอดเงินเพิ่มใน `wallet_balance` และส่งยอดคงเหลือล่าสุดกลับให้ Customer
+* **Extensions (Alternate Flows):**
+  * **2a. จำนวนเงินน้อยกว่าหรือเท่ากับ 0:**
+    * 2a.1 ระบบแจ้งข้อผิดพลาด (`400 Bad Request`) และไม่เปลี่ยนแปลงยอดเงิน
 
 ---
 
@@ -96,21 +129,22 @@
 workspace "Online Game Store" "C4 Model for SASD Project" {
 
     model {
-        customer = person "Customer" "A gamer who buys and plays games."
-        publisher = person "Publisher" "A game developer/seller who adds games to the store."
+        customer = person "Customer" "A gamer who browses, buys, refunds, and views owned games."
+        publisher = person "Publisher" "A game developer/seller who publishes new games to the store."
 
-        gameStoreSystem = softwareSystem "Online Game Store System" "Allows customers to buy games and manage their game library." {
-            clientApp = container "Client App / HTTP Tester" "WinForms or VS .http file" "Provides UI or interface for users to interact with the store."
-            restApi = container "Game Store REST API" "ASP.NET Core (.NET 10.0)" "Provides store functionality, purchasing logic, and library management via JSON/HTTPS API."
-            database = container "Game Store DB" "PostgreSQL" "Stores users, games, user libraries, and transaction orders." {
+        gameStoreSystem = softwareSystem "Online Game Store System (VAULT)" "Allows customers to buy games, manage their game library, and publishers to list games." {
+            webClient = container "VAULT Web UI (Single-Page App)" "HTML5, Tailwind CSS, Vanilla JavaScript" "Runs in the user's browser. Provides storefront, library, wallet and publisher screens."
+            restApi = container "Game Store REST API" "ASP.NET Core (.NET 10.0)" "Provides store catalog, wallet top-up, purchasing, refund, and library management via JSON/HTTP API (/gamestore/v1/)."
+            database = container "Game Store DB" "PostgreSQL" "Stores users, games, user_games libraries, and transaction orders." {
                 tags "Database"
             }
         }
 
-        customer -> clientApp "Uses"
-        publisher -> clientApp "Uses"
-        clientApp -> restApi "Makes API calls to [JSON/HTTPS]"
-        restApi -> database "Reads from and writes to [EF Core / TCP]"
+        restApi -> webClient "Delivers static files (wwwroot) to the browser"
+        customer -> webClient "Uses [Browser / HTTP]"
+        publisher -> webClient "Uses [Browser / HTTP]"
+        webClient -> restApi "Makes API calls to [JSON/HTTP]"
+        restApi -> database "Reads from and writes to [EF Core / Npgsql TCP]"
     }
 
     views {
@@ -179,6 +213,10 @@ Table user_games {
   user_id integer [not null, ref: > users.id]
   game_id integer [not null, ref: > games.id]
   acquired_at timestamp [not null]
+
+  indexes {
+    (user_id, game_id) [unique]
+  }
 }
 
 Table orders {
@@ -269,16 +307,16 @@ INSERT INTO user_games (user_id, game_id, acquired_at) VALUES
 
 ### ตารางสรุป REST API Endpoints
 
-| ลำดับ | HTTP Method | Resource URI | ความหมายและการทำงาน (Description) | Request Body | Response Body |
+| ลำดับ | HTTP Method | Resource URI | ความหมายและการทำงาน (Description) | Request Body | Response Body / Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | `GET` | `/gamestore/v1/games` | ขอรายการเกมทั้งหมดในร้านค้า (รองรับ Query Parameter `?genre=RPG` หรือ `?search=Witcher` เพื่อค้นหาตามความสนใจ) | *ไม่มี* | `List<Game>` |
-| **2** | `GET` | `/gamestore/v1/games/{id}` | ดูรายละเอียดของเกมตาม ID ที่ระบุ | *ไม่มี* | `Game` |
-| **3** | `POST` | `/gamestore/v1/games` | **(สำหรับผู้ขาย)** เพิ่มเกมใหม่เข้าสู่ร้านค้า | `GameCreateDto` (Title, Genre, Price, PublisherId) | `Game` (200 OK) |
-| **4** | `GET` | `/gamestore/v1/users/{id}` | ดูข้อมูลลูกค้าและยอดเงินคงเหลือใน Wallet | *ไม่มี* | `User` |
-| **5** | `GET` | `/gamestore/v1/users/{id}/games` | **(Requirement ขั้นต่ำ)** ดูรายการเกมทั้งหมดที่ลูกค้าเป็นเจ้าของ (Game List) | *ไม่มี* | `List<UserGame>` (Include ข้อมูล `Game`) |
-| **6** | `POST` | `/gamestore/v1/users/{id}:topup` | จำลองการเติมเงินเข้า Wallet ของลูกค้า | `decimal` (จำนวนเงินที่เติม) | `User` (อัปเดตยอดเงินล่าสุด) |
-| **7** | `POST` | `/gamestore/v1/users/{id}:buy` | **(Requirement ขั้นต่ำ)** ลูกค้าสั่งซื้อเกม (หักเงินใน Wallet, สร้างใบเสร็จใน `orders`, เพิ่มเข้า `user_games`) | `BuyGameDto` (GameId) | `Order` (ข้อมูลการซื้อ) |
-| **8** | `POST` | `/gamestore/v1/orders/{orderId}:refund` | **(ส่วนเพิ่มเติม)** ลูกค้าขอคืนเงินจากคำสั่งซื้อ (เปลี่ยนสถานะ `order` เป็น 2, ลบออกจาก `user_games`, คืนเงินเข้า `wallet_balance`) | *ไม่มี* | `Order` (ที่อัปเดตสถานะแล้ว) |
+| **1** | `GET` | `/gamestore/v1/games` | ขอรายการเกมทั้งหมดในร้านค้า (รองรับ `?genre=RPG` หรือ `?search=Witcher` เพื่อค้นหาตามความสนใจ) | *ไม่มี* | `200 OK`: `List<Game>` |
+| **2** | `GET` | `/gamestore/v1/games/{id}` | ดูรายละเอียดของเกมตาม ID ที่ระบุ | *ไม่มี* | `200 OK`: `Game` / `404 Not Found` |
+| **3** | `POST` | `/gamestore/v1/games` | **(สำหรับผู้ขาย)** เพิ่มเกมใหม่เข้าสู่ร้านค้า (ตรวจสอบ Title/Genre, Price ≥ 0, Publisher Role) | `GameCreateDto` (`title`, `genre`, `price`, `publisherId`) | `200 OK`: `Game` / `400 Bad Request` |
+| **4** | `GET` | `/gamestore/v1/users/{id}` | ดูข้อมูลลูกค้า ยอดเงินคงเหลือใน Wallet และประวัติคำสั่งซื้อ (`Orders`) | *ไม่มี* | `200 OK`: `User` / `404 Not Found` |
+| **5** | `GET` | `/gamestore/v1/users/{id}/games` | **(Requirement ขั้นต่ำ)** ดูรายการเกมทั้งหมดที่ลูกค้าเป็นเจ้าของ (Game List) | *ไม่มี* | `200 OK`: `List<UserGame>` (Include `Game`) / `404 Not Found` |
+| **6** | `POST` | `/gamestore/v1/users/{id}:topup` | จำลองการเติมเงินเข้า Wallet ของลูกค้า (`amount > 0`) | `decimal` (จำนวนเงินที่เติม) | `200 OK`: `User` / `400`, `404` |
+| **7** | `POST` | `/gamestore/v1/users/{id}:buy` | **(Requirement ขั้นต่ำ)** ลูกค้าสั่งซื้อเกม (ต้องเป็น role `customer`, ตรวจยอดเงิน & การมีอยู่, หัก Wallet, เพิ่ม `user_games`, บันทึก `orders`) | `BuyGameDto` (`gameId`) | `200 OK`: `Order` / `400 Bad Request` / `404 Not Found` |
+| **8** | `POST` | `/gamestore/v1/orders/{orderId}:refund` | **(ส่วนเพิ่มเติม)** ลูกค้าขอคืนเงินภายใน 14 วันหลังซื้อ (เปลี่ยน `status` เป็น `2`, ลบจาก `user_games`, คืนเงินเข้า `wallet_balance`) | *ไม่มี* | `200 OK`: `Order` / `400 Bad Request` |
 
 ---
 

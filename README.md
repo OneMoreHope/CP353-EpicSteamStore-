@@ -102,6 +102,17 @@ CREATE TABLE "orders" (
     "status" integer NOT NULL DEFAULT 1
 );
 
+CREATE TABLE "game_images" (
+    "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    "game_id" integer NOT NULL REFERENCES "games" ("id") ON DELETE CASCADE,
+    "file_name" varchar(255) NOT NULL,
+    "content_type" varchar(100) NOT NULL,
+    "image_data" bytea NOT NULL,
+    "is_primary" boolean NOT NULL DEFAULT false,
+    "sort_order" integer NOT NULL DEFAULT 0,
+    "created_at" timestamp NOT NULL DEFAULT LOCALTIMESTAMP
+);
+
 INSERT INTO users (username, role, wallet_balance) VALUES
 ('gamer_john', 'customer', 1500.00),
 ('gamer_mary', 'customer', 500.00),
@@ -115,10 +126,12 @@ INSERT INTO games (title, genre, price, publisher_id) VALUES
 ('Resident Evil 4', 'Horror', 1000.00, 4);
 
 INSERT INTO orders (user_id, game_id, purchased_price, purchased_at, status) VALUES
-(1, 2, 600.00, LOCALTIMESTAMP, 1);
+(1, 2, 600.00, LOCALTIMESTAMP, 1),
+(1, 4, 1000.00, LOCALTIMESTAMP - INTERVAL '30 days', 1);
 
 INSERT INTO user_games (user_id, game_id, acquired_at) VALUES
-(1, 2, LOCALTIMESTAMP);
+(1, 2, LOCALTIMESTAMP),
+(1, 4, LOCALTIMESTAMP - INTERVAL '30 days');
 
 GRANT USAGE ON SCHEMA public TO testuser;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA public TO testuser;
@@ -151,11 +164,12 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO testuser;
    - กด **`+ Top Up`** ข้างยอด Wallet เพื่อเติมเงินจำลองเข้าบัญชี
 2. **หน้าร้านค้า (`Store`) & รายละเอียดเกม:**
    - ค้นหาเกมตามชื่อ หรือคลิกเลือกหมวดหมู่ (`RPG`, `Action`, `Horror`, `Sci-Fi`, ฯลฯ)
-   - คลิกที่การ์ดเกมเพื่อดูรายละเอียด หรือกด **`Buy`** / **`Buy Now`** เพื่อเพิ่มเกมลงตะกร้า
+   - คลิกที่การ์ดเกมเพื่อดูรายละเอียด หรือกด **`Add to Cart`** / **`Buy Now`** เพื่อเพิ่มเกมลงตะกร้า
 3. **ตะกร้าสินค้า & ชำระเงิน (`Cart`):**
    - ตรวจสอบราคารวมและยอดคงเหลือหลังหักเงิน จากนั้นกด **`Confirm & Purchase`** เพื่อหักเงินใน Wallet และรับเกมเข้าคลังทันที
 4. **คลังเกมของฉัน & ขอคืนเงิน (`Library`):**
    - ดูเกมที่ผู้ใช้เป็นเจ้าของทั้งหมด และกด **`Request Refund`** เพื่อขอคืนเงิน (ระบบจะคืนเงินกลับเข้า Wallet และลบเกมออกจากคลัง)
+   - คืนเงินได้ภายใน **14 วัน** หลังซื้อเท่านั้น Order ที่เกินกำหนดจะแสดงป้าย `REFUND EXPIRED` (ข้อมูลทดสอบ: Order #2 ของ `gamer_john` ซื้อไว้เมื่อ 30 วันก่อน)
 5. **หน้าผู้จัดจำหน่าย (`Publisher`):**
    - กรอกชื่อเกม, หมวดหมู่, ราคา และเลือกผู้จัดจำหน่าย (`cd_projekt` / `capcom_dev`) แล้วกด **`Publish New Game`** เพื่อเพิ่มเกมใหม่ลงฐานข้อมูล
 
@@ -169,9 +183,17 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO testuser;
 | :--- | :--- | :--- |
 | `GET` | `/gamestore/v1/games` | ดึงรายการเกมทั้งหมด (รองรับ `?genre=` และ `?search=`) |
 | `GET` | `/gamestore/v1/games/{id}` | ดูรายละเอียดเกมตาม ID |
-| `POST` | `/gamestore/v1/games` | เพิ่มเกมใหม่เข้าสู่ร้านค้า (`GameCreateDto`) |
+| `POST` | `/gamestore/v1/games` | เพิ่มเกมใหม่เข้าสู่ร้านค้าแบบ `multipart/form-data` (บังคับอัปโหลดรูปอย่างน้อย 1 รูปลง DB) |
+| `PUT` | `/gamestore/v1/games/{id}` | แก้ไขข้อมูลชื่อ แนวเกม และราคาเกม |
+| `DELETE` | `/gamestore/v1/games/{id}` | ลบเกมที่ยังไม่มีประวัติการซื้อออกจากระบบ |
+| `GET` | `/gamestore/v1/games/{gameId}/images` | ดึงรายการเมทาดาต้ารูปภาพทั้งหมดของเกม |
+| `GET` | `/gamestore/v1/games/{gameId}/images/{imageId}` | ดึงไฟล์รูปภาพ (`bytea`) จากฐานข้อมูล PostgreSQL |
+| `POST` | `/gamestore/v1/games/{gameId}/images` | อัปโหลด (Insert) รูปภาพเพิ่มหลายภาพเข้าตาราง `game_images` |
+| `PUT` | `/gamestore/v1/games/{gameId}/images/{imageId}` | เปลี่ยนไฟล์รูปภาพเดิมในฐานข้อมูล (Update / Replace `bytea`) |
+| `PUT` | `/gamestore/v1/games/{gameId}/images/{imageId}/primary` | ตั้งรูปภาพที่เลือกเป็นภาพปกหลัก (`is_primary`) |
+| `DELETE` | `/gamestore/v1/games/{gameId}/images/{imageId}` | ลบรูปภาพออกจากฐานข้อมูล PostgreSQL (`game_images`) |
 | `GET` | `/gamestore/v1/users/{id}` | ดูข้อมูลผู้ใช้ ยอดเงิน Wallet และประวัติ Order |
 | `GET` | `/gamestore/v1/users/{id}/games` | ดูรายการเกมทั้งหมดที่ผู้ใช้เป็นเจ้าของ |
 | `POST` | `/gamestore/v1/users/{id}:topup` | เติมเงินเข้า Wallet (`decimal` ใน Request Body) |
-| `POST` | `/gamestore/v1/users/{id}:buy` | ซื้อเกม (`BuyGameDto`: `{ "gameId": 1 }`) |
-| `POST` | `/gamestore/v1/orders/{orderId}:refund` | ขอคืนเงินจาก Order (`status` เปลี่ยนเป็น `2`, คืนเงินและลบเกมออกจากคลัง) |
+| `POST` | `/gamestore/v1/users/{id}:buy` | ซื้อเกม (`BuyGameDto`: `{ "gameId": 1 }`) เฉพาะผู้ใช้ role `customer` |
+| `POST` | `/gamestore/v1/orders/{orderId}:refund` | ขอคืนเงินจาก Order ภายใน 14 วันหลังซื้อ (`status` เปลี่ยนเป็น `2`, คืนเงินและลบเกมออกจากคลัง) |

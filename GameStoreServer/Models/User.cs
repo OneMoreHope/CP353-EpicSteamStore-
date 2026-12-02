@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 
 namespace GameStoreServer.Models;
@@ -23,6 +24,11 @@ public partial class User
 
     [Column("wallet_balance", TypeName = "money")]
     public decimal WalletBalance { get; set; }
+
+    [Column("password_hash")]
+    [StringLength(255)]
+    [JsonIgnore]
+    public string PasswordHash { get; set; } = "";
 
     [InverseProperty("Publisher")]
     public virtual ICollection<Game> Games { get; set; } = new List<Game>();

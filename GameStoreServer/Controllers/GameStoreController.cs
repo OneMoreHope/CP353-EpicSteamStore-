@@ -204,9 +204,9 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
         {
             return BadRequest("Game title and genre are required.");
         }
-        if (dto.Price <= 0)
+        if (dto.Price < 0)
         {
-            return BadRequest("Game price must be greater than zero.");
+            return BadRequest("Game price cannot be negative.");
         }
         if (dto.Files == null || dto.Files.Count == 0)
         {
@@ -273,9 +273,9 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
         {
             return BadRequest("Game title and genre are required.");
         }
-        if (dto.Price <= 0)
+        if (dto.Price < 0)
         {
-            return BadRequest("Game price must be greater than zero.");
+            return BadRequest("Game price cannot be negative.");
         }
 
         var game = await context.Games.FindAsync([id], ct);

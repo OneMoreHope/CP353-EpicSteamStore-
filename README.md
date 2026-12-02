@@ -53,7 +53,7 @@ CP353-EpicSteamStore-/
 1. เปิด **pgAdmin 4** และล็อกอินเข้า Server ด้วย user `postgres`
 2. คลิกขวาที่ **Databases** → **Create** → **Database...** ตั้งชื่อว่า **`gamestore`** แล้วกด **Save**
 3. คลิกขวาที่ฐานข้อมูล **`gamestore`** → เลือก **Query Tool**
-4. นำสคริปต์ด้านล่างไปวางแล้วกด **Execute (`F5`)** (สร้าง Role `testuser` รหัสผ่าน `1234`, ตารางทั้ง 4 ตาราง, ข้อมูลทดสอบ และกำหนดสิทธิ์ครบถ้วน):
+4. นำสคริปต์ด้านล่างไปวางแล้วกด **Execute (`F5`)** (สร้าง Role `testuser` รหัสผ่าน `1234`, ตารางทั้ง 5 ตาราง, ข้อมูลทดสอบ และกำหนดสิทธิ์ครบถ้วน):
 
 ```sql
 DO $$
@@ -66,6 +66,7 @@ BEGIN
 END
 $$;
 
+DROP TABLE IF EXISTS "game_images" CASCADE;
 DROP TABLE IF EXISTS "user_games" CASCADE;
 DROP TABLE IF EXISTS "orders" CASCADE;
 DROP TABLE IF EXISTS "games" CASCADE;
@@ -75,7 +76,8 @@ CREATE TABLE "users" (
     "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     "username" varchar(100) NOT NULL,
     "role" varchar(20) NOT NULL DEFAULT 'customer',
-    "wallet_balance" money NOT NULL DEFAULT 0
+    "wallet_balance" money NOT NULL DEFAULT 0,
+    "password_hash" varchar(255) NOT NULL DEFAULT ''
 );
 
 CREATE TABLE "games" (
@@ -90,7 +92,8 @@ CREATE TABLE "user_games" (
     "id" INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     "user_id" integer NOT NULL REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE,
     "game_id" integer NOT NULL REFERENCES "games" ("id") DEFERRABLE INITIALLY IMMEDIATE,
-    "acquired_at" timestamp NOT NULL
+    "acquired_at" timestamp NOT NULL,
+    UNIQUE ("user_id", "game_id")
 );
 
 CREATE TABLE "orders" (
@@ -113,6 +116,8 @@ CREATE TABLE "game_images" (
     "created_at" timestamp NOT NULL DEFAULT LOCALTIMESTAMP
 );
 
+CREATE INDEX "idx_game_images_game_id" ON "game_images" ("game_id", "sort_order", "id");
+
 INSERT INTO users (username, role, wallet_balance) VALUES
 ('gamer_john', 'customer', 1500.00),
 ('gamer_mary', 'customer', 500.00),
@@ -133,7 +138,7 @@ INSERT INTO user_games (user_id, game_id, acquired_at) VALUES
 (1, 2, LOCALTIMESTAMP),
 (1, 4, LOCALTIMESTAMP - INTERVAL '30 days');
 
-GRANT USAGE ON SCHEMA public TO testuser;
+GRANT USAGE, CREATE ON SCHEMA public TO testuser;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON ALL TABLES IN SCHEMA public TO testuser;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO testuser;
 ```

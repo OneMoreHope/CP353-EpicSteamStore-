@@ -334,7 +334,7 @@
     };
     container.innerHTML = pill('', 'All Categories', 'tune') + genres.map(g => pill(g, g)).join('');
     container.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyGenreFilter(btn.getAttribute('data-category') || ''));
+      btn.addEventListener('click', () => applyGenreFilter(btn.getAttribute('data-category') || '', { toggle: true }));
     });
   }
 
@@ -2763,7 +2763,10 @@
     }
   }
 
-  async function applyGenreFilter(genre) {
+  async function applyGenreFilter(genre, { toggle = false } = {}) {
+    if (toggle && genre && (state.activeGenre || '').toLowerCase() === genre.toLowerCase()) {
+      genre = '';
+    }
     state.activeGenre = genre;
     document.querySelectorAll('#filter-container .filter-btn').forEach(b => {
       const match = (b.getAttribute('data-category') || '').toLowerCase() === genre.toLowerCase();
@@ -3091,16 +3094,16 @@
     });
 
     document.querySelectorAll('#filter-container .filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyGenreFilter(btn.getAttribute('data-category') || ''));
+      btn.addEventListener('click', () => applyGenreFilter(btn.getAttribute('data-category') || '', { toggle: true }));
     });
 
     document.getElementById('sidebar-genre-list')?.addEventListener('click', e => {
       const btn = e.target.closest('.sidebar-quick-filter');
-      if (btn) applyGenreFilter(btn.getAttribute('data-genre') || '');
+      if (btn) applyGenreFilter(btn.getAttribute('data-genre') || '', { toggle: true });
     });
 
     document.querySelectorAll('.tag-filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyGenreFilter(btn.getAttribute('data-genre') || ''));
+      btn.addEventListener('click', () => applyGenreFilter(btn.getAttribute('data-genre') || '', { toggle: true }));
     });
 
     let searchTimer = null;

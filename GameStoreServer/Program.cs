@@ -42,6 +42,7 @@ public class Program
         var app = builder.Build();
 
         SeedGameImages(app);
+        GameAssetStorage.SyncAllToDisk(app);
 
         if (app.Environment.IsDevelopment())
         {

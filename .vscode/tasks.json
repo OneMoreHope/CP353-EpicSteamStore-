@@ -1,0 +1,53 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Update gamestore SQL backup",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"$env:PGPASSWORD='1234'; & 'C:\\Program Files\\PostgreSQL\\18\\bin\\pg_dump.exe' --host=localhost --port=5432 --username=testuser --dbname=gamestore --format=plain --no-owner --file='C:\\Users\\Administrator\\Documents\\GitHub\\CP353-EpicSteamStore-\\gamestore_backup.sql'; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Write-Output 'Backup updated: gamestore_backup.sql'"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Update gamestore SQL backup",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"set PGPASSWORD=1234&& \"C:\\Program Files\\PostgreSQL\\18\\bin\\pg_dump.exe\" --host=localhost --port=5432 --username=testuser --dbname=gamestore --format=plain --no-owner --file=\"C:\\Users\\Administrator\\Documents\\GitHub\\CP353-EpicSteamStore-\\gamestore_backup.sql\""
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Refresh gamestore backup now",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"set PGPASSWORD=1234&& C:\\PROGRA~1\\PostgreSQL\\18\\bin\\pg_dump.exe --host=localhost --port=5432 --username=testuser --dbname=gamestore --format=plain --no-owner --file=C:\\Users\\Administrator\\Documents\\GitHub\\CP353-EpicSteamStore-\\gamestore_backup.sql"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Refresh gamestore backup with v19",
+			"type": "shell",
+			"command": "cmd",
+			"args": [
+				"/d",
+				"/c",
+				"set PGPASSWORD=1234&& C:\\PROGRA~1\\PostgreSQL\\19\\bin\\pg_dump.exe --host=localhost --port=5432 --username=testuser --dbname=gamestore --format=plain --no-owner --file=C:\\Users\\Administrator\\Documents\\GitHub\\CP353-EpicSteamStore-\\gamestore_backup.sql"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

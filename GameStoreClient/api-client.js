@@ -10,6 +10,24 @@
     4: 'capcom_dev'
   };
 
+  const DEFAULT_GENRES = ['RPG', 'Action', 'Horror', 'Sci-Fi', 'Strategy', 'Sports', 'Indie'];
+
+  function parseGenres(raw) {
+    if (!raw) return [];
+    const seen = new Set();
+    const out = [];
+    String(raw).split(',').forEach(part => {
+      const clean = part.trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(clean);
+      }
+    });
+    return out;
+  }
+
   function getPublisherName(g) {
     return g?.publisherName || PUBLISHER_NAMES[g?.publisherId] || `Publisher #${g?.publisherId || '?'}`;
   }
@@ -60,6 +78,8 @@
     selectedLibGameId: null,
     runningGameId: null,
     editingGameId: null,
+    publishSelectedGenres: ['RPG'],
+    customGenres: [],
     queuedFiles: [],
     queuedPrimaryIndex: 0,
     replacingImageId: null,
@@ -324,7 +344,7 @@
     const container = document.getElementById('filter-container');
     const games = state.allGames.length ? state.allGames : state.games;
     if (!container || games.length === 0) return;
-    const genres = [...new Set(games.map(g => g.genre).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const genres = [...new Set(games.flatMap(g => parseGenres(g.genre)))].sort((a, b) => a.localeCompare(b));
     const pill = (genre, label, icon) => {
       const active = (state.activeGenre || '').toLowerCase() === genre.toLowerCase();
       const cls = active
@@ -368,8 +388,9 @@
     if (!list || games.length === 0) return;
     const counts = new Map();
     games.forEach(g => {
-      if (!g.genre) return;
-      counts.set(g.genre, (counts.get(g.genre) || 0) + 1);
+      parseGenres(g.genre).forEach(tag => {
+        counts.set(tag, (counts.get(tag) || 0) + 1);
+      });
     });
     const genres = [...counts.keys()].sort((a, b) => a.localeCompare(b));
     const item = (genre, label, count) => `
@@ -1406,11 +1427,11 @@
 
   // Rendering: View 5 - Publisher Portal
   function renderPublisher() {
+    renderPublishGenrePicker();
     const guardEl = document.getElementById('publisher-guard-card');
     const workEl = document.getElementById('publisher-workspace');
     const guardUserEl = document.getElementById('publisher-guard-user');
     const studioEl = document.getElementById('publisher-active-studio');
-    const ownOnlyEl = document.getElementById('publisher-own-only');
 
     const isPub = isPublisherUser();
     guardEl?.classList.toggle('hidden', isPub);
@@ -1424,8 +1445,7 @@
 
     const allGames = state.allGames.length ? state.allGames : state.games;
     const ownGames = allGames.filter(g => g.publisherId === state.userId);
-    const ownOnly = ownOnlyEl ? ownOnlyEl.checked : true;
-    const baseList = ownOnly ? ownGames : allGames;
+    const baseList = ownGames;
 
     const filterTerm = (document.getElementById('catalogFilterInput')?.value || '').toLowerCase().trim();
     const filtered = baseList.filter(g =>
@@ -1548,9 +1568,10 @@
     const genreCounts = new Map();
     const genreCovers = new Map();
     allGames.forEach(g => {
-      if (!g.genre) return;
-      genreCounts.set(g.genre, (genreCounts.get(g.genre) || 0) + 1);
-      if (!genreCovers.has(g.genre)) genreCovers.set(g.genre, getGameArtwork(g));
+      parseGenres(g.genre).forEach(tag => {
+        genreCounts.set(tag, (genreCounts.get(tag) || 0) + 1);
+        if (!genreCovers.has(tag)) genreCovers.set(tag, getGameArtwork(g));
+      });
     });
     const genres = [...genreCounts.keys()].sort((a, b) => a.localeCompare(b));
 
@@ -2283,9 +2304,74 @@
     }
   }
 
+  function getAllAvailableGenres() {
+    const games = state.allGames.length ? state.allGames : state.games;
+    const seen = new Set();
+    const all = [];
+    [...DEFAULT_GENRES, ...games.flatMap(g => parseGenres(g.genre)), ...state.customGenres, ...state.publishSelectedGenres].forEach(raw => {
+      const clean = String(raw || '').trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        all.push(clean);
+      }
+    });
+    return all;
+  }
+
+  function renderPublishGenrePicker() {
+    const box = document.getElementById('publish-genre-chips');
+    const countEl = document.getElementById('publish-genre-count');
+    if (!box) return;
+    const selectedSet = new Set(state.publishSelectedGenres.map(g => g.toLowerCase()));
+    const available = getAllAvailableGenres();
+    box.innerHTML = available.map(g => {
+      const on = selectedSet.has(g.toLowerCase());
+      const cls = on
+        ? 'bg-olive-dark border-neon-volt text-neon-volt'
+        : 'bg-near-black border-hairline text-silver hover:border-neon-volt hover:text-pure-white';
+      return `<button type="button" aria-pressed="${on}" data-pub-genre="${escapeHtml(g)}" class="pub-genre-chip px-2.5 py-1 rounded border font-code text-micro transition-colors cursor-pointer ${cls}">${on ? '✓ ' : '+ '}${escapeHtml(g)}</button>`;
+    }).join('');
+    box.querySelectorAll('.pub-genre-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-pub-genre') || '';
+        const idx = state.publishSelectedGenres.findIndex(x => x.toLowerCase() === val.toLowerCase());
+        if (idx >= 0) {
+          state.publishSelectedGenres.splice(idx, 1);
+        } else {
+          state.publishSelectedGenres.push(val);
+        }
+        renderPublishGenrePicker();
+        updatePublishPreview();
+      });
+    });
+    if (countEl) {
+      const n = state.publishSelectedGenres.length;
+      countEl.textContent = n === 0 ? 'Select at least 1' : `${n} selected`;
+      countEl.classList.toggle('text-pale-yellow', n === 0);
+      countEl.classList.toggle('text-neon-volt', n > 0);
+    }
+  }
+
+  function addCustomPublishGenre() {
+    const input = document.getElementById('gameCustomGenreInput');
+    const raw = (input?.value || '').trim().replace(/,/g, '');
+    if (!raw) return;
+    if (!state.customGenres.some(g => g.toLowerCase() === raw.toLowerCase())) {
+      state.customGenres.push(raw);
+    }
+    if (!state.publishSelectedGenres.some(g => g.toLowerCase() === raw.toLowerCase())) {
+      state.publishSelectedGenres.push(raw);
+    }
+    if (input) input.value = '';
+    renderPublishGenrePicker();
+    updatePublishPreview();
+  }
+
   function updatePublishPreview() {
     const title = (document.getElementById('gameTitleInput')?.value || '').trim();
-    const genre = (document.getElementById('gameGenreSelect')?.value || 'RPG').trim();
+    const genre = state.publishSelectedGenres.join(' • ') || 'Select Genre';
     const priceVal = parseFloat(document.getElementById('gamePriceInput')?.value || '0');
 
     const prevTitle = document.getElementById('publish-preview-title');
@@ -2471,7 +2557,6 @@
     state.editingGameId = game.id;
 
     const titleEl = document.getElementById('gameTitleInput');
-    const genreEl = document.getElementById('gameGenreSelect');
     const priceEl = document.getElementById('gamePriceInput');
     const descEl = document.getElementById('gameDescriptionInput');
     const bannerEl = document.getElementById('publish-edit-banner');
@@ -2482,7 +2567,9 @@
     const editSec = document.getElementById('edit-images-section');
 
     if (titleEl) titleEl.value = game.title || '';
-    if (genreEl) genreEl.value = game.genre || 'RPG';
+    const parsedGenres = parseGenres(game.genre);
+    state.publishSelectedGenres = parsedGenres.length ? parsedGenres : ['RPG'];
+    renderPublishGenrePicker();
     if (priceEl) priceEl.value = Number(game.price || 0).toFixed(2);
     if (descEl) descEl.value = getCustomDescriptions()[String(game.title || '').toLowerCase()] || '';
     if (labelEl) labelEl.textContent = `Editing Catalog ID #${game.id} — ${game.title}`;
@@ -2517,6 +2604,10 @@
     if (titleEl) titleEl.value = '';
     if (priceEl) priceEl.value = '';
     if (descEl) descEl.value = '';
+    const customGenreEl = document.getElementById('gameCustomGenreInput');
+    if (customGenreEl) customGenreEl.value = '';
+    state.publishSelectedGenres = ['RPG'];
+    renderPublishGenrePicker();
     if (bannerEl) {
       bannerEl.classList.add('hidden');
       bannerEl.classList.remove('flex');
@@ -2601,7 +2692,6 @@
   async function publishGame(e) {
     if (e) e.preventDefault();
     const titleEl = document.getElementById('gameTitleInput');
-    const genreEl = document.getElementById('gameGenreSelect');
     const priceEl = document.getElementById('gamePriceInput');
     const descEl = document.getElementById('gameDescriptionInput');
     const dropzoneEl = document.getElementById('publish-dropzone');
@@ -2615,18 +2705,20 @@
     }
 
     const title = (titleEl?.value || '').trim();
-    const genre = (genreEl?.value || 'RPG').trim();
+    const genre = state.publishSelectedGenres.join(', ');
     const price = parseFloat(priceEl?.value || '0');
     const publisherId = Number(state.userId);
     const isEditing = Boolean(state.editingGameId);
 
     const titleBad = !title;
+    const genreBad = state.publishSelectedGenres.length === 0;
     const priceBad = isNaN(price) || price <= 0;
     const filesBad = !isEditing && state.queuedFiles.length === 0;
 
     setInlineError(errEl, titleBad ? [titleEl] : [], titleBad ? 'Game title is required.' : '');
     if (!titleBad) {
-      if (priceBad) setInlineError(errEl, [priceEl], 'Price must be greater than $0.00.');
+      if (genreBad) setInlineError(errEl, [], 'Select or add at least 1 genre.');
+      else if (priceBad) setInlineError(errEl, [priceEl], 'Price must be greater than $0.00.');
       else if (filesBad) setInlineError(errEl, [], 'Upload at least 1 game image before publishing.');
     } else if (priceBad) {
       priceEl?.classList.add('border-accent-danger');
@@ -2637,12 +2729,13 @@
     }
     if (dropzoneEl) dropzoneEl.classList.toggle('border-accent-danger', filesBad);
 
-    if (titleBad || priceBad || filesBad) {
+    if (titleBad || genreBad || priceBad || filesBad) {
       const msg = titleBad
         ? 'Game title is required.'
-        : (priceBad ? 'Price must be greater than 0.' : 'Please upload at least 1 game image.');
+        : (genreBad ? 'Please select or add at least 1 genre.' : (priceBad ? 'Price must be greater than 0.' : 'Please upload at least 1 game image.'));
       showToast('Validation Error', msg, true);
       if (titleBad) titleEl?.focus();
+      else if (genreBad) document.getElementById('gameCustomGenreInput')?.focus();
       else if (priceBad) priceEl?.focus();
       else document.getElementById('publish-select-files-label')?.focus();
       return;
@@ -3068,7 +3161,6 @@
         });
       });
     });
-    document.getElementById('publisher-own-only')?.addEventListener('change', renderPublisher);
     document.getElementById('auth-privacy-toggle')?.addEventListener('click', () => {
       document.getElementById('auth-privacy-box')?.classList.toggle('hidden');
     });
@@ -3386,10 +3478,15 @@
       const f = e.target.files?.[0];
       if (f && state.replacingImageId) replaceGameImageFile(state.replacingImageId, f);
     });
-    ['gameTitleInput', 'gameGenreSelect', 'gamePriceInput'].forEach(id => {
+    document.getElementById('addCustomGenreBtn')?.addEventListener('click', addCustomPublishGenre);
+    document.getElementById('gameCustomGenreInput')?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); addCustomPublishGenre(); }
+    });
+    ['gameTitleInput', 'gamePriceInput'].forEach(id => {
       document.getElementById(id)?.addEventListener('input', updatePublishPreview);
       document.getElementById(id)?.addEventListener('change', updatePublishPreview);
     });
+    renderPublishGenrePicker();
     renderPublishQueue();
     updatePublishPreview();
     wireClearableSearch('catalogFilterInput', 'catalog-filter-clear-btn', renderPublisher);

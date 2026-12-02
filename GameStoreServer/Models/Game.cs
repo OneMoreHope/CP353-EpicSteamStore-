@@ -18,7 +18,7 @@ public partial class Game
     public string Title { get; set; } = null!;
 
     [Column("genre")]
-    [StringLength(50)]
+    [StringLength(200)]
     public string Genre { get; set; } = null!;
 
     [Column("price", TypeName = "money")]

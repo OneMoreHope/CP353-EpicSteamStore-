@@ -7,7 +7,7 @@ namespace GameStoreServer.Controllers;
 
 [ApiController]
 [Route("gamestore/v1/")]
-public class GameStoreController(GamestoreContext context) : ControllerBase
+public class GameStoreController(GamestoreContext context, IWebHostEnvironment env) : ControllerBase
 {
     private const long MaxImageBytes = 5 * 1024 * 1024;
 
@@ -28,17 +28,6 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
         "image/webp",
         "image/gif"
     };
-
-    private static readonly Expression<Func<GameImage, GameImageDto>> ToImageDto = i => new GameImageDto(
-        i.Id,
-        i.GameId,
-        i.FileName,
-        i.ContentType,
-        i.IsPrimary,
-        i.SortOrder,
-        i.CreatedAt,
-        $"/gamestore/v1/games/{i.GameId}/images/{i.Id}"
-    );
 
     private static async Task<(string? Error, string FileName, string ContentType, byte[] Data)> ReadValidatedImageAsync(
         IFormFile file, CancellationToken ct)
@@ -107,8 +96,42 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
         return null;
     }
 
-    private static IQueryable<object> ProjectGames(IQueryable<Game> source) =>
-        source.Select(g => new
+    private static string NormalizeGenres(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "";
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var list = new List<string>();
+        foreach (var part in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (part.Length > 0 && seen.Add(part))
+            {
+                list.Add(part);
+            }
+        }
+        var joined = string.Join(", ", list);
+        return joined.Length > 200 ? joined[..200].TrimEnd(',', ' ') : joined;
+    }
+
+    private static bool MatchesGenreFilter(string? gameGenre, string targetGenre) =>
+        !string.IsNullOrWhiteSpace(gameGenre) &&
+        gameGenre.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Any(t => t.Equals(targetGenre, StringComparison.OrdinalIgnoreCase));
+
+    private List<GameImageDto> MapImageDtos(int gameId, string? gameTitle, IEnumerable<(int Id, int GameId, string FileName, string ContentType, bool IsPrimary, int SortOrder, DateTime CreatedAt)> rows) =>
+        rows.Select(i => new GameImageDto(
+            i.Id,
+            i.GameId,
+            i.FileName,
+            i.ContentType,
+            i.IsPrimary,
+            i.SortOrder,
+            i.CreatedAt,
+            GameAssetStorage.ResolveImageUrl(env, gameId, gameTitle, i.Id, i.FileName)
+        )).ToList();
+
+    private async Task<List<object>> ToGameResponsesAsync(IQueryable<Game> source, CancellationToken ct)
+    {
+        var rows = await source.Select(g => new
         {
             g.Id,
             g.Title,
@@ -120,31 +143,55 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
                 .OrderByDescending(i => i.IsPrimary)
                 .ThenBy(i => i.SortOrder)
                 .ThenBy(i => i.Id)
-                .Select(i => new GameImageDto(
+                .Select(i => new
+                {
                     i.Id,
                     i.GameId,
                     i.FileName,
                     i.ContentType,
                     i.IsPrimary,
                     i.SortOrder,
-                    i.CreatedAt,
-                    $"/gamestore/v1/games/{i.GameId}/images/{i.Id}"
-                ))
+                    i.CreatedAt
+                })
                 .ToList()
-        });
+        }).ToListAsync(ct);
 
-    private Task<List<GameImageDto>> GetOrderedImageDtosAsync(int gameId, CancellationToken ct) =>
-        context.GameImages
+        return rows.Select(g => (object)new
+        {
+            g.Id,
+            g.Title,
+            g.Genre,
+            g.Price,
+            g.PublisherId,
+            g.PublisherName,
+            GameImages = MapImageDtos(g.Id, g.Title, g.GameImages.Select(i => (i.Id, i.GameId, i.FileName, i.ContentType, i.IsPrimary, i.SortOrder, i.CreatedAt)))
+        }).ToList();
+    }
+
+    private async Task<List<GameImageDto>> GetOrderedImageDtosAsync(int gameId, CancellationToken ct)
+    {
+        var gameTitle = await context.Games.AsNoTracking()
+            .Where(g => g.Id == gameId)
+            .Select(g => g.Title)
+            .SingleOrDefaultAsync(ct);
+
+        var rows = await context.GameImages
             .AsNoTracking()
             .Where(i => i.GameId == gameId)
             .OrderByDescending(i => i.IsPrimary)
             .ThenBy(i => i.SortOrder)
             .ThenBy(i => i.Id)
-            .Select(ToImageDto)
+            .Select(i => new { i.Id, i.GameId, i.FileName, i.ContentType, i.IsPrimary, i.SortOrder, i.CreatedAt })
             .ToListAsync(ct);
 
-    private Task<object?> GetGameResponseAsync(int gameId, CancellationToken ct) =>
-        ProjectGames(context.Games.AsNoTracking().Where(g => g.Id == gameId)).SingleOrDefaultAsync(ct);
+        return MapImageDtos(gameId, gameTitle, rows.Select(i => (i.Id, i.GameId, i.FileName, i.ContentType, i.IsPrimary, i.SortOrder, i.CreatedAt)));
+    }
+
+    private async Task<object?> GetGameResponseAsync(int gameId, CancellationToken ct)
+    {
+        var list = await ToGameResponsesAsync(context.Games.AsNoTracking().Where(g => g.Id == gameId), ct);
+        return list.SingleOrDefault();
+    }
 
     // 1. GET /gamestore/v1/games
     [HttpGet("games")]
@@ -157,12 +204,6 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
     {
         IQueryable<Game> query = context.Games.AsNoTracking();
 
-        if (!string.IsNullOrWhiteSpace(genre))
-        {
-            var gLower = genre.Trim().ToLower();
-            query = query.Where(g => g.Genre.ToLower() == gLower);
-        }
-
         if (!string.IsNullOrWhiteSpace(search))
         {
             var sLower = search.Trim().ToLower();
@@ -170,6 +211,22 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
         }
 
         query = query.OrderBy(g => g.Id);
+
+        if (!string.IsNullOrWhiteSpace(genre))
+        {
+            var targetGenre = genre.Trim();
+            var matchedIds = (await query.Select(g => new { g.Id, g.Genre }).ToListAsync(ct))
+                .Where(g => MatchesGenreFilter(g.Genre, targetGenre))
+                .Select(g => g.Id)
+                .ToList();
+
+            IEnumerable<int> pagedIds = matchedIds;
+            if (offset is > 0) pagedIds = pagedIds.Skip(offset.Value);
+            if (limit is > 0) pagedIds = pagedIds.Take(Math.Min(limit.Value, 200));
+            var idList = pagedIds.ToList();
+            if (idList.Count == 0) return Ok(Array.Empty<object>());
+            return Ok(await ToGameResponsesAsync(context.Games.AsNoTracking().Where(g => idList.Contains(g.Id)).OrderBy(g => g.Id), ct));
+        }
 
         if (offset is > 0)
         {
@@ -180,7 +237,7 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
             query = query.Take(Math.Min(limit.Value, 200));
         }
 
-        return Ok(await ProjectGames(query).ToListAsync(ct));
+        return Ok(await ToGameResponsesAsync(query, ct));
     }
 
     // 2. GET /gamestore/v1/games/{id}
@@ -235,17 +292,24 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
             ? dto.PrimaryIndex
             : 0;
 
+        var normalizedGenre = NormalizeGenres(dto.Genre);
+        if (string.IsNullOrWhiteSpace(normalizedGenre))
+        {
+            return BadRequest("At least one valid game genre is required.");
+        }
+
         await using var tx = await context.Database.BeginTransactionAsync(ct);
 
-        var game = new Game(dto.Title.Trim(), dto.Genre.Trim(), dto.Price, effectivePublisherId);
+        var game = new Game(dto.Title.Trim(), normalizedGenre, dto.Price, effectivePublisherId);
         context.Games.Add(game);
         await context.SaveChangesAsync(ct);
 
         var now = DateTime.Now;
+        var savedEntities = new List<(GameImage Entity, byte[] Data)>();
         for (var idx = 0; idx < validatedImages.Count; idx++)
         {
             var img = validatedImages[idx];
-            context.GameImages.Add(new GameImage
+            var entity = new GameImage
             {
                 GameId = game.Id,
                 FileName = img.FileName,
@@ -254,10 +318,17 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
                 IsPrimary = idx == primaryIdx,
                 SortOrder = idx,
                 CreatedAt = now
-            });
+            };
+            context.GameImages.Add(entity);
+            savedEntities.Add((entity, img.Data));
         }
         await context.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+
+        foreach (var (entity, data) in savedEntities)
+        {
+            GameAssetStorage.SaveImageToDisk(env, game.Id, game.Title, entity.Id, entity.FileName, data);
+        }
 
         return Ok(await GetGameResponseAsync(game.Id, ct));
     }
@@ -284,10 +355,18 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
             return NotFound("Game not found.");
         }
 
+        var normalizedGenre = NormalizeGenres(dto.Genre);
+        if (string.IsNullOrWhiteSpace(normalizedGenre))
+        {
+            return BadRequest("At least one valid game genre is required.");
+        }
+
+        var oldTitle = game.Title;
         game.Title = dto.Title.Trim();
-        game.Genre = dto.Genre.Trim();
+        game.Genre = normalizedGenre;
         game.Price = dto.Price;
         await context.SaveChangesAsync(ct);
+        GameAssetStorage.RenameGameFolderIfMoved(env, game.Id, oldTitle, game.Title);
         return Ok(await GetGameResponseAsync(id, ct));
     }
 
@@ -311,8 +390,10 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
             return Conflict("Cannot delete a title that already has customer purchases or orders. You can edit its details or manage its images instead.");
         }
 
+        var oldTitle = game.Title;
         context.Games.Remove(game);
         await context.SaveChangesAsync(ct);
+        GameAssetStorage.DeleteGameFolder(env, id, oldTitle);
         return Ok(new { deletedId = id });
     }
 
@@ -379,11 +460,17 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
             .Select(i => (int?)i.SortOrder)
             .MaxAsync(ct) ?? -1;
 
+        var gameTitle = await context.Games.AsNoTracking()
+            .Where(g => g.Id == gameId)
+            .Select(g => g.Title)
+            .SingleOrDefaultAsync(ct);
+
         var now = DateTime.Now;
+        var addedEntities = new List<(GameImage Entity, byte[] Data)>();
         for (var idx = 0; idx < validated.Count; idx++)
         {
             var img = validated[idx];
-            context.GameImages.Add(new GameImage
+            var entity = new GameImage
             {
                 GameId = gameId,
                 FileName = img.FileName,
@@ -392,9 +479,16 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
                 IsPrimary = !hasPrimary && idx == 0,
                 SortOrder = maxSort + 1 + idx,
                 CreatedAt = now
-            });
+            };
+            context.GameImages.Add(entity);
+            addedEntities.Add((entity, img.Data));
         }
         await context.SaveChangesAsync(ct);
+
+        foreach (var (entity, data) in addedEntities)
+        {
+            GameAssetStorage.SaveImageToDisk(env, gameId, gameTitle, entity.Id, entity.FileName, data);
+        }
 
         return Ok(await GetOrderedImageDtosAsync(gameId, ct));
     }
@@ -423,11 +517,20 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
             return BadRequest(error);
         }
 
+        var gameTitle = await context.Games.AsNoTracking()
+            .Where(g => g.Id == gameId)
+            .Select(g => g.Title)
+            .SingleOrDefaultAsync(ct);
+        var oldFileName = image.FileName;
+
         image.FileName = fileName;
         image.ContentType = contentType;
         image.ImageData = data;
         image.CreatedAt = DateTime.Now;
         await context.SaveChangesAsync(ct);
+
+        GameAssetStorage.DeleteImageFromDisk(env, gameId, gameTitle, image.Id, oldFileName);
+        GameAssetStorage.SaveImageToDisk(env, gameId, gameTitle, image.Id, image.FileName, data);
 
         return Ok(await GetOrderedImageDtosAsync(gameId, ct));
     }
@@ -469,6 +572,13 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
             return NotFound("Image not found.");
         }
 
+        var gameTitle = await context.Games.AsNoTracking()
+            .Where(g => g.Id == gameId)
+            .Select(g => g.Title)
+            .SingleOrDefaultAsync(ct);
+        var deletedFileName = target.FileName;
+        var deletedImageId = target.Id;
+
         var wasPrimary = target.IsPrimary;
         context.GameImages.Remove(target);
         await context.SaveChangesAsync(ct);
@@ -488,6 +598,7 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
         }
 
         await tx.CommitAsync(ct);
+        GameAssetStorage.DeleteImageFromDisk(env, gameId, gameTitle, deletedImageId, deletedFileName);
         return Ok(await GetOrderedImageDtosAsync(gameId, ct));
     }
 
@@ -643,7 +754,7 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
         {
             return NotFound("User not found.");
         }
-        var userGames = await context.UserGames
+        var rawUserGames = await context.UserGames
             .AsNoTracking()
             .Where(ug => ug.UserId == id)
             .Select(ug => new
@@ -664,20 +775,39 @@ public class GameStoreController(GamestoreContext context) : ControllerBase
                         .OrderByDescending(i => i.IsPrimary)
                         .ThenBy(i => i.SortOrder)
                         .ThenBy(i => i.Id)
-                        .Select(i => new GameImageDto(
+                        .Select(i => new
+                        {
                             i.Id,
                             i.GameId,
                             i.FileName,
                             i.ContentType,
                             i.IsPrimary,
                             i.SortOrder,
-                            i.CreatedAt,
-                            $"/gamestore/v1/games/{i.GameId}/images/{i.Id}"
-                        ))
+                            i.CreatedAt
+                        })
                         .ToList()
                 }
             })
             .ToListAsync(ct);
+
+        var userGames = rawUserGames.Select(ug => new
+        {
+            ug.Id,
+            ug.UserId,
+            ug.GameId,
+            ug.AcquiredAt,
+            Game = new
+            {
+                ug.Game.Id,
+                ug.Game.Title,
+                ug.Game.Genre,
+                ug.Game.Price,
+                ug.Game.PublisherId,
+                ug.Game.PublisherName,
+                GameImages = MapImageDtos(ug.Game.Id, ug.Game.Title, ug.Game.GameImages.Select(i => (i.Id, i.GameId, i.FileName, i.ContentType, i.IsPrimary, i.SortOrder, i.CreatedAt)))
+            }
+        }).ToList();
+
         return Ok(userGames);
     }
 

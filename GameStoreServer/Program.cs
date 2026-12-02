@@ -42,6 +42,7 @@ public class Program
         var app = builder.Build();
 
         SeedGameImages(app);
+        GameAssetStorage.SyncAllToDisk(app);
 
         if (app.Environment.IsDevelopment())
         {
@@ -103,13 +104,28 @@ public class Program
 
             foreach (var game in games)
             {
-                if (!titleToPrefix.TryGetValue(game.Title, out var prefix)) continue;
                 if (context.GameImages.Any(i => i.GameId == game.Id)) continue;
 
-                var files = Directory.GetFiles(assetsDir, $"{prefix}*.*")
-                    .Where(f => extToMime.ContainsKey(Path.GetExtension(f)))
-                    .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
-                    .ToList();
+                var gameFolder = GameAssetStorage.GetGameFolderPath(app.Environment, game.Id, game.Title);
+                List<string> files;
+                if (Directory.Exists(gameFolder))
+                {
+                    files = Directory.GetFiles(gameFolder)
+                        .Where(f => extToMime.ContainsKey(Path.GetExtension(f)))
+                        .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                }
+                else if (titleToPrefix.TryGetValue(game.Title, out var prefix))
+                {
+                    files = Directory.GetFiles(assetsDir, $"{prefix}*.*", SearchOption.AllDirectories)
+                        .Where(f => extToMime.ContainsKey(Path.GetExtension(f)))
+                        .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                }
+                else
+                {
+                    continue;
+                }
 
                 var now = DateTime.Now;
                 for (var idx = 0; idx < files.Count; idx++)

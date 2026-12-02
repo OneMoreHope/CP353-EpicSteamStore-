@@ -1349,7 +1349,7 @@
         } else {
           state.runningGameId = selectedUg.gameId;
           syncPlayUi();
-          showToast('Game Running', `${game.title} launched in Steam Client mode.`);
+          showToast('Game Running', `${game.title} launched in Vault Client mode.`);
         }
       };
     }

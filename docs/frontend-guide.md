@@ -2,8 +2,8 @@
 
 ## 1. การซิงค์ไฟล์ Frontend
 
-- ไฟล์ที่ ASP.NET Core เสิร์ฟจริงอยู่ที่ `GameStoreServer/wwwroot/` (`index.html`, `api-client.js`, `styles.css`, `favicon.svg`, `robots.txt`, `assets/`)
-- โฟลเดอร์ `GameStoreClient/` เก็บไฟล์ต้นฉบับของหน้าเว็บ (`index.html`, `api-client.js`, `styles.css`, `assets/error-illustration.png`) ซึ่งในสถานะปัจจุบันของโปรเจกต์ทั้ง 3 ไฟล์หลักตรงกัน (`hash` เดียวกัน) กับ `GameStoreServer/wwwroot/`
+- ไฟล์ที่ ASP.NET Core เสิร์ฟจริงอยู่ที่ `GameStoreServer/wwwroot/` (`index.html`, `js/`, `styles.css`, `favicon.svg`, `robots.txt`, `assets/`)
+- โฟลเดอร์ `GameStoreClient/` เก็บไฟล์ต้นฉบับของหน้าเว็บ (`index.html`, `js/`, `styles.css`, `assets/error-illustration.png`) ซึ่งควรซิงก์ให้ตรงกับ `GameStoreServer/wwwroot/` ทุกครั้งที่แก้ไข
 
 ---
 
@@ -26,16 +26,15 @@
 
 ---
 
-## 3. การทำงานหลักใน `api-client.js`
+## 3. การทำงานหลักในโมดูล `js/` (ES Modules)
 
 - **API Base Auto-Detection (`detectApiBase`):**
   - หากเปิดหน้าเว็บจากพอร์ต `5000`, `5150`, หรือ `7150` จะใช้ relative path (`''`)
   - หากเปิดจากพอร์ตอื่น (เช่น live preview) จะลองเชื่อมต่อ `http://localhost:5150`, `https://localhost:7150`, `http://localhost:5000` ตามลำดับ
 - **การแนบ Header (`apiFetch`):** ส่ง `X-User-Id` จาก `state.userId` ไปกับทุกคำขอเมื่อมีการล็อกอิน และตัดข้อความ error ให้เหลือบรรทัดแรกไม่เกิน 160 ตัวอักษรสำหรับแสดงใน UI
 - **การเก็บ State ฝั่ง Client (`localStorage` / `sessionStorage`):**
-  - `vault_user_id`: เก็บ ID ผู้ใช้ที่ล็อกอินอยู่ (หรือ `'guest'`)
-  - `vault_cart_ids`: เก็บ array ของ `gameId` ในตะกร้าสินค้า
-  - `vault_custom_descriptions`: เก็บคำอธิบายเกมที่กรอกเพิ่มจากหน้า Publisher ฝั่ง client
+  - `rachapro_user_id`: เก็บ ID ผู้ใช้ที่ล็อกอินอยู่ (หรือ `'guest'`)
+  - `rachapro_cart_ids`: เก็บ array ของ `gameId` ในตะกร้าสินค้า (พร้อม migration อัตโนมัติจากคีย์ `vault_*` เดิม; ส่วน `description` จัดเก็บถาวรในฐานข้อมูล PostgreSQL `games.description`)
 - **การแสดงผลสกุลเงินและรูปภาพ:**
   - `formatCurrency(val)` แสดงยอดเงินเป็นรูปแบบ `x,xxx.xx THB`
   - `resolveImageUrl(img)` ต่อ `resolvedBaseUrl + img.url` พร้อม query `?v=...` เพื่อป้องกัน cache รูปเก่า

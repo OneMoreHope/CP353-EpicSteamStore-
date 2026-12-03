@@ -1,8 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore;
 
 namespace GameStoreServer.Models;
 
@@ -19,7 +16,7 @@ public partial class UserGame
     [Column("game_id")]
     public int GameId { get; set; }
 
-    [Column("acquired_at", TypeName = "timestamp without time zone")]
+    [Column("acquired_at", TypeName = "timestamp with time zone")]
     public DateTime AcquiredAt { get; set; }
 
     [ForeignKey("GameId")]
@@ -30,4 +27,3 @@ public partial class UserGame
     [InverseProperty("UserGames")]
     public virtual User User { get; set; } = null!;
 }
-

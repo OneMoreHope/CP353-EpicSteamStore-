@@ -1,14 +1,21 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.EntityFrameworkCore;
 
 namespace GameStoreServer.Models;
 
 [Table("games")]
 public partial class Game
 {
+    public Game() { }
+
+    public Game(string title, string description, decimal price, int publisherId)
+    {
+        Title = title;
+        Description = description;
+        Price = price;
+        PublisherId = publisherId;
+    }
+
     [Key]
     [Column("id")]
     public int Id { get; set; }
@@ -17,15 +24,18 @@ public partial class Game
     [StringLength(150)]
     public string Title { get; set; } = null!;
 
-    [Column("genre")]
-    [StringLength(200)]
-    public string Genre { get; set; } = null!;
+    [Column("description")]
+    [StringLength(500)]
+    public string Description { get; set; } = "";
 
-    [Column("price", TypeName = "money")]
+    [Column("price", TypeName = "numeric(12,2)")]
     public decimal Price { get; set; }
 
     [Column("publisher_id")]
     public int PublisherId { get; set; }
+
+    [InverseProperty("Game")]
+    public virtual ICollection<GameGenre> GameGenres { get; set; } = new List<GameGenre>();
 
     [InverseProperty("Game")]
     public virtual ICollection<GameImage> GameImages { get; set; } = new List<GameImage>();
@@ -40,4 +50,3 @@ public partial class Game
     [InverseProperty("Game")]
     public virtual ICollection<UserGame> UserGames { get; set; } = new List<UserGame>();
 }
-

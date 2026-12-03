@@ -1,9 +1,6 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
-using Microsoft.EntityFrameworkCore;
 
 namespace GameStoreServer.Models;
 
@@ -20,9 +17,9 @@ public partial class User
 
     [Column("role")]
     [StringLength(20)]
-    public string Role { get; set; } = null!;
+    public string Role { get; set; } = UserRoles.Customer;
 
-    [Column("wallet_balance", TypeName = "money")]
+    [Column("wallet_balance", TypeName = "numeric(12,2)")]
     public decimal WalletBalance { get; set; }
 
     [Column("password_hash")]
@@ -39,4 +36,3 @@ public partial class User
     [InverseProperty("User")]
     public virtual ICollection<UserGame> UserGames { get; set; } = new List<UserGame>();
 }
-

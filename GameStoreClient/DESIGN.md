@@ -1,6 +1,6 @@
-# VAULT // Design System — Online Game Store (CP353 Project B)
+# RachaPRO // Design System — Online Game Store (CP353 Project B)
 
-> Design specification for the VAULT web client (`GameStoreServer/wwwroot/`).
+> Design specification for the RachaPRO web client (`GameStoreServer/wwwroot/`).
 > Visual language adapted from the ClickHouse "neon on obsidian" reference, retuned for a digital game storefront (Steam / GOG category).
 > Every token below matches what is configured in `index.html` (`tailwind.config`) — this file is the source of truth when adding or changing screens.
 
@@ -26,7 +26,7 @@ All endpoints are prefixed with `/gamestore/v1`. The client auto-detects the API
 
 ## 1. Visual Theme & Atmosphere
 
-VAULT is a game store rendered as a **high-frame-rate terminal**: an obsidian canvas (`#0a0a0a`), charcoal panels separated by 1px hairlines, and a single electric accent — **Neon Volt `#faff69`** — that marks everything the user can act on or should notice (buy buttons, wallet balance, active tab, focused input).
+RachaPRO is a game store rendered as a **high-frame-rate terminal**: an obsidian canvas (`#0a0a0a`), charcoal panels separated by 1px hairlines, and a single electric accent — **Neon Volt `#faff69`** — that marks everything the user can act on or should notice (buy buttons, wallet balance, active tab, focused input).
 
 The mood is precise and engineered rather than decorative. No ambient glows, no gradients behind UI chrome, no glassmorphism. Hierarchy comes from **weight, contrast and tonal tiers**, not color variety. Game artwork is the only place rich color is allowed; the interface around it stays neutral so the art and the neon accent both pop.
 
@@ -114,7 +114,7 @@ The mood is precise and engineered rather than decorative. No ambient glows, no 
 | `display-lg` | 56 / 62 | 700 | −2px | Game Detail title |
 | `display-lg-mobile` | 32 / 38 | 700 | −1px | Game Detail title (mobile) |
 | `display-md` | 40 / 46 | 700 | −1.5px | View headings (Cart, Library, Publisher) |
-| `display-sm` | 32 / 38 | 700 | −1px | VAULT wordmark, big stat numbers |
+| `display-sm` | 32 / 38 | 700 | −1px | RachaPRO wordmark, big stat numbers |
 | `title-lg` | 24 / 32 | 700 | −0.3px | Panel headings, order total |
 | `title-md` | 18 / 24 | 600 | 0 | Card group titles |
 | `title-sm` | 16 / 22 | 600 | 0 | Game card title, modal title, toast title |
@@ -151,7 +151,7 @@ The mood is precise and engineered rather than decorative. No ambient glows, no 
 Rules: one Primary per panel; destructive or irreversible actions (refund) always go through a confirmation modal whose confirm button is **Danger (solid)** — red, deliberately different from the neon theme so an irreversible action never looks like a purchase.
 
 ### 4.2 Top Navigation (sticky, h 56px)
-- Left: brand mark (10px neon square) + `VAULT` wordmark (`display-sm`, uppercase, `tracking-tighter`); tabs **Store / Library / Publisher**.
+- Left: brand mark (10px neon square) + `RachaPRO` wordmark (`display-sm`, uppercase, `tracking-tighter`); tabs **Store / Library / Publisher**.
 - Active tab: text neon + 2px neon bottom border. Inactive: `ink-muted` → hover `ink`.
 - Right cluster (all h 36px, `surface-card`, 1px hairline, 4px radius):
   1. **Search** (≥ lg) — leading search icon, `⌘K` mono hint, focus border neon.
@@ -345,6 +345,6 @@ Touch targets ≥ 36px high. Horizontal scroll only for filter pills (`no-scroll
 - Fonts: Inter (UI), JetBrains Mono (data), Material Symbols Outlined (icons)
 
 ### Example prompts
-- "Build a VAULT game card: `#161616` bg, 1px `#2a2a2a` border, 4px radius, 16:9 artwork, genre label 11px uppercase 700 tracking 1.5px `#888888`, title 16px 600 white, price in JetBrains Mono bold right-aligned. Hover border `#3a3a3a`, artwork scale 1.03. Owned variant shows a green OWNED tag instead of the price."
+- "Build a RachaPRO game card: `#161616` bg, 1px `#2a2a2a` border, 4px radius, 16:9 artwork, genre label 11px uppercase 700 tracking 1.5px `#888888`, title 16px 600 white, price in JetBrains Mono bold right-aligned. Hover border `#3a3a3a`, artwork scale 1.03. Owned variant shows a green OWNED tag instead of the price."
 - "Create the Refund confirmation modal: 80% `#0a0a0a` backdrop, `#1f1f1f` card with 1px `#3a3a3a` border and 8px radius, header with red `currency_exchange` icon and uppercase title, an inset `#0a0a0a` well showing 'WALLET CREDIT' and the amount in green mono, footer with Abort (secondary) and 'Authorize Refund' (danger solid: `#ef4444` fill, white text)."
 - "Design the cart summary: subtotal, current wallet, balance after checkout in mono; if negative, show it in `#f59e0b` with 'Insufficient balance — top up first' and disable the neon Checkout button."

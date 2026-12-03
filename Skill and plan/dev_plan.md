@@ -132,8 +132,8 @@ workspace "Online Game Store" "C4 Model for SASD Project" {
         customer = person "Customer" "A gamer who browses, buys, refunds, and views owned games."
         publisher = person "Publisher" "A game developer/seller who publishes new games to the store."
 
-        gameStoreSystem = softwareSystem "Online Game Store System (VAULT)" "Allows customers to buy games, manage their game library, and publishers to list games." {
-            webClient = container "VAULT Web UI (Single-Page App)" "HTML5, Tailwind CSS, Vanilla JavaScript" "Runs in the user's browser. Provides storefront, library, wallet and publisher screens."
+        gameStoreSystem = softwareSystem "Online Game Store System (RachaPRO)" "Allows customers to buy games, manage their game library, and publishers to list games." {
+            webClient = container "RachaPRO Web UI (Single-Page App)" "HTML5, Tailwind CSS, Vanilla JavaScript" "Runs in the user's browser. Provides storefront, library, wallet and publisher screens."
             restApi = container "Game Store REST API" "ASP.NET Core (.NET 10.0)" "Provides store catalog, wallet top-up, purchasing, refund, and library management via JSON/HTTP API (/gamestore/v1/)."
             database = container "Game Store DB" "PostgreSQL" "Stores users, games, user_games libraries, and transaction orders." {
                 tags "Database"

@@ -1,4 +1,3 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
@@ -33,11 +32,8 @@ public partial class GameImage
     [Column("sort_order")]
     public int SortOrder { get; set; }
 
-    [Column("created_at", TypeName = "timestamp without time zone")]
+    [Column("created_at", TypeName = "timestamp with time zone")]
     public DateTime CreatedAt { get; set; }
-
-    [NotMapped]
-    public string Url => $"/gamestore/v1/games/{GameId}/images/{Id}";
 
     [ForeignKey("GameId")]
     [InverseProperty("GameImages")]

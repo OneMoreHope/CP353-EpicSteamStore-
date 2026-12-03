@@ -13,10 +13,10 @@
 | **Domain Layer** (ASP.NET Core Web API) | ✅ เสร็จสมบูรณ์ | แก้จุดที่อาจเกิด `500 Internal Server Error` (`GetGameById`, `CreateGame`, `GetUserGames`) และเพิ่ม Validation ครบ |
 | **Data Layer** (EF Core + PostgreSQL) | ✅ เสร็จสมบูรณ์ | เพิ่ม `UNIQUE (user_id, game_id)` และซิงก์คำสั่ง `GRANT` ใน `GameStoreDatabase.sql` ให้รันซ้ำได้ปลอดภัย |
 | **Presentation Layer** (Optional: Web UI / `.http`) | ✅ เสร็จสมบูรณ์ | แก้บั๊ก quote escaping ในปุ่ม Refund ของ `api-client.js` และเพิ่มชุดทดสอบ Happy Path + Error Cases ใน `GameStoreServer.http` |
-| **Requirement ขั้นต่ำ:** ซื้อเกม (จำลองตัดเงิน) & Game List | ✅ ครบถ้วน | รองรับทั้งผ่าน VAULT Web UI และ `GameStoreServer.http` |
+| **Requirement ขั้นต่ำ:** ซื้อเกม (จำลองตัดเงิน) & Game List | ✅ ครบถ้วน | รองรับทั้งผ่าน RachaPRO Web UI และ `GameStoreServer.http` |
 | **Requirement เพิ่มเติม:** เพิ่มเกม (Publisher), ค้นหาเกม, ขอคืนเงิน (Refund) | ✅ ครบถ้วน | รองรับทั้ง Happy Path และ Edge Cases (เงินไม่พอ, ซื้อซ้ำ, คืนเงินซ้ำ) |
 | **PDF 1:** Use Case Diagram & Use Case Text | ✅ เสร็จสมบูรณ์ | ครบทั้ง 6 Use Cases พร้อมแผนภาพ SVG ในสไลด์และอัปเดตใน `dev_plan.md` |
-| **PDF 2:** C4 Container Diagram | ✅ เสร็จสมบูรณ์ | อัปเดต Structurizr DSL ให้ตรงระบบจริง (`VAULT Web UI + VS .http`) พร้อมแผนภาพ SVG |
+| **PDF 2:** C4 Container Diagram | ✅ เสร็จสมบูรณ์ | อัปเดต Structurizr DSL ให้ตรงระบบจริง (`RachaPRO Web UI + VS .http`) พร้อมแผนภาพ SVG |
 | **PDF 3:** ER Diagram (Table Design) | ✅ เสร็จสมบูรณ์ | ตรงตามสคีมาจริง (`users`, `games`, `user_games`, `orders`) พร้อมแผนภาพ SVG |
 | **PDF 4:** REST API Specification | ✅ เสร็จสมบูรณ์ | ตารางสรุปครบทั้ง 8 Endpoints (Method, URI, Request/Response, Status Codes, ตัวอย่าง JSON) ในสไลด์พร้อม Export เป็น PDF |
 
@@ -59,11 +59,11 @@
 
 - **`Skill and plan/dev_plan.md`**
   - เพิ่ม Use Case Texts ให้ครบทั้ง **6 Use Cases** (`Buy Game`, `View Game Library`, `Refund Game`, `Add New Game`, `Browse & Search Games`, `Top-up Wallet`)
-  - อัปเดต C4 Structurizr DSL เป็น `VAULT Web UI & HTTP Tester` → `Game Store REST API (.NET 10.0)` → `Game Store DB (PostgreSQL)`
+  - อัปเดต C4 Structurizr DSL เป็น `RachaPRO Web UI & HTTP Tester` → `Game Store REST API (.NET 10.0)` → `Game Store DB (PostgreSQL)`
   - อัปเดต ER DBML เพิ่ม `UNIQUE (user_id, game_id)` และเพิ่ม HTTP Status Codes ในตาราง REST API
 - **`Presentation/CP353_OnlineGameStore_Presentation.html`**
   - สไลด์ 10 หน้าพร้อมแผนภาพ SVG ในตัวและปุ่ม **Export / Print to PDF**:
-    1. Cover (VAULT // Online Game Store โจทย์ B)
+    1. Cover (RachaPRO // Online Game Store โจทย์ B)
     2. System Overview & 3-Tier Tech Stack
     3. **1. Use Case Diagram (SVG)**
     4. **1. Use Case Texts — Core Customer Flows (1/2)**
@@ -72,7 +72,7 @@
     7. **3. ER Diagram & Table Design (SVG)**
     8. **4. REST API Specification — Catalog & User Endpoints (1/2)**
     9. **4. REST API Specification — Wallet, Purchase & Refund + JSON Examples (2/2)**
-    10. Live Demo Plan (VAULT Web UI + `GameStoreServer.http`)
+    10. Live Demo Plan (RachaPRO Web UI + `GameStoreServer.http`)
 
 ---
 

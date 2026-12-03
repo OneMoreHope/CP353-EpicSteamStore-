@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CP353 SASD Project — VAULT Online Game Store (โจทย์ B)</title>
+  <title>CP353 SASD Project — RachaPRO Online Game Store (โจทย์ B)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -304,7 +304,7 @@
     <div style="max-width:960px;">
       <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
         <span style="width:16px; height:16px; background:#facc15; display:inline-block;"></span>
-        <span style="font-family:'JetBrains Mono',monospace; font-size:20px; letter-spacing:3px; color:#facc15; font-weight:700;">VAULT // DIGITAL GAME STORE</span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:20px; letter-spacing:3px; color:#facc15; font-weight:700;">RachaPRO // DIGITAL GAME STORE</span>
       </div>
       <h1 style="font-size:52px; font-weight:800; line-height:1.15; margin-bottom:16px;">
         โจทย์ B : Online Game Store
@@ -312,7 +312,7 @@
       <p style="font-size:21px; color:#cbd5e1; max-width:820px; line-height:1.5;">
         ระบบร้านค้าเกมออนไลน์แบบ 3-Tier Architecture พัฒนาด้วย <strong style="color:#ffffff;">ASP.NET Core Web API (.NET 10.0)</strong>,
         <strong style="color:#ffffff;">Entity Framework Core</strong>, <strong style="color:#ffffff;">PostgreSQL</strong>
-        และ <strong style="color:#ffffff;">VAULT Web UI</strong>
+        และ <strong style="color:#ffffff;">RachaPRO Web UI</strong>
       </p>
     </div>
 
@@ -386,7 +386,7 @@
               <tr>
                 <td><strong>Presentation Layer</strong><br><span class="badge badge-amber">Optional</span></td>
                 <td>
-                  <strong>VAULT Web UI</strong> (HTML5, Tailwind CSS, Vanilla JS) โฮสต์ผ่าน <code>wwwroot</code>
+                  <strong>RachaPRO Web UI</strong> (HTML5, Tailwind CSS, Vanilla JS) โฮสต์ผ่าน <code>wwwroot</code>
                   + ไฟล์ทดสอบ <code>GameStoreServer.http</code> ใน Visual Studio
                 </td>
               </tr>
@@ -423,7 +423,7 @@
     </div>
 
     <div class="slide-footer">
-      <span>CP353 Systems Analysis &amp; Design — VAULT Online Game Store</span>
+      <span>CP353 Systems Analysis &amp; Design — RachaPRO Online Game Store</span>
       <span>Scope &amp; Architecture</span>
     </div>
   </section>
@@ -714,7 +714,7 @@
     <div class="slide-header">
       <div>
         <div class="slide-kicker">Section 2 — Architectural Design (C4 Model)</div>
-        <h2 class="slide-title">2. C4 Container Diagram — Online Game Store System (VAULT)</h2>
+        <h2 class="slide-title">2. C4 Container Diagram — Online Game Store System (RachaPRO)</h2>
       </div>
       <span class="slide-num">06 / 10</span>
     </div>
@@ -749,12 +749,12 @@
 
           <!-- System Boundary -->
           <rect x="315" y="18" width="815" height="434" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2" stroke-dasharray="8 5" />
-          <text x="335" y="438" fill="#334155" font-size="14" font-weight="800">Online Game Store System (VAULT)  [Software System]</text>
+          <text x="335" y="438" fill="#334155" font-size="14" font-weight="800">Online Game Store System (RachaPRO)  [Software System]</text>
 
           <!-- Container 1: Presentation Layer -->
           <g transform="translate(345, 155)">
             <rect x="0" y="0" width="240" height="155" rx="10" fill="#438dd5" stroke="#1e40af" stroke-width="1.5" />
-            <text x="120" y="34" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="800">VAULT Web UI</text>
+            <text x="120" y="34" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="800">RachaPRO Web UI</text>
             <text x="120" y="54" text-anchor="middle" fill="#dbeafe" font-size="12" font-weight="600">[Container: HTML5, Tailwind, JS]</text>
             <text x="120" y="84" text-anchor="middle" fill="#ffffff" font-size="12.5">Hosted via ASP.NET Core wwwroot</text>
             <text x="120" y="102" text-anchor="middle" fill="#ffffff" font-size="12.5">Storefront, Detail, Cart, Library,</text>
@@ -807,7 +807,7 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; gap:14px; font-size:13px; color:var(--ink-muted);">
-        <span><strong>Tier 1 (Presentation):</strong> VAULT Web UI (ไฟล์ <code>.http</code> เป็นเครื่องมือทดสอบ อยู่นอกระบบ)</span>
+        <span><strong>Tier 1 (Presentation):</strong> RachaPRO Web UI (ไฟล์ <code>.http</code> เป็นเครื่องมือทดสอบ อยู่นอกระบบ)</span>
         <span><strong>Tier 2 (Domain):</strong> ASP.NET Core 10 REST API (<code>GameStoreController</code>)</span>
         <span><strong>Tier 3 (Data):</strong> EF Core 10 + PostgreSQL (<code>gamestore</code>)</span>
       </div>
@@ -1137,7 +1137,7 @@ Content-Type: application/json
     <div class="slide-body">
       <div class="grid-2" style="flex:1;">
         <div class="card" style="border-top:4px solid #1d4ed8;">
-          <h3><span class="badge badge-blue">OPTION A</span> สาธิตผ่าน VAULT Web UI (<code>http://localhost:5150</code>)</h3>
+          <h3><span class="badge badge-blue">OPTION A</span> สาธิตผ่าน RachaPRO Web UI (<code>http://localhost:5150</code>)</h3>
           <ol style="font-size:14px; line-height:1.6;">
             <li><strong>Browse &amp; Search:</strong> แสดงหน้าร้านค้า กรองหมวดหมู่ <code>RPG</code> และค้นหา <code>Witcher</code></li>
             <li><strong>Account Switcher &amp; Top-up:</strong> สลับเป็น <code>2: gamer_mary</code> (ยอดตั้งต้น <code>$500</code>) → กด <strong>+ Top Up</strong> เติม <code>$1,000</code> (ยอดเพิ่มเป็น <code>$1,500</code>)</li>

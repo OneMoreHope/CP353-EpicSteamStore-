@@ -4,6 +4,23 @@
 
 ---
 
+## สารบัญเอกสารประกอบโปรเจกต์ (`docs/`)
+
+### ภาพรวม (Overview)
+- [docs/README.md](docs/README.md) — สารบัญเอกสาร ภาพรวม Tech Stack และโครงสร้างโฟลเดอร์ของโปรเจกต์
+
+### Backend & REST API
+- [docs/architecture-and-backend.md](docs/architecture-and-backend.md) — สถาปัตยกรรมฝั่ง Server (`Program.cs`, `MyConfig.cs`, `PasswordHelper.cs`, `GameAssetStorage.cs`, `Model.cs`), ระบบสิทธิ์ (RBAC) และ Business Rules
+- [docs/api-reference.md](docs/api-reference.md) — รายละเอียด REST API ทั้งหมดภายใต้ `/gamestore/v1/` จาก `GameStoreController.cs`
+
+### ฐานข้อมูล (Database)
+- [docs/database-schema.md](docs/database-schema.md) — โครงสร้างตาราง PostgreSQL (`gamestore`), EF Core Entities, ข้อมูลทดสอบตั้งต้น และสคริปต์สำรองข้อมูล
+
+### Frontend (Web Client)
+- [docs/frontend-guide.md](docs/frontend-guide.md) — โครงสร้างหน้าเว็บ SPA (`GameStoreClient/` และ `GameStoreServer/wwwroot/`), Views, Modals และการทำงานของ `api-client.js`
+
+---
+
 ## 1. สถาปัตยกรรมและเทคโนโลยี (Tech Stack)
 
 - **Presentation Layer:** HTML5 + Tailwind CSS + Vanilla JavaScript โฮสต์โดยตรงผ่าน `GameStoreServer/wwwroot/`

@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>VAULT // Digital Game Store</title>
-  <meta content="VAULT Digital Game Store — Steam-inspired PC game storefront, instant wallet checkout, game library, and publisher console." name="description" />
+  <title>RachaPRO // Digital Game Store</title>
+  <meta content="RachaPRO Digital Game Store — PC game storefront, instant wallet checkout, game library, and publisher console." name="description" />
   <meta content="#000000" name="theme-color" />
   <meta content="website" property="og:type" />
-  <meta content="VAULT // Digital Game Store" property="og:title" />
+  <meta content="RachaPRO // Digital Game Store" property="og:title" />
   <meta content="Browse featured PC releases, preview screenshots, checkout instantly, and manage your library." property="og:description" />
-  <meta content="VAULT" property="og:site_name" />
+  <meta content="RachaPRO" property="og:site_name" />
   <meta content="summary_large_image" name="twitter:card" />
-  <meta content="VAULT // Digital Game Store" name="twitter:title" />
+  <meta content="RachaPRO // Digital Game Store" name="twitter:title" />
   <meta content="Browse featured PC releases, preview screenshots, checkout instantly, and manage your library." name="twitter:description" />
   <link href="favicon.svg" rel="icon" type="image/svg+xml" />
   <link href="https://fonts.googleapis.com" rel="preconnect" />
@@ -23,7 +23,7 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "VAULT Digital Game Store",
+      "name": "RachaPRO Digital Game Store",
       "applicationCategory": "GameStore",
       "operatingSystem": "Web",
       "description": "Steam-style PC digital game storefront, library workstation, and publisher console."
@@ -46,7 +46,7 @@
         </button>
         <a class="font-inter font-black text-[19px] sm:text-[22px] leading-none tracking-tight text-pure-white hover:text-neon-volt active:text-pale-yellow uppercase flex items-center gap-2 cursor-pointer" data-nav-view="store" href="#store">
           <span aria-hidden="true" class="w-3 h-3 bg-neon-volt inline-block rounded-sm"></span>
-          <span>VAULT</span>
+          <span>RachaPRO</span>
         </a>
         <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-6">
           <a aria-current="page" class="nav-tab text-accent-discount border-b-2 border-accent-discount pb-0.5 ch-overline text-uppercase-label transition-colors" data-nav-view="store" data-view="store" href="#store">STORE</a>
@@ -60,7 +60,7 @@
         <div class="flex items-center h-9 bg-near-black border border-hairline rounded overflow-hidden">
           <div class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 text-neon-volt font-code text-small sm:text-body-sm font-semibold whitespace-nowrap" title="Account Wallet Balance">
             <span aria-hidden="true" class="material-symbols-outlined text-[15px] sm:text-[16px]">account_balance_wallet</span>
-            <span id="nav-wallet-balance">$0.00</span>
+            <span id="nav-wallet-balance">0.00 THB</span>
           </div>
           <button aria-label="Top Up wallet" class="flex h-full px-2 sm:px-3 bg-forest-green hover:bg-dark-forest hover:text-pure-white active:text-pale-yellow active:shadow-ch-inset disabled:bg-near-black disabled:text-silver disabled:opacity-65 disabled:cursor-not-allowed text-pure-white font-button text-small font-semibold whitespace-nowrap transition-colors items-center border-l border-deep-charcoal" data-mutation id="nav-topup-btn" type="button">+ Top Up</button>
         </div>
@@ -92,7 +92,7 @@
                 <span class="font-code text-body-sm font-bold text-pure-white truncate" id="account-menu-username">gamer_john</span>
                 <span class="px-1.5 py-0.5 border border-border-olive bg-olive-dark text-neon-volt ch-overline text-micro rounded" id="account-menu-role">CUSTOMER</span>
               </div>
-              <div class="font-code text-micro text-silver mt-0.5">Privacy Sandbox Account</div>
+              <div class="font-code text-micro text-silver mt-0.5">RachaPRO Member Account</div>
             </div>
             <div class="p-1.5 space-y-1">
               <button class="w-full text-left px-2.5 py-1.5 rounded text-body-sm font-button text-pure-white hover:bg-hover-gray hover:text-neon-volt flex items-center gap-2" data-open-auth="login" role="menuitem" type="button">
@@ -108,7 +108,7 @@
                 <span>Rename Account</span>
               </button>
             </div>
-            <div class="px-3 py-1.5 border-t border-deep-charcoal ch-overline text-micro text-silver bg-pure-black">SANDBOX QUICK SWITCH</div>
+            <div class="px-3 py-1.5 border-t border-deep-charcoal ch-overline text-micro text-silver bg-pure-black">QUICK ACCOUNT SWITCH</div>
             <div class="p-1.5 space-y-1" id="account-menu-demos">
               <button class="demo-switch-btn w-full text-left px-2.5 py-1.5 rounded font-code text-small text-silver hover:bg-hover-gray hover:text-neon-volt flex items-center justify-between" data-demo-user="1" type="button"><span>gamer_john</span><span class="text-micro text-silver">Customer</span></button>
               <button class="demo-switch-btn w-full text-left px-2.5 py-1.5 rounded font-code text-small text-silver hover:bg-hover-gray hover:text-neon-volt flex items-center justify-between" data-demo-user="2" type="button"><span>gamer_mary</span><span class="text-micro text-silver">Customer</span></button>
@@ -164,7 +164,7 @@
             <span aria-hidden="true" class="material-symbols-outlined text-[16px]">expand_more</span>
           </button>
           <button aria-controls="mega-panel-under1000" aria-expanded="false" class="mega-trigger-btn ch-overline text-small text-pure-white hover:text-neon-volt active:text-pale-yellow flex items-center gap-1 px-2 py-1 rounded hover:bg-hover-gray/60 transition-colors whitespace-nowrap" data-mega-trigger="under1000" type="button">
-            <span>Under $1,000</span>
+            <span>Under 1,000 THB</span>
             <span aria-hidden="true" class="material-symbols-outlined text-[16px]">expand_more</span>
           </button>
           <button aria-controls="mega-panel-categories" aria-expanded="false" class="mega-trigger-btn ch-overline text-small text-pure-white hover:text-neon-volt active:text-pale-yellow flex items-center gap-1 px-2 py-1 rounded hover:bg-hover-gray/60 transition-colors whitespace-nowrap" data-mega-trigger="categories" type="button">
@@ -202,7 +202,7 @@
 
         <!-- STEAM MEGA DROPDOWN 1: YOUR STORE -->
         <div class="hidden mega-panel absolute left-0 right-0 top-full mt-1.5 z-40 ch-card bg-near-black border border-hairline shadow-ch-2 p-4 sm:p-5" id="mega-panel-store"></div>
-        <!-- STEAM MEGA DROPDOWN 2: UNDER $1,000 & DEALS -->
+        <!-- STEAM MEGA DROPDOWN 2: UNDER 1,000 THB & DEALS -->
         <div class="hidden mega-panel absolute left-0 right-0 top-full mt-1.5 z-40 ch-card bg-near-black border border-hairline shadow-ch-2 p-4 sm:p-5" id="mega-panel-under1000"></div>
         <!-- STEAM MEGA DROPDOWN 3: CATEGORIES -->
         <div class="hidden mega-panel absolute left-0 right-0 top-full mt-1.5 z-40 ch-card bg-near-black border border-hairline shadow-ch-2 p-4 sm:p-5" id="mega-panel-categories"></div>
@@ -211,7 +211,7 @@
       <!-- Compact Steam Storefront Title Strip (keeps Hero + Switcher Strip effortlessly above 900px fold) -->
       <section aria-label="Store Overview" class="border-b border-deep-charcoal pb-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-baseline gap-3">
-          <h1 class="font-inter font-black text-[24px] sm:text-[32px] leading-none text-pure-white uppercase tracking-tight">VAULT STORE</h1>
+          <h1 class="font-inter font-black text-[24px] sm:text-[32px] leading-none text-pure-white uppercase tracking-tight">RachaPRO STORE</h1>
           <span class="hidden sm:inline ch-overline text-micro text-neon-volt">DIGITAL DISTRIBUTION</span>
         </div>
         <div class="flex items-center gap-5 shrink-0">
@@ -338,7 +338,7 @@
                 <!-- Steam Price & Dual Action Bar -->
                 <div class="pt-2 border-t border-deep-charcoal flex flex-wrap items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="font-code text-feature-title text-pure-white font-bold" id="hero-spotlight-price">$1,200.00</span>
+                    <span class="font-code text-feature-title text-pure-white font-bold" id="hero-spotlight-price">1,200.00 THB</span>
                   </div>
                   <div class="flex items-center gap-2">
                     <button class="ch-btn-ghost h-9 px-3 text-small flex items-center" id="hero-spotlight-detail-btn" type="button">Details</button>
@@ -515,7 +515,7 @@
             </div>
             <div class="flex justify-between items-center p-2 border border-hairline bg-pure-black rounded mt-1">
               <span class="ch-overline text-small text-silver">YOUR WALLET</span>
-              <span class="font-code text-body-sm font-bold text-neon-volt" id="detail-meta-wallet">$0.00 AVAILABLE</span>
+              <span class="font-code text-body-sm font-bold text-neon-volt" id="detail-meta-wallet">0.00 THB AVAILABLE</span>
             </div>
           </div>
 
@@ -543,9 +543,9 @@
           </div>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="font-code text-body-sm text-silver" id="detail-wallet-after">Wallet after purchase: $0.00</div>
+            <div class="font-code text-body-sm text-silver" id="detail-wallet-after">Wallet after purchase: 0.00 THB</div>
             <div class="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end bg-pure-black border border-hairline rounded p-1.5 gap-2">
-              <span class="font-code text-sub-heading font-bold text-pure-white px-2" id="detail-final-price">$0.00</span>
+              <span class="font-code text-sub-heading font-bold text-pure-white px-2" id="detail-final-price">0.00 THB</span>
               <div class="flex items-center gap-2">
                 <button class="ch-btn-green h-10 py-0 px-3.5 sm:px-4 font-button text-small sm:text-body-sm flex items-center gap-1.5 whitespace-nowrap" data-mutation id="detail-add-cart-btn" type="button">
                   <span aria-hidden="true" class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
@@ -613,7 +613,7 @@
             <div class="space-y-3">
               <div class="flex items-start gap-2.5">
                 <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[18px] shrink-0 mt-0.5">account_balance_wallet</span>
-                <p class="font-body-sm text-body-sm text-silver">Settled immediately via your VAULT simulated wallet with zero checkout fees.</p>
+                <p class="font-body-sm text-body-sm text-silver">Settled immediately via your RachaPRO Wallet with zero checkout fees.</p>
               </div>
               <div class="flex items-start gap-2.5">
                 <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[18px] shrink-0 mt-0.5">undo</span>
@@ -622,7 +622,7 @@
             </div>
           </div>
           <div class="pt-3 border-t border-deep-charcoal font-code text-small text-silver flex items-center justify-between">
-            <span>VAULT BUYER PROTECTION</span>
+            <span>RACHAPRO BUYER PROTECTION</span>
             <span class="text-neon-volt">VERIFIED</span>
           </div>
         </div>
@@ -648,7 +648,7 @@
           </h1>
         </div>
         <div class="flex flex-wrap items-center gap-3 text-silver font-code text-body-sm">
-          <span class="flex items-center gap-1.5 text-silver"><span aria-hidden="true" class="w-2 h-2 rounded-full bg-neon-volt"></span>VAULT WALLET</span>
+          <span class="flex items-center gap-1.5 text-silver"><span aria-hidden="true" class="w-2 h-2 rounded-full bg-neon-volt"></span>RACHAPRO WALLET</span>
           <span aria-hidden="true" class="text-deep-charcoal">|</span>
           <span class="text-pure-white" id="cart-terminal-user">Account: gamer_john</span>
         </div>
@@ -669,7 +669,7 @@
           <div class="p-4 ch-card flex items-start gap-3">
             <span aria-hidden="true" class="material-symbols-outlined text-neon-volt mt-0.5 text-[20px]">verified</span>
             <div class="text-silver font-caption text-caption leading-relaxed">
-              <strong class="text-pure-white font-semibold">Instant Digital Fulfillment:</strong> All titles purchased on VAULT are unlocked immediately inside your Library and covered by our 14-day self-service refund window.
+              <strong class="text-pure-white font-semibold">Instant Digital Fulfillment:</strong> All titles purchased on RachaPRO are unlocked immediately inside your Library and covered by our 14-day self-service refund window.
             </div>
           </div>
         </section>
@@ -684,18 +684,18 @@
             <div class="flex flex-col gap-2.5 font-body-sm text-body-sm text-silver">
               <div class="flex justify-between items-center">
                 <span>Subtotal</span>
-                <span class="font-code text-pure-white" id="cart-subtotal">$0.00</span>
+                <span class="font-code text-pure-white" id="cart-subtotal">0.00 THB</span>
               </div>
               <div class="flex justify-between items-center">
                 <span>Processing Fee</span>
-                <span class="font-code text-pure-white" id="cart-tax">$0.00</span>
+                <span class="font-code text-pure-white" id="cart-tax">0.00 THB</span>
               </div>
               <div class="h-px bg-deep-charcoal my-1"></div>
               <div class="flex justify-between items-baseline">
                 <span class="font-inter text-sub-heading text-pure-white font-bold">Total</span>
                 <div class="text-right">
-                  <span class="font-code text-feature-heading text-pure-white font-bold" id="cart-total">$0.00</span>
-                  <div class="ch-overline text-micro text-silver">USD TOTAL DUE</div>
+                  <span class="font-code text-feature-heading text-pure-white font-bold" id="cart-total">0.00 THB</span>
+                  <div class="ch-overline text-micro text-silver">THB TOTAL DUE</div>
                 </div>
               </div>
             </div>
@@ -705,14 +705,14 @@
               <div class="p-3.5 rounded-lg bg-pure-black ch-card-neon space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex flex-col">
-                    <span class="font-semibold text-body-md text-pure-white">Vault Wallet</span>
-                    <span class="font-code text-body-sm text-neon-volt" id="cart-wallet-available">$0.00 available</span>
+                    <span class="font-semibold text-body-md text-pure-white">RachaPRO Wallet</span>
+                    <span class="font-code text-body-sm text-neon-volt" id="cart-wallet-available">0.00 THB available</span>
                   </div>
                   <button class="ch-btn-dark py-1.5 px-3 text-small shrink-0" data-mutation id="cart-topup-btn" type="button">+ Top Up</button>
                 </div>
                 <div class="flex items-center justify-between pt-2 border-t border-deep-charcoal font-code text-small">
                   <span class="text-silver">Balance After Purchase</span>
-                  <span class="text-neon-volt font-bold" id="cart-remaining-balance">$0.00</span>
+                  <span class="text-neon-volt font-bold" id="cart-remaining-balance">0.00 THB</span>
                 </div>
               </div>
             </div>
@@ -776,7 +776,7 @@
         <div class="hidden md:grid grid-cols-2 gap-2 p-3 border-t border-deep-charcoal bg-pure-black font-code text-small" id="lib-sidebar-summary">
           <div class="p-2 bg-near-black border border-hairline rounded">
             <span class="ch-overline text-micro text-silver block">VALUE</span>
-            <span class="text-pure-white font-bold" id="lib-summary-value">$0.00</span>
+            <span class="text-pure-white font-bold" id="lib-summary-value">0.00 THB</span>
           </div>
           <div class="p-2 bg-near-black border border-hairline rounded">
             <span class="ch-overline text-micro text-silver block">REFUNDABLE</span>
@@ -789,7 +789,7 @@
             <span aria-hidden="true" class="material-symbols-outlined text-sm">add</span>
             <span>Browse Store</span>
           </button>
-          <span class="ch-overline text-micro text-silver">VAULT CLIENT</span>
+          <span class="ch-overline text-micro text-silver">RACHAPRO CLIENT</span>
         </div>
       </aside>
 
@@ -798,7 +798,7 @@
         <div class="p-12 text-center space-y-4 hidden" id="library-empty-state">
           <span aria-hidden="true" class="material-symbols-outlined text-[48px] text-silver">videogame_asset_off</span>
           <h1 class="font-inter font-bold text-sub-heading text-pure-white">No games in your Library yet</h1>
-          <p class="font-body-md text-body-md text-silver max-w-md mx-auto">Purchase titles in the VAULT Store using your wallet to unlock and launch them here.</p>
+          <p class="font-body-md text-body-md text-silver max-w-md mx-auto">Purchase titles in the RachaPRO Store using your wallet to unlock and launch them here.</p>
           <button class="ch-btn-green font-button text-button inline-flex items-center" data-nav-view="store" type="button">Go to Store</button>
         </div>
 
@@ -880,7 +880,7 @@
                   </div>
                   <div class="col-span-2 pt-2 border-t border-deep-charcoal">
                     <span class="text-silver block ch-overline text-micro">WALLET BALANCE</span>
-                    <span class="font-code text-sub-heading text-neon-volt font-bold" id="lib-disk-wallet">$0.00</span>
+                    <span class="font-code text-sub-heading text-neon-volt font-bold" id="lib-disk-wallet">0.00 THB</span>
                   </div>
                 </div>
               </div>
@@ -914,7 +914,7 @@
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-deep-charcoal pb-5">
         <div>
           <div class="flex items-center gap-2 ch-overline text-small text-silver mb-1.5">
-            <span>VAULTWORKS</span>
+            <span>RachaPRO STUDIO</span>
             <span aria-hidden="true">&gt;</span>
             <span class="text-neon-volt">PARTNER PORTAL</span>
           </div>
@@ -923,7 +923,7 @@
         <div class="grid grid-cols-2 gap-4 w-full sm:w-auto shrink-0">
           <div class="ch-card px-5 py-3 flex flex-col justify-between min-w-[160px]">
             <span class="ch-overline text-micro text-silver">CATALOG VALUE</span>
-            <strong class="font-inter font-bold text-sub-heading leading-tight text-neon-volt mt-1" id="seller-catalog-value">$0.00</strong>
+            <strong class="font-inter font-bold text-sub-heading leading-tight text-neon-volt mt-1" id="seller-catalog-value">0.00 THB</strong>
           </div>
           <div class="ch-card px-5 py-3 flex flex-col justify-between min-w-[160px]">
             <span class="ch-overline text-micro text-silver">PUBLISHED TITLES</span>
@@ -965,7 +965,7 @@
             </div>
 
             <div class="space-y-1.5">
-              <label class="ch-overline text-small text-silver block" for="gamePriceInput">Price ($ USD) *</label>
+              <label class="ch-overline text-small text-silver block" for="gamePriceInput">Price (THB) *</label>
               <input aria-describedby="publish-error-msg" class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-code focus:outline-none focus:border-neon-volt focus:ring-0" id="gamePriceInput" min="0.01" placeholder="599.00" required step="0.01" type="number" />
             </div>
 
@@ -1029,7 +1029,7 @@
                   <div class="font-inter font-semibold text-body-sm text-pure-white truncate" id="publish-preview-title">New Game Title</div>
                   <div class="flex items-center justify-between gap-2 mt-1">
                     <span class="px-1.5 py-0.5 border border-hairline bg-near-black text-silver ch-overline text-micro rounded" id="publish-preview-genre">RPG</span>
-                    <span class="font-code text-body-sm font-bold text-neon-volt" id="publish-preview-price">$0.00</span>
+                    <span class="font-code text-body-sm font-bold text-neon-volt" id="publish-preview-price">0.00 THB</span>
                   </div>
                 </div>
               </div>
@@ -1090,7 +1090,7 @@
   <footer class="mt-auto bg-pure-black border-t border-deep-charcoal w-full">
     <div class="flex flex-col md:flex-row justify-between items-center w-full px-4 sm:px-6 py-5 max-w-steam mx-auto gap-3">
       <div class="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
-        <span class="font-inter font-black text-feature-title text-pure-white uppercase">VAULT</span>
+        <span class="font-inter font-black text-feature-title text-pure-white uppercase">RachaPRO</span>
         <span aria-hidden="true" class="hidden sm:inline text-deep-charcoal">|</span>
         <p class="font-code text-small text-silver">DIGITAL PC GAME STORE // STEAM-INSPIRED CLIENT</p>
       </div>
@@ -1120,15 +1120,15 @@
       <div class="p-5 space-y-4">
         <div class="flex items-center justify-between p-3.5 bg-pure-black border border-hairline rounded">
           <span class="ch-overline text-small text-silver">Current Balance</span>
-          <span class="font-code text-feature-title font-bold text-neon-volt" id="topup-current-balance">$0.00</span>
+          <span class="font-code text-feature-title font-bold text-neon-volt" id="topup-current-balance">0.00 THB</span>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
-          <button class="topup-preset-btn ch-btn-dark py-2 px-2 text-center hover:border-neon-volt font-code text-body-sm font-bold" data-amount="100.00" type="button">+$100</button>
-          <button class="topup-preset-btn ch-btn-dark py-2 px-2 text-center hover:border-neon-volt font-code text-body-sm font-bold" data-amount="500.00" type="button">+$500</button>
-          <button class="topup-preset-btn ch-btn-dark py-2 px-2 text-center hover:border-neon-volt font-code text-body-sm font-bold" data-amount="1000.00" type="button">+$1,000</button>
+          <button class="topup-preset-btn ch-btn-dark py-2 px-2 text-center hover:border-neon-volt font-code text-body-sm font-bold" data-amount="100.00" type="button">+100 THB</button>
+          <button class="topup-preset-btn ch-btn-dark py-2 px-2 text-center hover:border-neon-volt font-code text-body-sm font-bold" data-amount="500.00" type="button">+500 THB</button>
+          <button class="topup-preset-btn ch-btn-dark py-2 px-2 text-center hover:border-neon-volt font-code text-body-sm font-bold" data-amount="1000.00" type="button">+1,000 THB</button>
         </div>
         <div class="space-y-1.5">
-          <label class="ch-overline text-small text-silver block" for="topup-amount-input">Amount ($ USD)</label>
+          <label class="ch-overline text-small text-silver block" for="topup-amount-input">Amount (THB)</label>
           <input aria-describedby="topup-error-msg" class="w-full h-10 px-3 bg-pure-black border border-hairline rounded text-pure-white font-code font-bold focus:outline-none focus:border-neon-volt focus:ring-0" id="topup-amount-input" min="1" step="0.01" type="number" value="500.00" />
           <p aria-live="polite" class="hidden text-small font-code text-pale-yellow" id="topup-error-msg" role="alert"></p>
         </div>
@@ -1196,7 +1196,7 @@
         </p>
         <div class="flex items-center justify-between p-3.5 bg-pure-black border border-hairline rounded">
           <span class="ch-overline text-small text-silver">Wallet Credit</span>
-          <span class="font-code text-feature-title font-bold text-neon-volt" id="modal-game-price">$0.00</span>
+          <span class="font-code text-feature-title font-bold text-neon-volt" id="modal-game-price">0.00 THB</span>
         </div>
         <div class="flex justify-end gap-3 pt-1">
           <button class="ch-btn-ghost h-10 px-5 font-button text-body-sm" data-action="close-refund" type="button">Cancel</button>
@@ -1221,16 +1221,16 @@
         </button>
       </div>
       <div class="p-5 space-y-4">
-        <p class="font-body-sm text-body-sm text-silver">Review the titles in your bundle before debiting your Vault Wallet:</p>
+        <p class="font-body-sm text-body-sm text-silver">Review the titles in your bundle before debiting your RachaPRO Wallet:</p>
         <ul class="space-y-1.5 max-h-40 overflow-y-auto p-3 bg-pure-black border border-hairline rounded font-body-sm text-pure-white divide-y divide-deep-charcoal" id="checkout-modal-list"></ul>
         <div class="space-y-2 p-3.5 bg-pure-black border border-hairline rounded font-code text-body-sm">
           <div class="flex items-center justify-between">
             <span class="text-silver">Total Charge</span>
-            <span class="text-pure-white font-bold" id="checkout-modal-total">$0.00</span>
+            <span class="text-pure-white font-bold" id="checkout-modal-total">0.00 THB</span>
           </div>
           <div class="flex items-center justify-between">
             <span class="text-silver">Balance After Purchase</span>
-            <span class="text-neon-volt font-bold" id="checkout-modal-after">$0.00</span>
+            <span class="text-neon-volt font-bold" id="checkout-modal-after">0.00 THB</span>
           </div>
         </div>
         <div class="flex justify-end gap-3 pt-1">
@@ -1284,15 +1284,15 @@
           <div class="flex items-center gap-2.5">
             <span aria-hidden="true" class="w-4 h-4 bg-neon-volt rounded-sm inline-block"></span>
             <div>
-              <div class="font-inter font-black text-title-md leading-none text-pure-white tracking-tight">VAULT</div>
-              <div class="ch-overline text-micro text-neon-volt mt-0.5">DIGITAL STORE SANDBOX</div>
+              <div class="font-inter font-black text-title-md leading-none text-pure-white tracking-tight">RachaPRO</div>
+              <div class="ch-overline text-micro text-neon-volt mt-0.5">DIGITAL GAME STORE</div>
             </div>
           </div>
 
           <div class="space-y-2">
             <h2 class="font-inter font-black text-[22px] sm:text-[26px] leading-tight text-pure-white" id="auth-left-title">เข้าสู่คลังเกมดิจิทัลของคุณ</h2>
             <p class="font-body-sm text-body-sm text-silver leading-relaxed" id="auth-left-desc">
-              เชื่อมต่อร้านค้าเกม, Wallet จำลอง และการจัดการคลังเกมในบัญชีส่วนตัวแบบ Sandbox โดยไม่เก็บอีเมลหรือข้อมูลระบุตัวตนใดๆ
+              เลือกซื้อเกม PC แท้ จัดการคลังเกมส่วนตัว และใช้งาน RachaPRO Wallet ได้ทันทีในบัญชีเดียว
             </p>
           </div>
 
@@ -1302,8 +1302,8 @@
                 <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[18px]">shield_lock</span>
               </div>
               <div class="min-w-0">
-                <div class="font-inter font-semibold text-body-sm text-pure-white">Zero-Email Privacy First</div>
-                <p class="font-caption text-small text-silver">ใช้เฉพาะ Username และ Password (เช่น 1234) เพื่อปกป้องความเป็นส่วนตัว</p>
+                <div class="font-inter font-semibold text-body-sm text-pure-white">Fast &amp; Private Account</div>
+                <p class="font-caption text-small text-silver">เข้าสู่ระบบด้วย Username และรหัสผ่านได้ทันที ปลอดภัย ไม่ต้องยืนยันอีเมล</p>
               </div>
             </div>
 
@@ -1312,8 +1312,8 @@
                 <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[18px]">account_balance_wallet</span>
               </div>
               <div class="min-w-0">
-                <div class="font-inter font-semibold text-body-sm text-pure-white">Virtual Wallet &amp; 14D Refund</div>
-                <p class="font-caption text-small text-silver">จำลองการเติมเงิน ซื้อเกม และขอคืนเงินอัตโนมัติลงฐานข้อมูลจริง</p>
+                <div class="font-inter font-semibold text-body-sm text-pure-white">RachaPRO Wallet &amp; 14D Refund</div>
+                <p class="font-caption text-small text-silver">เติมเงิน ซื้อเกม และขอคืนเงินอัตโนมัติภายใน 14 วัน</p>
               </div>
             </div>
 
@@ -1322,8 +1322,8 @@
                 <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[18px]">database</span>
               </div>
               <div class="min-w-0">
-                <div class="font-inter font-semibold text-body-sm text-pure-white">PostgreSQL Image Vault</div>
-                <p class="font-caption text-small text-silver">รองรับบัญชีผู้ซื้อและผู้จัดจำหน่าย เก็บเกมและรูปภาพลงฐานข้อมูลครบวงจร</p>
+                <div class="font-inter font-semibold text-body-sm text-pure-white">Storefront &amp; Publisher Studio</div>
+                <p class="font-caption text-small text-silver">รองรับทั้งบัญชีผู้ซื้อและบัญชีค่ายเกม สำหรับเผยแพร่และจัดการคลังเกมครบวงจร</p>
               </div>
             </div>
           </div>
@@ -1332,9 +1332,9 @@
         <div class="pt-4 border-t border-deep-charcoal flex items-center justify-between text-small font-code text-silver">
           <span class="flex items-center gap-1.5">
             <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[15px]">verified_user</span>
-            <span>Local Privacy Sandbox</span>
+            <span>RachaPRO Storefront</span>
           </span>
-          <span>VAULT v2.0</span>
+          <span>RachaPRO v2.0</span>
         </div>
       </div>
 
@@ -1357,7 +1357,7 @@
               <div class="flex items-center gap-2.5 min-w-0">
                 <span aria-hidden="true" class="material-symbols-outlined text-neon-volt text-[20px] shrink-0">science</span>
                 <div class="min-w-0">
-                  <div class="font-inter font-semibold text-body-sm text-pure-white">บัญชีทดสอบ Sandbox (Demo)</div>
+                  <div class="font-inter font-semibold text-body-sm text-pure-white">เข้าสู่ระบบด่วน (Quick Demo)</div>
                   <div class="font-caption text-micro text-silver">คลิกเพื่อกรอกข้อมูลบัญชีตัวอย่างอัตโนมัติ (รหัสผ่าน 1234)</div>
                 </div>
               </div>
@@ -1407,7 +1407,7 @@
           </button>
 
           <div class="pt-3 border-t border-deep-charcoal text-center font-body-sm text-small text-silver">
-            ยังไม่มีบัญชีใช้งาน VAULT?
+            ยังไม่มีบัญชีใช้งาน RachaPRO?
             <button class="text-neon-volt font-semibold hover:underline ml-1" id="auth-goto-register-btn" type="button">สร้างบัญชีใหม่ (Register)</button>
           </div>
         </form>
@@ -1475,11 +1475,11 @@
               <input checked class="mt-0.5 rounded border-hairline bg-pure-black text-forest-green focus:ring-neon-volt cursor-pointer" id="reg-terms-check" type="checkbox" />
               <span>
                 ฉันเข้าใจและยอมรับการใช้งาน
-                <button class="text-neon-volt hover:underline font-semibold" id="auth-privacy-toggle" type="button">นโยบายความเป็นส่วนตัวแบบ Sandbox (ไม่เก็บอีเมล)</button>
+                <button class="text-neon-volt hover:underline font-semibold" id="auth-privacy-toggle" type="button">ข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว</button>
               </span>
             </label>
             <div class="hidden p-2.5 bg-pure-black border border-deep-charcoal rounded font-caption text-small text-silver" id="auth-privacy-box">
-              ระบบนี้เป็นโปรเจกต์ทดสอบภายใน: ไม่มีการขออีเมล ชื่อจริง หรือข้อมูลทางการเงินจริง รหัสผ่านถูกเข้ารหัสด้วย PBKDF2-SHA256 ใน PostgreSQL และได้รับยอดเริ่มต้นจำลอง $500.00 ทันที
+              RachaPRO เก็บเฉพาะ Username และรหัสผ่านที่เข้ารหัสด้วย PBKDF2-SHA256 เพื่อความปลอดภัย โดยไม่ขออีเมลหรือข้อมูลส่วนตัวเพิ่มเติม
             </div>
           </div>
 
@@ -1499,7 +1499,7 @@
         <!-- PANEL C: LOCAL SANDBOX PASSWORD RESET -->
         <form class="hidden space-y-4 my-auto" id="authResetForm" novalidate>
           <div class="space-y-1 pr-10">
-            <h3 class="font-inter font-black text-[22px] sm:text-[26px] text-pure-white">รีเซ็ตรหัสผ่าน (Sandbox)</h3>
+            <h3 class="font-inter font-black text-[22px] sm:text-[26px] text-pure-white">รีเซ็ตรหัสผ่าน</h3>
             <p class="font-body-sm text-body-sm text-silver">ตั้งรหัสผ่านใหม่โดยใช้ Username ที่ลงทะเบียนไว้ (ไม่ต้องยืนยันอีเมล)</p>
           </div>
 

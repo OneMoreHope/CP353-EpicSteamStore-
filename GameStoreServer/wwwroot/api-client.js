@@ -169,7 +169,8 @@
 
   function formatCurrency(val) {
     const num = Number(val || 0);
-    return (num < 0 ? '-$' : '$') + Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const formatted = Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `${num < 0 ? '-' : ''}${formatted} THB`;
   }
 
   function formatDate(val) {
@@ -977,17 +978,17 @@
     if (termUser) termUser.textContent = state.user ? `Account: ${state.user.username}` : 'Guest Session';
 
     if (!state.userId) {
-      if (subEl) subEl.textContent = '$0.00';
-      if (totEl) totEl.textContent = '$0.00';
-      if (availEl) availEl.textContent = '$0.00';
-      if (remEl) remEl.textContent = '$0.00';
+      if (subEl) subEl.textContent = formatCurrency(0);
+      if (totEl) totEl.textContent = formatCurrency(0);
+      if (availEl) availEl.textContent = formatCurrency(0);
+      if (remEl) remEl.textContent = formatCurrency(0);
       if (buyBtn) buyBtn.disabled = true;
       if (container) {
         container.innerHTML = `
           <div class="p-10 text-center space-y-3">
             <span aria-hidden="true" class="material-symbols-outlined text-[40px] text-neon-volt">lock_person</span>
             <div class="font-basier font-semibold text-title-sm text-pure-white">Sign in to use your Shopping Cart</div>
-            <p class="font-body-sm text-body-sm text-silver">Sign in with a Sandbox Demo account or create your own private account.</p>
+            <p class="font-body-sm text-body-sm text-silver">Sign in with your RachaPRO account or create a new account.</p>
             <button data-open-auth="login" class="ch-btn-green inline-flex items-center font-button text-body-sm" type="button">Sign In / Register</button>
           </div>
         `;
@@ -1036,7 +1037,7 @@
         <div class="p-10 text-center space-y-3">
           <span aria-hidden="true" class="material-symbols-outlined text-[40px] text-silver">shopping_bag</span>
           <div class="font-basier font-semibold text-title-sm text-pure-white">Your cart is empty</div>
-          <p class="font-body-sm text-body-sm text-silver">Select a game from the VAULT Storefront to check out.</p>
+          <p class="font-body-sm text-body-sm text-silver">Select a game from the RachaPRO Storefront to check out.</p>
           <button data-nav-view="store" class="ch-btn-green inline-flex items-center font-button text-body-sm" type="button">Browse Store</button>
         </div>
       `;
@@ -1288,7 +1289,7 @@
         emptyState.innerHTML = `
           <span aria-hidden="true" class="material-symbols-outlined text-[42px] text-neon-volt">lock_person</span>
           <div class="font-basier font-semibold text-title-sm text-pure-white">Sign in to view your Library</div>
-          <p class="font-body-sm text-body-sm text-silver max-w-md mx-auto">Sign in with a Sandbox Demo account or create your own private account to unlock and play owned titles.</p>
+          <p class="font-body-sm text-body-sm text-silver max-w-md mx-auto">Sign in or create a RachaPRO account to unlock and play owned titles.</p>
           <button class="ch-btn-green inline-flex items-center font-button text-body-sm" data-open-auth="login" type="button">Sign In / Register</button>
         `;
         emptyState.classList.remove('hidden');
@@ -1302,7 +1303,7 @@
         emptyState.innerHTML = `
           <span aria-hidden="true" class="material-symbols-outlined text-[42px] text-silver">inventory_2</span>
           <div class="font-basier font-semibold text-title-sm text-pure-white">Your library is empty</div>
-          <p class="font-body-sm text-body-sm text-silver">Purchase any title from the VAULT Storefront to unlock instant download &amp; refunds.</p>
+          <p class="font-body-sm text-body-sm text-silver">Purchase any title from the RachaPRO Storefront to unlock instant download &amp; refunds.</p>
           <button class="ch-btn-green inline-flex items-center font-button text-body-sm" data-nav-view="store" type="button">Browse Store</button>
         `;
         emptyState.classList.remove('hidden');
@@ -1586,7 +1587,7 @@
       storePanel.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
           <div class="md:col-span-3 space-y-1">
-            <div class="ch-overline text-micro text-neon-volt pb-1.5 border-b border-deep-charcoal">BROWSE VAULT</div>
+            <div class="ch-overline text-micro text-neon-volt pb-1.5 border-b border-deep-charcoal">BROWSE RACHAPRO</div>
             <button type="button" data-mega-act="home" class="w-full text-left px-2.5 py-2 rounded hover:bg-hover-gray transition-colors group">
               <div class="font-inter font-semibold text-body-sm text-pure-white group-hover:text-neon-volt">Store Home</div>
               <div class="font-caption text-micro text-silver">Featured hero &amp; full game shelf</div>
@@ -1622,7 +1623,7 @@
               <div class="relative z-10 h-full px-4 flex items-center justify-between bg-pure-black/55">
                 <div>
                   <span class="ch-overline text-micro text-neon-volt block">DEALS &amp; BUDGET</span>
-                  <span class="font-inter font-bold text-body-md text-pure-white">Titles Under $1,000 (${under1000Games.length})</span>
+                  <span class="font-inter font-bold text-body-md text-pure-white">Titles Under 1,000 THB (${under1000Games.length})</span>
                 </div>
                 <span class="px-3 py-1 bg-forest-green border border-dark-forest rounded font-button text-small text-pure-white">Filter Deals →</span>
               </div>
@@ -1688,23 +1689,23 @@
             <div class="space-y-2">
               <div class="flex items-center gap-2 text-neon-volt">
                 <span aria-hidden="true" class="material-symbols-outlined text-[22px]">sell</span>
-                <span class="ch-overline text-small">UNDER $1,000 STOREFRONT</span>
+                <span class="ch-overline text-small">UNDER 1,000 THB STOREFRONT</span>
               </div>
               <h3 class="font-inter font-bold text-feature-title text-pure-white">Curated Budget Catalog</h3>
               <p class="font-body-sm text-small text-silver">
-                Currently <strong class="text-neon-volt">${under1000Games.length}</strong> title(s) under $1,000 and
+                Currently <strong class="text-neon-volt">${under1000Games.length}</strong> title(s) under 1,000 THB and
                 <strong class="text-pure-white">${affordableCount}</strong> within your wallet (${state.user ? formatCurrency(walletBal) : 'Guest'}).
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button type="button" data-mega-act="under1000" class="ch-btn-green h-9 py-0 px-3.5 font-button text-small">Explore Under $1,000 →</button>
+              <button type="button" data-mega-act="under1000" class="ch-btn-green h-9 py-0 px-3.5 font-button text-small">Explore Under 1,000 THB →</button>
               <button type="button" data-mega-act="all-prices" class="ch-btn-dark h-9 py-0 px-3 font-button text-small">All Prices</button>
             </div>
           </div>
 
           <div class="lg:col-span-3 space-y-1.5">
             <div class="ch-overline text-micro text-silver pb-1 border-b border-deep-charcoal">PRICE &amp; DISCOVERY</div>
-            <button type="button" data-mega-act="under1000" class="w-full text-left px-2.5 py-1.5 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">All Titles Under $1,000</button>
+            <button type="button" data-mega-act="under1000" class="w-full text-left px-2.5 py-1.5 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">All Titles Under 1,000 THB</button>
             <button type="button" data-mega-act="affordable" class="w-full text-left px-2.5 py-1.5 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">Affordable With My Wallet</button>
             <button type="button" data-mega-act="unowned" class="w-full text-left px-2.5 py-1.5 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">Games Not Yet Owned</button>
             <button type="button" data-mega-act="sort-asc" class="w-full text-left px-2.5 py-1.5 rounded text-body-sm text-pure-white hover:bg-hover-gray hover:text-neon-volt transition-colors">Sort: Price Low → High</button>
@@ -1742,7 +1743,7 @@
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-deep-charcoal">
             <span class="ch-overline text-micro text-silver mr-1">QUICK FILTERS:</span>
             <button type="button" data-mega-act="all-prices" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">All Prices</button>
-            <button type="button" data-mega-act="under1000" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">Under $1,000</button>
+            <button type="button" data-mega-act="under1000" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">Under 1,000 THB</button>
             <button type="button" data-mega-act="affordable" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">Within Wallet</button>
             <button type="button" data-mega-act="unowned" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">Unowned Only</button>
             <button type="button" data-mega-act="sort-asc" class="px-2.5 py-1 rounded bg-pure-black border border-hairline text-small font-code text-pure-white hover:border-neon-volt hover:text-neon-volt">Price Low → High</button>
@@ -1851,14 +1852,14 @@
 
     if (leftTitle && leftDesc) {
       if (tab === 'register') {
-        leftTitle.textContent = 'สร้างบัญชีผู้ใช้งานแบบ Sandbox';
-        leftDesc.textContent = 'ลงทะเบียนทันทีโดยไม่ต้องกรอกอีเมล ชื่อจริง หรือเบอร์โทร พร้อมยอดเงินทดสอบ $500.00';
+        leftTitle.textContent = 'สร้างบัญชีผู้ใช้งาน RachaPRO';
+        leftDesc.textContent = 'สมัครสมาชิกด้วย Username และรหัสผ่านเพื่อใช้งานร้านค้า คลังเกม และ RachaPRO Wallet';
       } else if (tab === 'reset') {
-        leftTitle.textContent = 'รีเซ็ตรหัสผ่านในเครื่อง Sandbox';
-        leftDesc.textContent = 'เปลี่ยนรหัสผ่านด้วย Username ได้โดยตรง เพื่อความปลอดภัยและความเป็นส่วนตัว';
+        leftTitle.textContent = 'รีเซ็ตรหัสผ่าน';
+        leftDesc.textContent = 'ตั้งรหัสผ่านใหม่ด้วย Username ของคุณได้โดยตรง';
       } else {
         leftTitle.textContent = 'เข้าสู่คลังเกมดิจิทัลของคุณ';
-        leftDesc.textContent = 'เชื่อมต่อร้านค้าเกม, Wallet จำลอง และการจัดการคลังเกมในบัญชีส่วนตัวแบบ Sandbox โดยไม่เก็บอีเมล';
+        leftDesc.textContent = 'เลือกซื้อเกม PC แท้ จัดการคลังเกมส่วนตัว และใช้งาน RachaPRO Wallet ได้ทันทีในบัญชีเดียว';
       }
     }
 
@@ -1917,7 +1918,7 @@
     } else if (pw.length < 8) {
       bar.style.width = '50%';
       bar.className = 'h-full bg-neon-volt transition-all duration-200';
-      lbl.textContent = 'พร้อมใช้งาน (Sandbox Basic)';
+      lbl.textContent = 'พร้อมใช้งาน';
       lbl.className = 'font-code text-micro text-neon-volt shrink-0';
     } else {
       const hasMix = /[a-zA-Z]/.test(pw) && /\d/.test(pw);
@@ -1996,7 +1997,7 @@
       return;
     }
     if (termsEl && !termsEl.checked) {
-      setInlineError(errEl, [], 'กรุณาติ๊กยอมรับนโยบายความเป็นส่วนตัวแบบ Sandbox');
+      setInlineError(errEl, [], 'กรุณาติ๊กยอมรับข้อกำหนดการใช้งานและนโยบายความเป็นส่วนตัว');
       termsEl.focus();
       return;
     }
@@ -2227,7 +2228,7 @@
     const errEl = document.getElementById('topup-error-msg');
     const amount = parseFloat(input?.value || '0');
     if (isNaN(amount) || amount <= 0) {
-      setInlineError(errEl, [input], 'Enter a top-up amount greater than $0.00.');
+      setInlineError(errEl, [input], 'Enter a top-up amount greater than 0.00 THB.');
       showToast('Invalid Amount', 'Enter a top-up amount greater than 0.', true);
       return;
     }
@@ -2381,7 +2382,7 @@
 
     if (prevTitle) prevTitle.textContent = title || 'New Game Title';
     if (prevGenre) prevGenre.textContent = genre || 'RPG';
-    if (prevPrice) prevPrice.textContent = !isNaN(priceVal) && priceVal > 0 ? formatCurrency(priceVal) : '$0.00';
+    if (prevPrice) prevPrice.textContent = !isNaN(priceVal) && priceVal > 0 ? formatCurrency(priceVal) : formatCurrency(0);
     if (prevImg) {
       delete prevImg.dataset.fallbackApplied;
       if (state.editingGameId) {
@@ -2718,7 +2719,7 @@
     setInlineError(errEl, titleBad ? [titleEl] : [], titleBad ? 'Game title is required.' : '');
     if (!titleBad) {
       if (genreBad) setInlineError(errEl, [], 'Select or add at least 1 genre.');
-      else if (priceBad) setInlineError(errEl, [priceEl], 'Price must be greater than $0.00.');
+      else if (priceBad) setInlineError(errEl, [priceEl], 'Price must be greater than 0.00 THB.');
       else if (filesBad) setInlineError(errEl, [], 'Upload at least 1 game image before publishing.');
     } else if (priceBad) {
       priceEl?.classList.add('border-accent-danger');
@@ -2792,11 +2793,11 @@
   // View Switching & Filters
   function updateDocumentTitle(viewName) {
     const titles = {
-      store: 'VAULT // Digital Game Distribution Engine',
-      detail: state.detailGame ? `${state.detailGame.title} // VAULT` : 'Game Detail // VAULT',
-      cart: 'Shopping Cart // VAULT',
-      library: 'My Library // VAULT',
-      publisher: 'Publisher Console // VAULT'
+      store: 'RachaPRO // Digital Game Store',
+      detail: state.detailGame ? `${state.detailGame.title} // RachaPRO` : 'Game Detail // RachaPRO',
+      cart: 'Shopping Cart // RachaPRO',
+      library: 'My Library // RachaPRO',
+      publisher: 'Publisher Console // RachaPRO'
     };
     document.title = titles[viewName] || titles.store;
   }
@@ -3543,7 +3544,7 @@
     });
   }
 
-  window.VaultApp = {
+  window.RachaPROApp = {
     switchView,
     addToCart,
     removeFromCart,

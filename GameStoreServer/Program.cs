@@ -1,20 +1,14 @@
 using System.Text.Json.Serialization;
-using GameStoreServer.Infrastructure;
 using GameStoreServer.Models;
-using GameStoreServer.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace GameStoreServer;
 
 public class Program
 {
-    public static async Task Main(string[] args)
+    public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-
-        var connectionString = builder.Configuration["Connection"]
-            ?? builder.Configuration.GetConnectionString("Default")
-            ?? MyConfig.ConnStr;
 
         builder.Services.AddResponseCompression(options =>
         {
@@ -23,23 +17,9 @@ public class Program
 
         builder.Services.AddDbContextPool<GamestoreContext>(options =>
         {
-            options.UseNpgsql(connectionString);
+            options.UseNpgsql(MyConfig.ConnStr);
             options.UseSnakeCaseNamingConvention();
         });
-
-        builder.Services.AddHttpContextAccessor();
-        builder.Services.AddProblemDetails();
-        builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-
-        builder.Services.AddSingleton<IPasswordHashingService, PasswordHashingService>();
-        builder.Services.AddSingleton<IGameAssetStorageService, GameAssetStorageService>();
-        builder.Services.AddSingleton<DatabaseSchemaInitializer>();
-
-        builder.Services.AddScoped<IUserContextService, UserContextService>();
-        builder.Services.AddScoped<ICatalogService, CatalogService>();
-        builder.Services.AddScoped<IGameImageService, GameImageService>();
-        builder.Services.AddScoped<IAuthService, AuthService>();
-        builder.Services.AddScoped<IOrderWalletService, OrderWalletService>();
 
         builder.Services.AddCors(options =>
         {
@@ -47,8 +27,7 @@ public class Program
             {
                 policy.AllowAnyOrigin()
                       .AllowAnyMethod()
-                      .AllowAnyHeader()
-                      .WithExposedHeaders("X-Total-Count");
+                      .AllowAnyHeader();
             });
         });
 
@@ -62,9 +41,8 @@ public class Program
 
         var app = builder.Build();
 
-        await app.Services.GetRequiredService<DatabaseSchemaInitializer>().InitializeAsync();
-
-        app.UseExceptionHandler();
+        SeedGameImages(app);
+        GameAssetStorage.SyncAllToDisk(app);
 
         if (app.Environment.IsDevelopment())
         {
@@ -83,27 +61,97 @@ public class Program
         });
 
         app.UseDefaultFiles();
+        // "no-cache" = browser may keep the file but must re-check with the server on every load
+        // (cheap 304 when unchanged), so UI changes in wwwroot show up without a hard refresh.
         app.UseStaticFiles(new StaticFileOptions
         {
-            OnPrepareResponse = ctx =>
-            {
-                var path = ctx.Context.Request.Path.Value ?? "";
-                // Image assets already carry ?v=... cache-busting query strings and can be cached safely
-                if (path.StartsWith("/assets/", StringComparison.OrdinalIgnoreCase))
-                {
-                    ctx.Context.Response.Headers.CacheControl = "public, max-age=86400";
-                }
-                else
-                {
-                    ctx.Context.Response.Headers.CacheControl = "no-cache";
-                }
-            }
+            OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
         });
-
         app.UseCors();
         app.UseAuthorization();
         app.MapControllers();
+        app.Run();
+    }
 
-        await app.RunAsync();
+    private static void SeedGameImages(WebApplication app)
+    {
+        var assetsDir = Path.Combine(app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"), "assets");
+        if (!Directory.Exists(assetsDir)) return;
+
+        var titleToPrefix = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Cyberpunk 2077"] = "cyberpunk",
+            ["The Witcher 3"] = "twc",
+            ["Monster Hunter Wilds"] = "mhw",
+            ["Resident Evil 4"] = "re4"
+        };
+
+        var extToMime = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            [".jpg"] = "image/jpeg",
+            [".jpeg"] = "image/jpeg",
+            [".png"] = "image/png",
+            [".webp"] = "image/webp",
+            [".gif"] = "image/gif"
+        };
+
+        try
+        {
+            using var scope = app.Services.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<GamestoreContext>();
+            var games = context.Games.ToList();
+            var added = false;
+
+            foreach (var game in games)
+            {
+                if (context.GameImages.Any(i => i.GameId == game.Id)) continue;
+
+                var gameFolder = GameAssetStorage.GetGameFolderPath(app.Environment, game.Id, game.Title);
+                List<string> files;
+                if (Directory.Exists(gameFolder))
+                {
+                    files = Directory.GetFiles(gameFolder)
+                        .Where(f => extToMime.ContainsKey(Path.GetExtension(f)))
+                        .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                }
+                else if (titleToPrefix.TryGetValue(game.Title, out var prefix))
+                {
+                    files = Directory.GetFiles(assetsDir, $"{prefix}*.*", SearchOption.AllDirectories)
+                        .Where(f => extToMime.ContainsKey(Path.GetExtension(f)))
+                        .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                }
+                else
+                {
+                    continue;
+                }
+
+                var now = DateTime.Now;
+                for (var idx = 0; idx < files.Count; idx++)
+                {
+                    var filePath = files[idx];
+                    var ext = Path.GetExtension(filePath);
+                    context.GameImages.Add(new GameImage
+                    {
+                        GameId = game.Id,
+                        FileName = Path.GetFileName(filePath),
+                        ContentType = extToMime[ext],
+                        ImageData = File.ReadAllBytes(filePath),
+                        IsPrimary = idx == 0,
+                        SortOrder = idx,
+                        CreatedAt = now
+                    });
+                    added = true;
+                }
+            }
+
+            if (added) context.SaveChanges();
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogWarning(ex, "Skipped automatic game image seeding.");
+        }
     }
 }
+

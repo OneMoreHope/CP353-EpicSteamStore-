@@ -1,69 +1,51 @@
 @HostAddress = http://localhost:5150
 
 ### ============================================================
-### PART A: HAPPY PATH DEMO FLOW (RachaPRO REST API v1)
+### PART A: HAPPY PATH DEMO FLOW (All 8 Endpoints)
 ### ============================================================
 
-### 1a. Get all games in store (returns X-Total-Count header)
+### 1a. Get all games in store
 GET {{HostAddress}}/gamestore/v1/games
 Accept: application/json
 
-### 1b. Filter games by normalized genre & pagination
-GET {{HostAddress}}/gamestore/v1/games?genre=RPG&limit=10&offset=0
+### 1b. Filter games by genre (Search by interest)
+GET {{HostAddress}}/gamestore/v1/games?genre=RPG
 Accept: application/json
 
 ### 1c. Search games by title keyword
 GET {{HostAddress}}/gamestore/v1/games?search=Witcher
 Accept: application/json
 
-### 1d. List normalized genres with game counts
-GET {{HostAddress}}/gamestore/v1/genres
-Accept: application/json
-
-### 2. Get game details by ID (includes persistent Storefront Summary description)
+### 2. Get game details by ID
 GET {{HostAddress}}/gamestore/v1/games/1
 Accept: application/json
 
-### 2b. Demo user sign-in (PBKDF2-SHA256 verified against seeded demo password 1234)
-POST {{HostAddress}}/gamestore/v1/auth/login
-Content-Type: application/json
-
-{
-  "username": "gamer_john",
-  "password": "1234"
-}
-
-### 3. Publisher adds a new game (Multipart Form-Data, expects 201 Created)
+### 3. Publisher adds a new game (Multipart Form-Data, requires >= 1 image)
 POST {{HostAddress}}/gamestore/v1/games
-X-User-Id: 3
-Content-Type: multipart/form-data; boundary=RachaPROBoundary
+Content-Type: multipart/form-data; boundary=VaultBoundary
 
---RachaPROBoundary
+--VaultBoundary
 Content-Disposition: form-data; name="title"
 
 Elden Ring
---RachaPROBoundary
-Content-Disposition: form-data; name="description"
-
-Rise, Tarnished, and be guided by grace to brandish the power of the Elden Ring across the Lands Between.
---RachaPROBoundary
+--VaultBoundary
 Content-Disposition: form-data; name="genre"
 
-RPG, Action
---RachaPROBoundary
+RPG
+--VaultBoundary
 Content-Disposition: form-data; name="price"
 
-1490.00
---RachaPROBoundary
-Content-Disposition: form-data; name="primaryIndex"
+1590.00
+--VaultBoundary
+Content-Disposition: form-data; name="publisherId"
 
-0
---RachaPROBoundary
-Content-Disposition: form-data; name="files"; filename="cyberpunk1.jpg"
+3
+--VaultBoundary
+Content-Disposition: form-data; name="files"; filename="cyberpunk.jpg"
 Content-Type: image/jpeg
 
-< ./wwwroot/assets/1-cyberpunk-2077/cyberpunk1.jpg
---RachaPROBoundary--
+< ./wwwroot/assets/cyberpunk.jpg
+--VaultBoundary--
 
 ### 3b. List & fetch game images stored in PostgreSQL
 GET {{HostAddress}}/gamestore/v1/games/1/images
@@ -87,29 +69,12 @@ Content-Type: application/json
 
 1000.00
 
-### 6b. Rename user account (PATCH /users/{id}/username)
-PATCH {{HostAddress}}/gamestore/v1/users/2/username
-X-User-Id: 2
-Content-Type: application/json
-
-{
-  "newUsername": "gamer_mary"
-}
-
-### 7. Customer buys a single game (Atomic FOR UPDATE lock + deduct wallet)
+### 7. Customer buys a game (Mandatory: Buy Game + deduct wallet)
 POST {{HostAddress}}/gamestore/v1/users/2:buy
 Content-Type: application/json
 
 {
   "gameId": 1
-}
-
-### 7a. Customer checks out multiple cart games atomically in one transaction
-POST {{HostAddress}}/gamestore/v1/users/2:checkout
-Content-Type: application/json
-
-{
-  "gameIds": [2, 4]
 }
 
 ### 7b. Verify gamer_mary now owns Cyberpunk 2077 in Game List
@@ -126,36 +91,23 @@ Accept: application/json
 
 
 ### ============================================================
-### PART B: VALIDATION & ERROR HANDLING TESTS (RFC 7807 ProblemDetails)
+### PART B: VALIDATION & ERROR HANDLING TESTS (Q&A Demo)
 ### ============================================================
 
-### E1. Get non-existent game -> Expect 404 Not Found (ProblemDetails)
+### E1. Get non-existent game -> Expect 404 Not Found
 GET {{HostAddress}}/gamestore/v1/games/999
 Accept: application/json
 
-### E2. Customer tries to publish a game -> Expect 403 Forbidden (ProblemDetails)
+### E2. Publisher creates game with invalid publisherId (customer role) -> Expect 400 Bad Request
 POST {{HostAddress}}/gamestore/v1/games
-X-User-Id: 1
-Content-Type: multipart/form-data; boundary=RachaPROBoundary
+Content-Type: application/json
 
---RachaPROBoundary
-Content-Disposition: form-data; name="title"
-
-Invalid Publisher Game
---RachaPROBoundary
-Content-Disposition: form-data; name="genre"
-
-Action
---RachaPROBoundary
-Content-Disposition: form-data; name="price"
-
-500.00
---RachaPROBoundary
-Content-Disposition: form-data; name="files"; filename="cyberpunk1.jpg"
-Content-Type: image/jpeg
-
-< ./wwwroot/assets/1-cyberpunk-2077/cyberpunk1.jpg
---RachaPROBoundary--
+{
+  "title": "Invalid Publisher Game",
+  "genre": "Action",
+  "price": 500.00,
+  "publisherId": 1
+}
 
 ### E3. Top-up negative amount -> Expect 400 Bad Request
 POST {{HostAddress}}/gamestore/v1/users/2:topup
@@ -202,9 +154,3 @@ Content-Type: application/json
 {
   "gameId": 999
 }
-
-### E10. Top-up above per-transaction cap -> Expect 400 Bad Request
-POST {{HostAddress}}/gamestore/v1/users/2:topup
-Content-Type: application/json
-
-5000000.00
